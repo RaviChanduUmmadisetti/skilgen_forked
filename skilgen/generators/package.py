@@ -22,6 +22,7 @@ def render_feature_inventory(context: RequirementsContext) -> str:
         "| --- | --- | --- | --- | --- | --- |",
         "| Requirements-driven scan | requirements | `docs/Skilgen_PRD_v2.docx` | Parses the PRD and builds the skill tree and starter scaffold. | active | current |",
         "| Framework fingerprint agent | analysis | `skilgen/agents/framework_fingerprint.py` | Detects likely frontend, backend, test, and build frameworks from repo evidence. | active | current |",
+        "| Requirements parser agent | analysis | `skilgen/agents/requirements_parser.py` | Extracts project intent from a requirements document before code exists. | active | current |",
     ]
     if context.domains.get("backend"):
         lines.append("| Backend delivery loop | backend | `scripts/autoresearch_delivery_loop.py` | Generates, tests, and can prepare git delivery for backend changes. | active | current |")
@@ -66,6 +67,7 @@ from pathlib import Path
 
 from skilgen import __version__
 from skilgen.agents import fingerprint_project
+from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.delivery import run_delivery
 from skilgen.core.config import render_default_config
 
@@ -88,6 +90,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     fingerprint = subparsers.add_parser("fingerprint", help="Detect the current project's likely frameworks.")
     fingerprint.add_argument("--project-root", default=".")
+
+    intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
+    intent.add_argument("--requirements", required=True)
     return parser
 
 
@@ -116,6 +121,21 @@ def main() -> None:
             )
         )
         return
+    if args.command == "intent":
+        result = parse_requirements_file(Path(args.requirements).resolve())
+        print(
+            json.dumps(
+                {
+                    "features": result.features,
+                    "domain_concepts": result.domain_concepts,
+                    "entities": result.entities,
+                    "endpoints": result.endpoints,
+                    "ui_flows": result.ui_flows,
+                },
+                indent=2,
+            )
+        )
+        return
     generated = run_delivery(args.requirements, Path(args.project_root))
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 
@@ -130,7 +150,7 @@ def render_init_files() -> dict[str, str]:
         "skilgen/core/__init__.py": "",
         "skilgen/generators/__init__.py": "",
         "skilgen/cli/__init__.py": "",
-        "skilgen/agents/__init__.py": "from skilgen.agents.framework_fingerprint import fingerprint_project\n\n__all__ = [\"fingerprint_project\"]\n",
+        "skilgen/agents/__init__.py": "from skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.requirements_parser import parse_requirements_file\n\n__all__ = [\"fingerprint_project\", \"parse_requirements_file\"]\n",
     }
 
 

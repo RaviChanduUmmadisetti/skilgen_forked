@@ -6,7 +6,7 @@ import re
 import zipfile
 from pathlib import Path
 
-from skilgen.core.models import RequirementsContext
+from skilgen.core.models import ProjectIntent, RequirementsContext
 
 
 def extract_text(path: Path) -> str:
@@ -59,6 +59,35 @@ def summarize_requirements(lines: list[str], limit: int = 12) -> list[str]:
         if len(interesting) == limit:
             break
     return interesting
+
+
+def extract_project_intent(lines: list[str]) -> ProjectIntent:
+    features: list[str] = []
+    domain_concepts: list[str] = []
+    entities: list[str] = []
+    endpoints: list[str] = []
+    ui_flows: list[str] = []
+
+    for line in lines:
+        lower = line.lower()
+        if any(keyword in lower for keyword in ["feature", "phase", "skill generation", "auto-update", "versioning"]):
+            features.append(line)
+        if any(keyword in lower for keyword in ["domain", "architecture", "frontend", "backend", "agent", "skilltree"]):
+            domain_concepts.append(line)
+        if any(keyword in lower for keyword in ["entity", "service", "component", "skill", "codebasecontext", "changeevent"]):
+            entities.append(line)
+        if any(keyword in lower for keyword in ["endpoint", "api", "route", "controller"]):
+            endpoints.append(line)
+        if any(keyword in lower for keyword in ["flow", "dashboard", "ui route", "component", "quick start"]):
+            ui_flows.append(line)
+
+    return ProjectIntent(
+        features=features[:12],
+        domain_concepts=domain_concepts[:12],
+        entities=entities[:12],
+        endpoints=endpoints[:12],
+        ui_flows=ui_flows[:12],
+    )
 
 
 def load_requirements(path: Path) -> RequirementsContext:

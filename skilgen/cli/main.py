@@ -6,6 +6,7 @@ from pathlib import Path
 
 from skilgen import __version__
 from skilgen.agents import fingerprint_project
+from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.core.config import render_default_config
 from skilgen.delivery import run_delivery
 
@@ -28,6 +29,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     fingerprint = subparsers.add_parser("fingerprint", help="Detect the current project's likely frameworks.")
     fingerprint.add_argument("--project-root", default=".")
+
+    intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
+    intent.add_argument("--requirements", required=True)
     return parser
 
 
@@ -56,6 +60,22 @@ def main() -> None:
             )
         )
         return
+    if args.command == "intent":
+        result = parse_requirements_file(Path(args.requirements).resolve())
+        print(
+            json.dumps(
+                {
+                    "features": result.features,
+                    "domain_concepts": result.domain_concepts,
+                    "entities": result.entities,
+                    "endpoints": result.endpoints,
+                    "ui_flows": result.ui_flows,
+                },
+                indent=2,
+            )
+        )
+        return
+
     generated = run_delivery(args.requirements, Path(args.project_root))
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 

@@ -49,4 +49,5 @@ python3 scripts/autoresearch_delivery_loop.py \
 python3 -m skilgen.cli.main --version
 python3 -m skilgen.cli.main init --project-root .
 python3 -m skilgen.cli.main fingerprint --project-root .
+python3 -m skilgen.cli.main intent --requirements docs/Skilgen_PRD_v2.docx
 ```

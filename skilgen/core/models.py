@@ -28,6 +28,15 @@ class RequirementsContext:
 
 
 @dataclass(frozen=True)
+class ProjectIntent:
+    features: list[str]
+    domain_concepts: list[str]
+    entities: list[str]
+    endpoints: list[str]
+    ui_flows: list[str]
+
+
+@dataclass(frozen=True)
 class FrameworkMatch:
     name: str
     confidence: float
