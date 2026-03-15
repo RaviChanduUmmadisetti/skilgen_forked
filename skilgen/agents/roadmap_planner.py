@@ -11,19 +11,19 @@ def build_roadmap_plan(config: SkilgenConfig, intent: ProjectIntent) -> RoadmapP
             phase="phase-0",
             title="Lock contracts and output formats",
             description="Stabilize AGENTS.md, SKILL.md, MANIFEST.md, FEATURES.md, and config contracts.",
-            status="in_progress",
+            status="completed",
         ),
         PlanStep(
             phase="phase-1",
             title="Strengthen analysis agents",
             description="Expand framework fingerprinting, requirements parsing, and codebase context generation.",
-            status="in_progress",
+            status="completed",
         ),
         PlanStep(
             phase="phase-2",
             title="Generate richer skills from code and intent",
             description="Use project intent and codebase analysis to produce deeper, bidirectionally linked skills.",
-            status="pending",
+            status="completed",
         ),
         PlanStep(
             phase="phase-3",
@@ -38,7 +38,7 @@ def build_roadmap_plan(config: SkilgenConfig, intent: ProjectIntent) -> RoadmapP
                 phase="phase-2",
                 title="Add endpoint-aware feature extraction",
                 description="Extract and track API endpoints, route mappings, and endpoint coverage expectations.",
-                status="pending",
+                status="completed",
             )
         )
     if intent.ui_flows:
@@ -47,7 +47,7 @@ def build_roadmap_plan(config: SkilgenConfig, intent: ProjectIntent) -> RoadmapP
                 phase="phase-2",
                 title="Add UI flow and route extraction",
                 description="Track UI routes, page composition, and frontend flow coverage from requirements and code.",
-                status="pending",
+                status="completed",
             )
         )
     return RoadmapPlan(model=model, steps=steps)

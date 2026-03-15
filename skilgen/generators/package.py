@@ -79,6 +79,7 @@ def render_project_report(context: RequirementsContext, project_root: Path) -> s
         "- FEATURES.md",
         "- REPORT.md",
         "- skills/MANIFEST.md",
+        "- skills/GRAPH.md",
         "- skills/<domain>/SKILL.md",
         "- skills/<domain>/SUMMARY.md",
         "",

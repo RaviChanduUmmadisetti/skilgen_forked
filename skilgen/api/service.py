@@ -92,6 +92,7 @@ def status_payload(project_root: str | Path) -> dict[str, object]:
         "report_exists": (root / "REPORT.md").exists(),
         "agents_exists": (root / "AGENTS.md").exists(),
         "features_exists": (root / "FEATURES.md").exists(),
+        "graph_exists": (root / "skills" / "GRAPH.md").exists(),
         "manifest_exists": (root / "skills" / "MANIFEST.md").exists(),
         "skill_count": len(skill_files),
         "skill_files": skill_files,

@@ -26,7 +26,7 @@ Roadmap guidance for Strengthen analysis agents.
 ### Roadmap step
 - Expand framework fingerprinting, requirements parsing, and codebase context generation.
 ### Status tracking
-- Current status: in_progress.
+- Current status: completed.
 
 ## How-To
 1. Read the current step description.

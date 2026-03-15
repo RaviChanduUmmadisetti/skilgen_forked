@@ -9,6 +9,8 @@ source_hash: 3dc90ea6167094bb5d6aa4b77baffedeca37e16266c7e562a46b8d45375271aa
 references:
   - ../SKILL.md
   - ../testing/SKILL.md
+  - ../routes/SKILL.md
+  - ../services/SKILL.md
   - ../../requirements/SKILL.md
 status: active
 ---
@@ -37,4 +39,6 @@ Focused guidance for defining or changing API endpoints.
 ## References
 - ../SKILL.md
 - ../testing/SKILL.md
+- ../routes/SKILL.md
+- ../services/SKILL.md
 - ../../requirements/SKILL.md

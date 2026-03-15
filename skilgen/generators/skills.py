@@ -122,7 +122,13 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Implement the route or controller layer.",
                         "Add tests for every impacted endpoint.",
                     ],
-                    references=["../SKILL.md", "../testing/SKILL.md", "../../requirements/SKILL.md"],
+                    references=[
+                        "../SKILL.md",
+                        "../testing/SKILL.md",
+                        *(["../routes/SKILL.md"] if signals.backend_routes else []),
+                        *(["../services/SKILL.md"] if signals.services else []),
+                        "../../requirements/SKILL.md",
+                    ],
                 ),
                 SkillSpec(
                     path="backend/testing/SKILL.md",
@@ -145,7 +151,12 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Add or update tests for success and failure cases.",
                         "Run the relevant test suite before closing the work.",
                     ],
-                    references=["../SKILL.md", "../api/SKILL.md"],
+                    references=[
+                        "../SKILL.md",
+                        "../api/SKILL.md",
+                        *(["../routes/SKILL.md"] if signals.backend_routes else []),
+                        *(["../services/SKILL.md"] if signals.services else []),
+                    ],
                 ),
             ]
         )
@@ -173,7 +184,13 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Trace the handler to the service or use-case layer before making changes.",
                         "Add endpoint tests for every touched success and failure path.",
                     ],
-                    references=["../SKILL.md", "../api/SKILL.md", "../testing/SKILL.md", "../../requirements/SKILL.md"],
+                    references=[
+                        "../SKILL.md",
+                        "../api/SKILL.md",
+                        "../testing/SKILL.md",
+                        *(["../services/SKILL.md"] if signals.services else []),
+                        "../../requirements/SKILL.md",
+                    ],
                 )
             )
         if signals.services:
@@ -200,7 +217,13 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Reuse the current service naming and return-shape conventions.",
                         "Add endpoint or unit coverage for the service path you change.",
                     ],
-                    references=["../SKILL.md", "../api/SKILL.md", "../testing/SKILL.md", "../../requirements/SKILL.md"],
+                    references=[
+                        "../SKILL.md",
+                        "../api/SKILL.md",
+                        "../testing/SKILL.md",
+                        *(["../routes/SKILL.md"] if signals.backend_routes else []),
+                        "../../requirements/SKILL.md",
+                    ],
                 )
             )
 
@@ -262,7 +285,11 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Match naming and export conventions for that area.",
                         "Add tests or story coverage if the project uses them.",
                     ],
-                    references=["../SKILL.md", "../../requirements/SKILL.md"],
+                    references=[
+                        "../SKILL.md",
+                        *(["../routes/SKILL.md"] if signals.frontend_routes else []),
+                        "../../requirements/SKILL.md",
+                    ],
                 ),
             ]
         )
@@ -413,6 +440,34 @@ def render_manifest(specs: list[SkillSpec], source_hash: str) -> str:
     return "\n".join(lines)
 
 
+def render_graph(specs: list[SkillSpec]) -> str:
+    unique_specs: list[SkillSpec] = []
+    seen_paths: set[str] = set()
+    for spec in specs:
+        if spec.path in seen_paths:
+            continue
+        seen_paths.add(spec.path)
+        unique_specs.append(spec)
+
+    lines = [
+        "# Skill Graph",
+        "",
+        "This file summarizes the generated skill tree and cross references.",
+        "",
+    ]
+    for spec in unique_specs:
+        lines.append(f"## {spec.path}")
+        lines.append(f"- domain: `{spec.domain}`")
+        lines.append(f"- sub_domain: `{spec.sub_domain}`")
+        if spec.references:
+            lines.append("- references:")
+            lines.extend(f"  - `{reference}`" for reference in spec.references)
+        else:
+            lines.append("- references: none")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def render_summary(context: RequirementsContext) -> str:
     lines = ["# Requirements Summary", ""]
     if context.summary:
@@ -448,6 +503,10 @@ def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
     manifest = output_dir / "MANIFEST.md"
     manifest.write_text(render_manifest(specs, context.source_hash), encoding="utf-8")
     written.append(manifest)
+
+    graph = output_dir / "GRAPH.md"
+    graph.write_text(render_graph(specs), encoding="utf-8")
+    written.append(graph)
 
     summary = output_dir / "requirements" / "SUMMARY.md"
     summary.parent.mkdir(parents=True, exist_ok=True)

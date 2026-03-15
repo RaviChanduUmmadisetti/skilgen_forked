@@ -16,6 +16,7 @@ class RoadmapSkillsTests(unittest.TestCase):
             write_skills(context, root / "skills")
             self.assertTrue((root / "skills" / "roadmap" / "SKILL.md").exists())
             self.assertTrue((root / "skills" / "roadmap" / "phase-0" / "SKILL.md").exists())
+            self.assertTrue((root / "skills" / "GRAPH.md").exists())
             manifest = (root / "skills" / "MANIFEST.md").read_text(encoding="utf-8")
             self.assertIn("roadmap/SKILL.md", manifest)
 

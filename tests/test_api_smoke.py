@@ -70,6 +70,7 @@ class ApiSmokeTests(unittest.TestCase):
 
                 status = get_json(f"{base}/status?{urlencode({'project_root': str(root)})}")
                 self.assertTrue(status["manifest_exists"])
+                self.assertTrue(status["graph_exists"])
                 self.assertTrue(status["analysis_exists"])
                 self.assertTrue(status["report_exists"])
                 self.assertGreaterEqual(status["skill_count"], 1)

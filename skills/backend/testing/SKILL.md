@@ -9,6 +9,8 @@ source_hash: 3dc90ea6167094bb5d6aa4b77baffedeca37e16266c7e562a46b8d45375271aa
 references:
   - ../SKILL.md
   - ../api/SKILL.md
+  - ../routes/SKILL.md
+  - ../services/SKILL.md
 status: active
 ---
 
@@ -35,3 +37,5 @@ Verification rules for backend work, especially endpoint coverage.
 ## References
 - ../SKILL.md
 - ../api/SKILL.md
+- ../routes/SKILL.md
+- ../services/SKILL.md

@@ -10,6 +10,7 @@ references:
   - ../SKILL.md
   - ../api/SKILL.md
   - ../testing/SKILL.md
+  - ../services/SKILL.md
   - ../../requirements/SKILL.md
 status: active
 ---
@@ -42,4 +43,5 @@ Code-aware guidance for backend routes and handlers already present in the scann
 - ../SKILL.md
 - ../api/SKILL.md
 - ../testing/SKILL.md
+- ../services/SKILL.md
 - ../../requirements/SKILL.md

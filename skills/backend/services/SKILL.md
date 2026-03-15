@@ -10,6 +10,7 @@ references:
   - ../SKILL.md
   - ../api/SKILL.md
   - ../testing/SKILL.md
+  - ../routes/SKILL.md
   - ../../requirements/SKILL.md
 status: active
 ---
@@ -40,4 +41,5 @@ Code-aware guidance for service and use-case modules already present in the scan
 - ../SKILL.md
 - ../api/SKILL.md
 - ../testing/SKILL.md
+- ../routes/SKILL.md
 - ../../requirements/SKILL.md

@@ -26,7 +26,7 @@ Roadmap guidance for Lock contracts and output formats.
 ### Roadmap step
 - Stabilize AGENTS.md, SKILL.md, MANIFEST.md, FEATURES.md, and config contracts.
 ### Status tracking
-- Current status: in_progress.
+- Current status: completed.
 
 ## How-To
 1. Read the current step description.

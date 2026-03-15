@@ -26,6 +26,7 @@ class DeliveryTests(unittest.TestCase):
             self.assertTrue((root / "FEATURES.md").exists())
             self.assertTrue((root / "REPORT.md").exists())
             self.assertTrue((root / "skills" / "MANIFEST.md").exists())
+            self.assertTrue((root / "skills" / "GRAPH.md").exists())
             self.assertTrue((root / "skills" / "backend" / "SKILL.md").exists())
             self.assertTrue((root / "skills" / "backend" / "routes" / "SKILL.md").exists())
             self.assertTrue((root / "skills" / "backend" / "services" / "SKILL.md").exists())

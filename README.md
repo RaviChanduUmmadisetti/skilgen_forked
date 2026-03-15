@@ -38,6 +38,7 @@ Output:
 - `FEATURES.md`
 - `REPORT.md`
 - `skills/MANIFEST.md`
+- `skills/GRAPH.md`
 - `skills/<domain>/SKILL.md`
 - route, service, and component-specific skill files when matching code patterns are detected
 - domain summary files such as `skills/backend/SUMMARY.md` and `skills/frontend/components/SUMMARY.md`
@@ -77,7 +78,7 @@ When running `skilgen serve`, the following endpoints are available:
 - `GET /report`
 - `GET /validate`
 
-`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, and tests.
+`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, and tests. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable.
 
 ## Model Configuration
 

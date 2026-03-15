@@ -26,7 +26,7 @@ Roadmap guidance for Generate richer skills from code and intent.
 ### Roadmap step
 - Use project intent and codebase analysis to produce deeper, bidirectionally linked skills.
 ### Status tracking
-- Current status: pending.
+- Current status: completed.
 
 ## How-To
 1. Read the current step description.
