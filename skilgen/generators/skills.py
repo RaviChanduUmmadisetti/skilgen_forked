@@ -96,6 +96,7 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "./api/SKILL.md",
                         "./testing/SKILL.md",
                         *(["./routes/SKILL.md"] if signals.backend_routes else []),
+                        *(["./services/SKILL.md"] if signals.services else []),
                         "../roadmap/SKILL.md",
                     ],
                 ),
@@ -175,6 +176,33 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                     references=["../SKILL.md", "../api/SKILL.md", "../testing/SKILL.md", "../../requirements/SKILL.md"],
                 )
             )
+        if signals.services:
+            specs.append(
+                SkillSpec(
+                    path="backend/services/SKILL.md",
+                    name="backend-services",
+                    domain="backend",
+                    sub_domain="services",
+                    overview="Code-aware guidance for service and use-case modules already present in the scanned project.",
+                    checks=["{{project_root}}/backend/services/", "{{project_root}}/services/", "{{project_root}}/src/services/"],
+                    patterns=[
+                        ("Detected service files", _signal_bullets(signals.services, "No service files were detected.")),
+                        (
+                            "Service boundary pattern",
+                            [
+                                "Keep orchestration, validation, and transport concerns separate from business logic.",
+                                "Extend the nearest existing service module before creating another service namespace.",
+                            ],
+                        ),
+                    ],
+                    how_to=[
+                        "Start from the closest service file in the detected list.",
+                        "Reuse the current service naming and return-shape conventions.",
+                        "Add endpoint or unit coverage for the service path you change.",
+                    ],
+                    references=["../SKILL.md", "../api/SKILL.md", "../testing/SKILL.md", "../../requirements/SKILL.md"],
+                )
+            )
 
     if domains.get("frontend"):
         specs.extend(
@@ -226,7 +254,8 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                                 "Resolve the nearest existing component folder before creating a new one.",
                                 "Avoid hard-coded paths copied from another repo.",
                             ],
-                        )
+                        ),
+                        ("Detected component files", _signal_bullets(signals.components, "No reusable component files were detected.")),
                     ],
                     how_to=[
                         "Find the nearest existing feature or shared component folder.",
@@ -454,4 +483,21 @@ def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
             encoding="utf-8",
         )
         written.append(frontend_summary)
+
+        component_summary = output_dir / "frontend" / "components" / "SUMMARY.md"
+        component_summary.parent.mkdir(parents=True, exist_ok=True)
+        component_summary.write_text(
+            render_domain_summary("Frontend Components Summary", [("Detected Component Files", signals.components)]),
+            encoding="utf-8",
+        )
+        written.append(component_summary)
+
+    if context.domains.get("backend") and signals.services:
+        service_summary = output_dir / "backend" / "services" / "SUMMARY.md"
+        service_summary.parent.mkdir(parents=True, exist_ok=True)
+        service_summary.write_text(
+            render_domain_summary("Backend Services Summary", [("Detected Service Files", signals.services)]),
+            encoding="utf-8",
+        )
+        written.append(service_summary)
     return written

@@ -38,6 +38,8 @@ Output:
 - `FEATURES.md`
 - `skills/MANIFEST.md`
 - `skills/<domain>/SKILL.md`
+- route, service, and component-specific skill files when matching code patterns are detected
+- domain summary files such as `skills/backend/SUMMARY.md` and `skills/frontend/components/SUMMARY.md`
 - config and analysis metadata in the same project folder
 
 ## Core Commands

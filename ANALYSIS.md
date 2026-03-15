@@ -139,7 +139,8 @@
       "child_skills": [
         "skills/backend/api/SKILL.md",
         "skills/backend/testing/SKILL.md",
-        "skills/backend/routes/SKILL.md"
+        "skills/backend/routes/SKILL.md",
+        "skills/backend/services/SKILL.md"
       ],
       "cross_references": [
         "skills/requirements/SKILL.md",

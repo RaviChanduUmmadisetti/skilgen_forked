@@ -62,6 +62,8 @@ def _skill_tree(project_root: Path) -> list[SkillTreeNode]:
     backend_children = ["skills/backend/api/SKILL.md", "skills/backend/testing/SKILL.md"]
     if signals.backend_routes:
         backend_children.append("skills/backend/routes/SKILL.md")
+    if signals.services:
+        backend_children.append("skills/backend/services/SKILL.md")
 
     frontend_children = ["skills/frontend/components/SKILL.md"]
     if signals.frontend_routes:

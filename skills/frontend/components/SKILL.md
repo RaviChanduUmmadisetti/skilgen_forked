@@ -26,6 +26,8 @@ Guidance for reusable components and UI composition.
 ### Dynamic location awareness
 - Resolve the nearest existing component folder before creating a new one.
 - Avoid hard-coded paths copied from another repo.
+### Detected component files
+- No reusable component files were detected.
 
 ## How-To
 1. Find the nearest existing feature or shared component folder.
