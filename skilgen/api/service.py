@@ -1,0 +1,69 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from skilgen.agents import build_roadmap_plan, fingerprint_project
+from skilgen.agents.requirements_parser import parse_requirements_file
+from skilgen.core.config import load_config
+from skilgen.delivery import run_delivery
+
+
+def health_payload() -> dict[str, object]:
+    return {"status": "ok", "service": "skilgen"}
+
+
+def fingerprint_payload(project_root: str | Path) -> dict[str, object]:
+    result = fingerprint_project(Path(project_root).resolve())
+    return {
+        "frontend": result.frontend.__dict__ if result.frontend else None,
+        "backend": result.backend.__dict__ if result.backend else None,
+        "test_framework": result.test_framework.__dict__ if result.test_framework else None,
+        "build_tool": result.build_tool.__dict__ if result.build_tool else None,
+    }
+
+
+def intent_payload(requirements: str | Path) -> dict[str, object]:
+    result = parse_requirements_file(Path(requirements).resolve())
+    return {
+        "features": result.features,
+        "domain_concepts": result.domain_concepts,
+        "entities": result.entities,
+        "endpoints": result.endpoints,
+        "ui_flows": result.ui_flows,
+    }
+
+
+def plan_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
+    config = load_config(Path(project_root).resolve())
+    plan = build_roadmap_plan(config, parse_requirements_file(Path(requirements).resolve()))
+    return {"model": plan.model.__dict__, "steps": [step.__dict__ for step in plan.steps]}
+
+
+def deliver_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
+    generated = run_delivery(Path(requirements).resolve(), Path(project_root).resolve())
+    return {"generated_files": [str(path) for path in generated]}
+
+
+def status_payload(project_root: str | Path) -> dict[str, object]:
+    root = Path(project_root).resolve()
+    skills_root = root / "skills"
+    skill_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SKILL.md")) if skills_root.exists() else []
+    return {
+        "project_root": str(root),
+        "config_exists": (root / "skilgen.yml").exists(),
+        "agents_exists": (root / "AGENTS.md").exists(),
+        "features_exists": (root / "FEATURES.md").exists(),
+        "manifest_exists": (root / "skills" / "MANIFEST.md").exists(),
+        "skill_count": len(skill_files),
+        "skill_files": skill_files,
+    }
+
+
+def report_payload(project_root: str | Path) -> dict[str, object]:
+    status = status_payload(project_root)
+    skill_domains = sorted({Path(path).parts[1] for path in status["skill_files"]}) if status["skill_files"] else []
+    return {
+        "status": status,
+        "domains": skill_domains,
+        "summary": f"Detected {status['skill_count']} skill files across {len(skill_domains)} domains.",
+    }

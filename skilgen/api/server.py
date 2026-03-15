@@ -1,0 +1,80 @@
+from __future__ import annotations
+
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from skilgen.api.service import (
+    deliver_payload,
+    fingerprint_payload,
+    health_payload,
+    intent_payload,
+    plan_payload,
+    report_payload,
+    status_payload,
+)
+
+
+def _json_response(handler: BaseHTTPRequestHandler, status_code: int, payload: dict[str, object]) -> None:
+    body = json.dumps(payload, indent=2).encode("utf-8")
+    handler.send_response(status_code)
+    handler.send_header("Content-Type", "application/json")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
+def _read_json(handler: BaseHTTPRequestHandler) -> dict[str, object]:
+    length = int(handler.headers.get("Content-Length", "0"))
+    body = handler.rfile.read(length) if length else b"{}"
+    return json.loads(body.decode("utf-8") or "{}")
+
+
+def create_handler() -> type[BaseHTTPRequestHandler]:
+    class SkilgenHandler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            query = parse_qs(parsed.query)
+            if parsed.path == "/health":
+                _json_response(self, 200, health_payload())
+                return
+            if parsed.path == "/status":
+                _json_response(self, 200, status_payload(query.get("project_root", ["."])[0]))
+                return
+            if parsed.path == "/report":
+                _json_response(self, 200, report_payload(query.get("project_root", ["."])[0]))
+                return
+            _json_response(self, 404, {"error": "not_found"})
+
+        def do_POST(self) -> None:  # noqa: N802
+            data = _read_json(self)
+            if self.path == "/fingerprint":
+                _json_response(self, 200, fingerprint_payload(str(data.get("project_root", "."))))
+                return
+            if self.path == "/intent":
+                _json_response(self, 200, intent_payload(str(data["requirements"])))
+                return
+            if self.path == "/plan":
+                _json_response(self, 200, plan_payload(str(data["requirements"]), str(data.get("project_root", "."))))
+                return
+            if self.path == "/deliver":
+                _json_response(self, 200, deliver_payload(str(data["requirements"]), str(data.get("project_root", "."))))
+                return
+            _json_response(self, 404, {"error": "not_found"})
+
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A003
+            return
+
+    return SkilgenHandler
+
+
+def create_server(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer((host, port), create_handler())
+
+
+def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
+    server = create_server(host, port)
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()

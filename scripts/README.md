@@ -32,4 +32,5 @@ python3 -m skilgen.cli.main init --project-root .
 python3 -m skilgen.cli.main fingerprint --project-root .
 python3 -m skilgen.cli.main intent --requirements docs/Skilgen_PRD_v2.docx
 python3 -m skilgen.cli.main plan --requirements docs/Skilgen_PRD_v2.docx --project-root .
+python3 -m skilgen.cli.main serve --host 127.0.0.1 --port 8000
 ```

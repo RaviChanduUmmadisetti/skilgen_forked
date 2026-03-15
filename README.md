@@ -2,7 +2,7 @@
 
 Turn any codebase or requirements document into agent-ready skills.
 
-`skilgen` is the installable product. It analyzes a repo or requirements file and generates reusable agent context such as `AGENTS.md`, `FEATURES.md`, `MANIFEST.md`, and a structured `skills/` tree.
+`skilgen` is the installable product. You give it a codebase folder or a requirements document, and it writes back reusable outputs such as `AGENTS.md`, `FEATURES.md`, `MANIFEST.md`, and a structured `skills/` tree.
 
 ## Install
 
@@ -19,14 +19,25 @@ python3 -m pip install --no-build-isolation .
 ## Quick Start
 
 1. Move into the target repository.
-2. Initialize Skilgen config.
-3. Run a scan or delivery pass from a requirements file.
-4. Inspect the generated `skills/`, `FEATURES.md`, and `AGENTS.md`.
+2. Initialize Skilgen config in that folder.
+3. Run a scan or delivery pass using the project folder and a requirements file.
+4. Inspect the generated output files in the same folder.
 
 ```bash
 skilgen init --project-root .
 skilgen scan --requirements docs/Skilgen_PRD_v2.docx --project-root .
 ```
+
+Input:
+- a project folder passed with `--project-root`
+- optionally a requirements file passed with `--requirements`
+
+Output:
+- `AGENTS.md`
+- `FEATURES.md`
+- `skills/MANIFEST.md`
+- `skills/<domain>/SKILL.md`
+- config and analysis metadata in the same project folder
 
 ## Core Commands
 
@@ -35,8 +46,22 @@ skilgen --version
 skilgen init --project-root .
 skilgen fingerprint --project-root .
 skilgen intent --requirements docs/Skilgen_PRD_v2.docx
+skilgen plan --requirements docs/Skilgen_PRD_v2.docx --project-root .
 skilgen deliver --requirements docs/Skilgen_PRD_v2.docx --project-root .
+skilgen serve --host 127.0.0.1 --port 8000
 ```
+
+## API Endpoints
+
+When running `skilgen serve`, the following endpoints are available:
+
+- `GET /health`
+- `POST /fingerprint`
+- `POST /intent`
+- `POST /plan`
+- `POST /deliver`
+- `GET /status`
+- `GET /report`
 
 ## Model Configuration
 
@@ -58,18 +83,6 @@ model: claude-sonnet-4-5
 api_key_env: ANTHROPIC_API_KEY
 ```
 
-The planning side follows the Deep Agents concept described in the local LangChain skills:
-
-- `skills/langchain/SKILL.md`
-- `skills/langchain/deep-agents/SKILL.md`
-
-## What Gets Generated
-
-- `AGENTS.md`
-- `FEATURES.md`
-- `skills/MANIFEST.md`
-- `skills/<domain>/SKILL.md`
-
 ## Maintainer Note
 
-The forever-running autoresearch-style builder loop is not part of the installable deliverable. It is kept separately under `maintainers/` so the public package stays focused on Skilgen itself.
+The forever-running builder loop is not part of the installable deliverable. It is kept separately under `maintainers/` so the public package stays focused on Skilgen itself.

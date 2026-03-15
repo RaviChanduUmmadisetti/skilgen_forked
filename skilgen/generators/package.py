@@ -23,9 +23,10 @@ def render_feature_inventory(context: RequirementsContext) -> str:
         "| Requirements-driven scan | requirements | `docs/Skilgen_PRD_v2.docx` | Parses the PRD and builds the skill tree and starter scaffold. | active | current |",
         "| Framework fingerprint agent | analysis | `skilgen/agents/framework_fingerprint.py` | Detects likely frontend, backend, test, and build frameworks from repo evidence. | active | current |",
         "| Requirements parser agent | analysis | `skilgen/agents/requirements_parser.py` | Extracts project intent from a requirements document before code exists. | active | current |",
+        "| HTTP API surface | api | `skilgen/api/server.py` | Exposes health, fingerprint, intent, plan, deliver, status, and report endpoints. | active | current |",
     ]
     if context.domains.get("backend"):
-        lines.append("| Backend delivery loop | backend | `scripts/autoresearch_delivery_loop.py` | Generates, tests, and can prepare git delivery for backend changes. | active | current |")
+        lines.append("| Maintainer delivery loop | backend | `maintainers/autoresearch_delivery_loop.py` | Separate maintainer workflow for long-running build and delivery automation. | active | current |")
     if context.domains.get("frontend"):
         lines.append("| Frontend skill scaffold | frontend | `skills/frontend/SKILL.md` | Captures scalable UI conventions derived from requirements. | active | current |")
     lines.append("")
@@ -65,6 +66,7 @@ import argparse
 import json
 from pathlib import Path
 
+from skilgen.api.server import run_server
 from skilgen import __version__
 from skilgen.agents import build_roadmap_plan, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
@@ -96,6 +98,10 @@ def build_parser() -> argparse.ArgumentParser:
     plan = subparsers.add_parser("plan", help="Build a roadmap plan from requirements and model config.")
     plan.add_argument("--requirements", required=True)
     plan.add_argument("--project-root", default=".")
+
+    serve = subparsers.add_parser("serve", help="Run the HTTP API server.")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -152,6 +158,9 @@ def main() -> None:
             )
         )
         return
+    if args.command == "serve":
+        run_server(args.host, args.port)
+        return
     generated = run_delivery(args.requirements, Path(args.project_root))
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 
@@ -166,6 +175,7 @@ def render_init_files() -> dict[str, str]:
         "skilgen/core/__init__.py": "",
         "skilgen/generators/__init__.py": "",
         "skilgen/cli/__init__.py": "",
+        "skilgen/api/__init__.py": "from skilgen.api.server import create_server, run_server\n\n__all__ = [\"create_server\", \"run_server\"]\n",
         "skilgen/agents/__init__.py": "from skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.model_registry import resolve_model_settings\nfrom skilgen.agents.requirements_parser import parse_requirements_file\nfrom skilgen.agents.roadmap_planner import build_roadmap_plan\n\n__all__ = [\"fingerprint_project\", \"parse_requirements_file\", \"resolve_model_settings\", \"build_roadmap_plan\"]\n",
     }
 

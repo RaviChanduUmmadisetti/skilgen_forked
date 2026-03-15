@@ -4,11 +4,12 @@ import argparse
 import json
 from pathlib import Path
 
+from skilgen.api.server import run_server
 from skilgen import __version__
 from skilgen.agents import build_roadmap_plan, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
-from skilgen.core.config import load_config, render_default_config
 from skilgen.delivery import run_delivery
+from skilgen.core.config import load_config, render_default_config
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -32,10 +33,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
-
     plan = subparsers.add_parser("plan", help="Build a roadmap plan from requirements and model config.")
     plan.add_argument("--requirements", required=True)
     plan.add_argument("--project-root", default=".")
+
+    serve = subparsers.add_parser("serve", help="Run the HTTP API server.")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
     return parser
 
 
@@ -81,8 +85,7 @@ def main() -> None:
         return
     if args.command == "plan":
         config = load_config(Path(args.project_root).resolve())
-        intent = parse_requirements_file(Path(args.requirements).resolve())
-        plan = build_roadmap_plan(config, intent)
+        plan = build_roadmap_plan(config, parse_requirements_file(Path(args.requirements).resolve()))
         print(
             json.dumps(
                 {
@@ -93,7 +96,9 @@ def main() -> None:
             )
         )
         return
-
+    if args.command == "serve":
+        run_server(args.host, args.port)
+        return
     generated = run_delivery(args.requirements, Path(args.project_root))
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 

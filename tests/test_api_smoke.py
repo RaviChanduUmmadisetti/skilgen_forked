@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+import json
+import threading
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+from skilgen.api.server import create_server
+
+
+def get_json(url: str) -> dict[str, object]:
+    with urlopen(url) as response:  # noqa: S310
+        return json.loads(response.read().decode("utf-8"))
+
+
+def post_json(url: str, payload: dict[str, object]) -> dict[str, object]:
+    request = Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+    with urlopen(request) as response:  # noqa: S310
+        return json.loads(response.read().decode("utf-8"))
+
+
+class ApiSmokeTests(unittest.TestCase):
+    def test_api_endpoints_smoke(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            requirements = root / "requirements.md"
+            requirements.write_text(
+                "\n".join(
+                    [
+                        "Feature: API delivery",
+                        "Backend API endpoint for scan",
+                        "Frontend flow for dashboard",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            server = create_server("127.0.0.1", 0)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                host, port = server.server_address
+                base = f"http://{host}:{port}"
+
+                health = get_json(f"{base}/health")
+                self.assertEqual(health["status"], "ok")
+
+                fingerprint = post_json(f"{base}/fingerprint", {"project_root": str(root)})
+                self.assertIn("build_tool", fingerprint)
+
+                intent = post_json(f"{base}/intent", {"requirements": str(requirements)})
+                self.assertTrue(intent["features"])
+
+                plan = post_json(f"{base}/plan", {"requirements": str(requirements), "project_root": str(root)})
+                self.assertTrue(plan["steps"])
+
+                deliver = post_json(f"{base}/deliver", {"requirements": str(requirements), "project_root": str(root)})
+                self.assertTrue(deliver["generated_files"])
+
+                status = get_json(f"{base}/status?{urlencode({'project_root': str(root)})}")
+                self.assertTrue(status["manifest_exists"])
+                self.assertGreaterEqual(status["skill_count"], 1)
+
+                report = get_json(f"{base}/report?{urlencode({'project_root': str(root)})}")
+                self.assertIn("summary", report)
+            finally:
+                server.shutdown()
+                server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()
