@@ -16,7 +16,7 @@ The expected long-term shape follows the PRD: a requirements ingestion stage, do
 - `requirements`: Source-of-truth product intent, feature inventory, domain extraction, and scaffolding rules.
 - `backend`: API, service, data, and test conventions for server-side delivery.
 - `frontend`: UI, routing, state, and test conventions for client-side delivery.
-- `langchain`: Deep Agents, LangGraph orchestration, memory, persistence, and framework-selection guidance for the AI pipeline.
+- `roadmap`: Persistent delivery phases and implementation sequencing for generated output.
 
 ## Patterns And Conventions
 - Keep skill references relative to the current `SKILL.md` file so the tree can move across repos without breaking.
@@ -32,14 +32,13 @@ The expected long-term shape follows the PRD: a requirements ingestion stage, do
 - `skills/requirements/SKILL.md`: Requirements analysis and planning guidance.
 - `skills/backend/SKILL.md`: Parent backend skill.
 - `skills/frontend/SKILL.md`: Parent frontend skill.
-- `skills/langchain/SKILL.md`: Parent LangChain and Deep Agents skill.
-- `skills/langchain/deep-agents/SKILL.md`: Deep Agents implementation guidance with upstream references.
+- `skills/roadmap/SKILL.md`: Parent roadmap skill.
 - `scripts/run_requirements_pipeline.py`: Requirements-driven skill generator.
-- `scripts/autoresearch_delivery_loop.py`: Requirements-driven generate/test/git workflow runner.
+- `maintainers/autoresearch_delivery_loop.py`: Maintainer-only generate/test/git workflow runner.
 
 ## How To Add A Feature
 1. Update the relevant requirements source in `docs/` if product scope changed.
-2. Run `python3 scripts/autoresearch_delivery_loop.py --requirements docs/Skilgen_PRD_v2.docx --project-root .`.
+2. Run `python3 -m skilgen.cli.main deliver --requirements docs/Skilgen_PRD_v2.docx --project-root .`.
 3. Implement the feature in the correct domain area once application code exists.
 4. Update or add domain-specific `SKILL.md` guidance if the implementation introduces a new reusable pattern.
 5. Test all affected endpoints and core flows before closing the feature.
@@ -62,5 +61,4 @@ The expected long-term shape follows the PRD: a requirements ingestion stage, do
 - `skills/backend/testing/SKILL.md`
 - `skills/frontend/SKILL.md`
 - `skills/frontend/components/SKILL.md`
-- `skills/langchain/SKILL.md`
-- `skills/langchain/deep-agents/SKILL.md`
+- `skills/roadmap/SKILL.md`

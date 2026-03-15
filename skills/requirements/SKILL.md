@@ -9,7 +9,6 @@ source_hash: 3dc90ea6167094bb5d6aa4b77baffedeca37e16266c7e562a46b8d45375271aa
 references:
   - ../backend/SKILL.md
   - ../frontend/SKILL.md
-  - ../langchain/SKILL.md
   - ../roadmap/SKILL.md
 status: active
 ---
@@ -42,5 +41,4 @@ Start here when the repo is being shaped from a PRD, spec, or feature brief.
 ## References
 - ../backend/SKILL.md
 - ../frontend/SKILL.md
-- ../langchain/SKILL.md
 - ../roadmap/SKILL.md

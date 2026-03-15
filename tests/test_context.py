@@ -12,14 +12,12 @@ class ContextTests(unittest.TestCase):
             root = Path(tmp)
             requirements = root / "requirements.md"
             requirements.write_text("Backend API endpoints\nFrontend routes\n", encoding="utf-8")
-            (root / "skills" / "langchain").mkdir(parents=True)
-            (root / "skills" / "langchain" / "SKILL.md").write_text("langchain", encoding="utf-8")
             context = build_codebase_context(root, load_requirements(requirements))
             domain_names = {record.name for record in context.detected_domains}
             self.assertIn("requirements", domain_names)
             self.assertIn("backend", domain_names)
             self.assertIn("frontend", domain_names)
-            self.assertIn("langchain", domain_names)
+            self.assertIn("roadmap", domain_names)
             self.assertTrue(context.skill_tree)
 
 

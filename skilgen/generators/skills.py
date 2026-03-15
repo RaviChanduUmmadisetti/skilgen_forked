@@ -43,7 +43,7 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                 "Create or update parent and child skills.",
                 "Refresh the manifest so agents can discover the tree.",
             ],
-            references=["../backend/SKILL.md", "../frontend/SKILL.md", "../langchain/SKILL.md", "../roadmap/SKILL.md"],
+            references=["../backend/SKILL.md", "../frontend/SKILL.md", "../roadmap/SKILL.md"],
         )
     ]
 
@@ -187,80 +187,6 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                 ),
             ]
         )
-    specs.extend(
-        [
-            SkillSpec(
-                path="langchain/SKILL.md",
-                name="langchain",
-                domain="langchain",
-                sub_domain="platform",
-                overview="Parent skill for LangChain, LangGraph, and Deep Agents decisions in this project.",
-                checks=[
-                    "{{project_root}}/skilgen/agents/",
-                    "{{project_root}}/skilgen/core/",
-                    "{{project_root}}/maintainers/",
-                    "{{project_root}}/skills/langchain/",
-                ],
-                patterns=[
-                    (
-                        "Deep Agents as the primary orchestration model",
-                        [
-                            "Prefer a planner-plus-subagent structure for repo analysis and generation tasks.",
-                            "Keep orchestration separate from parsing, generation, and delivery utilities.",
-                        ],
-                    ),
-                    (
-                        "Local skill plus upstream reference model",
-                        [
-                            "Keep repo policy in local skills and link upstream LangChain skills for reusable implementation guidance.",
-                        ],
-                    ),
-                ],
-                how_to=[
-                    "Start here for agent design, orchestration, memory, persistence, or middleware work.",
-                    "Open the Deep Agents child skill for implementation details.",
-                    "Use upstream LangChain skill references when deciding framework shape or package dependencies.",
-                ],
-                references=["../requirements/SKILL.md", "./deep-agents/SKILL.md", "../roadmap/SKILL.md"],
-            ),
-            SkillSpec(
-                path="langchain/deep-agents/SKILL.md",
-                name="langchain-deep-agents",
-                domain="langchain",
-                sub_domain="deep-agents",
-                overview="Use this skill when building the analysis engine, generator orchestration, or autonomous delivery loop.",
-                checks=[
-                    "{{project_root}}/skilgen/",
-                    "{{project_root}}/skilgen/agents/",
-                    "{{project_root}}/maintainers/autoresearch_delivery_loop.py",
-                    "{{project_root}}/docs/",
-                ],
-                patterns=[
-                    (
-                        "Orchestrator plus targeted workers",
-                        [
-                            "Keep a top-level orchestrator for planning, progress, and final result assembly.",
-                            "Delegate requirements parsing, skill generation, testing, and framework detection to focused workers.",
-                        ],
-                    ),
-                    (
-                        "Persistence and human-in-the-loop checkpoints",
-                        [
-                            "Persist intermediate artifacts so runs are inspectable.",
-                            "Add explicit approvals before pushing branches or opening PRs.",
-                        ],
-                    ),
-                ],
-                how_to=[
-                    "Produce a structured context object from the requirements source.",
-                    "Plan domains, skills, docs, and code artifacts before writing files.",
-                    "Run tests before any git delivery step.",
-                    "Only branch, push, or open a PR after validation passes.",
-                ],
-                references=["../SKILL.md", "../../backend/SKILL.md", "../../requirements/SKILL.md"],
-            ),
-        ]
-    )
     project_root = output_dir.parent
     plan = build_roadmap_plan(load_config(project_root), parse_requirements_file(requirements_path))
     phase_paths: list[str] = []

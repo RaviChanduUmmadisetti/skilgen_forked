@@ -46,11 +46,11 @@ def _domain_records(requirements: RequirementsContext) -> list[DomainRecord]:
         )
     records.append(
         DomainRecord(
-            name="langchain",
-            confidence=0.85,
-            key_files=["skills/langchain/SKILL.md", "skills/langchain/deep-agents/SKILL.md"],
-            key_patterns=["deep agents", "orchestrator and workers"],
-            sub_domains=["deep-agents"],
+            name="roadmap",
+            confidence=0.8,
+            key_files=["skills/roadmap/SKILL.md"],
+            key_patterns=["phase-based delivery", "plan persistence"],
+            sub_domains=["phase-0", "phase-1", "phase-2", "phase-3"],
         )
     )
     return records
@@ -63,27 +63,27 @@ def _skill_tree() -> list[SkillTreeNode]:
             domain="requirements",
             parent_skill=None,
             child_skills=[],
-            cross_references=["skills/backend/SKILL.md", "skills/frontend/SKILL.md", "skills/langchain/SKILL.md"],
+            cross_references=["skills/backend/SKILL.md", "skills/frontend/SKILL.md", "skills/roadmap/SKILL.md"],
         ),
         SkillTreeNode(
             path="skills/backend/SKILL.md",
             domain="backend",
             parent_skill=None,
             child_skills=["skills/backend/api/SKILL.md", "skills/backend/testing/SKILL.md"],
-            cross_references=["skills/requirements/SKILL.md", "skills/langchain/deep-agents/SKILL.md"],
+            cross_references=["skills/requirements/SKILL.md", "skills/roadmap/SKILL.md"],
         ),
         SkillTreeNode(
             path="skills/frontend/SKILL.md",
             domain="frontend",
             parent_skill=None,
             child_skills=["skills/frontend/components/SKILL.md"],
-            cross_references=["skills/requirements/SKILL.md", "skills/langchain/SKILL.md"],
+            cross_references=["skills/requirements/SKILL.md", "skills/roadmap/SKILL.md"],
         ),
         SkillTreeNode(
-            path="skills/langchain/SKILL.md",
-            domain="langchain",
+            path="skills/roadmap/SKILL.md",
+            domain="roadmap",
             parent_skill=None,
-            child_skills=["skills/langchain/deep-agents/SKILL.md"],
+            child_skills=[],
             cross_references=["skills/requirements/SKILL.md"],
         ),
     ]
@@ -94,7 +94,7 @@ def build_codebase_context(project_root: Path, requirements: RequirementsContext
         project_root=project_root.resolve(),
         file_tree=_build_file_tree(project_root.resolve()),
         detected_domains=_domain_records(requirements),
-        dependency_map={"skills": ["requirements", "backend", "frontend", "langchain"]},
+        dependency_map={"skills": ["requirements", "backend", "frontend", "roadmap"]},
         framework_fingerprint=fingerprint_project(project_root.resolve()),
         skill_tree=_skill_tree(),
     )
