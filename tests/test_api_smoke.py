@@ -68,6 +68,9 @@ class ApiSmokeTests(unittest.TestCase):
 
                 report = get_json(f"{base}/report?{urlencode({'project_root': str(root)})}")
                 self.assertIn("summary", report)
+
+                validate = get_json(f"{base}/validate?{urlencode({'project_root': str(root)})}")
+                self.assertIn("valid", validate)
             finally:
                 server.shutdown()
                 server.server_close()

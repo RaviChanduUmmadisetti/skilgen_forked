@@ -5,11 +5,12 @@ import json
 from pathlib import Path
 
 from skilgen.api.server import run_server
+from skilgen.api.service import report_payload, status_payload, validate_payload
 from skilgen import __version__
 from skilgen.agents import build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
-from skilgen.delivery import run_delivery
 from skilgen.core.config import load_config, render_default_config
+from skilgen.delivery import run_delivery
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -33,12 +34,23 @@ def build_parser() -> argparse.ArgumentParser:
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
+
     features = subparsers.add_parser("features", help="Extract a feature inventory from requirements and project context.")
     features.add_argument("--requirements", required=True)
     features.add_argument("--project-root", default=".")
+
     plan = subparsers.add_parser("plan", help="Build a roadmap plan from requirements and model config.")
     plan.add_argument("--requirements", required=True)
     plan.add_argument("--project-root", default=".")
+
+    status = subparsers.add_parser("status", help="Show the current generated output status for a project root.")
+    status.add_argument("--project-root", default=".")
+
+    report = subparsers.add_parser("report", help="Show a summary report for a project root.")
+    report.add_argument("--project-root", default=".")
+
+    validate = subparsers.add_parser("validate", help="Validate generated outputs and skill references.")
+    validate.add_argument("--project-root", default=".")
 
     serve = subparsers.add_parser("serve", help="Run the HTTP API server.")
     serve.add_argument("--host", default="127.0.0.1")
@@ -103,9 +115,19 @@ def main() -> None:
             )
         )
         return
+    if args.command == "status":
+        print(json.dumps(status_payload(Path(args.project_root).resolve()), indent=2))
+        return
+    if args.command == "report":
+        print(json.dumps(report_payload(Path(args.project_root).resolve()), indent=2))
+        return
+    if args.command == "validate":
+        print(json.dumps(validate_payload(Path(args.project_root).resolve()), indent=2))
+        return
     if args.command == "serve":
         run_server(args.host, args.port)
         return
+
     generated = run_delivery(args.requirements, Path(args.project_root))
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 

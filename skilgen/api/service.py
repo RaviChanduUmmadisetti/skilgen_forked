@@ -5,6 +5,7 @@ from pathlib import Path
 from skilgen.agents import build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.core.config import load_config
+from skilgen.core.validation import validate_project
 from skilgen.delivery import run_delivery
 
 
@@ -72,3 +73,7 @@ def report_payload(project_root: str | Path) -> dict[str, object]:
         "domains": skill_domains,
         "summary": f"Detected {status['skill_count']} skill files across {len(skill_domains)} domains.",
     }
+
+
+def validate_payload(project_root: str | Path) -> dict[str, object]:
+    return validate_project(project_root)

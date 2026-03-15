@@ -46,8 +46,12 @@ skilgen --version
 skilgen init --project-root .
 skilgen fingerprint --project-root .
 skilgen intent --requirements docs/Skilgen_PRD_v2.docx
+skilgen features --requirements docs/Skilgen_PRD_v2.docx --project-root .
 skilgen plan --requirements docs/Skilgen_PRD_v2.docx --project-root .
 skilgen deliver --requirements docs/Skilgen_PRD_v2.docx --project-root .
+skilgen status --project-root .
+skilgen report --project-root .
+skilgen validate --project-root .
 skilgen serve --host 127.0.0.1 --port 8000
 ```
 
@@ -58,10 +62,12 @@ When running `skilgen serve`, the following endpoints are available:
 - `GET /health`
 - `POST /fingerprint`
 - `POST /intent`
+- `POST /features`
 - `POST /plan`
 - `POST /deliver`
 - `GET /status`
 - `GET /report`
+- `GET /validate`
 
 ## Model Configuration
 

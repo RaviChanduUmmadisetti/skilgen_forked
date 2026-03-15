@@ -13,6 +13,7 @@ from skilgen.api.service import (
     plan_payload,
     report_payload,
     status_payload,
+    validate_payload,
 )
 
 
@@ -44,6 +45,9 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 return
             if parsed.path == "/report":
                 _json_response(self, 200, report_payload(query.get("project_root", ["."])[0]))
+                return
+            if parsed.path == "/validate":
+                _json_response(self, 200, validate_payload(query.get("project_root", ["."])[0]))
                 return
             _json_response(self, 404, {"error": "not_found"})
 
