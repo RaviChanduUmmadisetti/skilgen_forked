@@ -2,12 +2,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from skilgen.agents.codebase_signals import analyze_codebase
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.core.models import FeatureRecord
 
 
 def extract_features(requirements_path: Path, project_root: Path) -> list[FeatureRecord]:
     intent = parse_requirements_file(requirements_path)
+    signals = analyze_codebase(project_root)
     features: list[FeatureRecord] = [
         FeatureRecord(
             name="Requirements-driven scan",
@@ -26,6 +28,42 @@ def extract_features(requirements_path: Path, project_root: Path) -> list[Featur
             last_modified="current",
         ),
     ]
+
+    for route in signals.backend_routes[:4]:
+        features.append(
+            FeatureRecord(
+                name=f"Backend route: {route}",
+                domain="backend",
+                location=route,
+                description="Detected route or handler implementation in the scanned codebase.",
+                status="active",
+                last_modified="current",
+            )
+        )
+
+    for route in signals.frontend_routes[:4]:
+        features.append(
+            FeatureRecord(
+                name=f"Frontend route: {route}",
+                domain="frontend",
+                location=route,
+                description="Detected route or page implementation in the scanned codebase.",
+                status="active",
+                last_modified="current",
+            )
+        )
+
+    for component in signals.components[:4]:
+        features.append(
+            FeatureRecord(
+                name=f"Component: {component}",
+                domain="frontend",
+                location=component,
+                description="Detected reusable UI component in the scanned codebase.",
+                status="active",
+                last_modified="current",
+            )
+        )
 
     for endpoint in intent.endpoints[:6]:
         features.append(

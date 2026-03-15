@@ -124,6 +124,15 @@ class CodebaseContext:
     skill_tree: list[SkillTreeNode]
 
 
+@dataclass(frozen=True)
+class CodebaseSignals:
+    backend_routes: list[str]
+    frontend_routes: list[str]
+    components: list[str]
+    services: list[str]
+    tests: list[str]
+
+
 @dataclass
 class DeliveryResult:
     generated_files: list[Path] = field(default_factory=list)

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from skilgen.agents.codebase_signals import analyze_codebase
 from skilgen.agents.framework_fingerprint import fingerprint_project
 from skilgen.core.models import CodebaseContext, DomainRecord, RequirementsContext, SkillTreeNode
 
@@ -56,7 +57,16 @@ def _domain_records(requirements: RequirementsContext) -> list[DomainRecord]:
     return records
 
 
-def _skill_tree() -> list[SkillTreeNode]:
+def _skill_tree(project_root: Path) -> list[SkillTreeNode]:
+    signals = analyze_codebase(project_root)
+    backend_children = ["skills/backend/api/SKILL.md", "skills/backend/testing/SKILL.md"]
+    if signals.backend_routes:
+        backend_children.append("skills/backend/routes/SKILL.md")
+
+    frontend_children = ["skills/frontend/components/SKILL.md"]
+    if signals.frontend_routes:
+        frontend_children.append("skills/frontend/routes/SKILL.md")
+
     return [
         SkillTreeNode(
             path="skills/requirements/SKILL.md",
@@ -69,14 +79,14 @@ def _skill_tree() -> list[SkillTreeNode]:
             path="skills/backend/SKILL.md",
             domain="backend",
             parent_skill=None,
-            child_skills=["skills/backend/api/SKILL.md", "skills/backend/testing/SKILL.md"],
+            child_skills=backend_children,
             cross_references=["skills/requirements/SKILL.md", "skills/roadmap/SKILL.md"],
         ),
         SkillTreeNode(
             path="skills/frontend/SKILL.md",
             domain="frontend",
             parent_skill=None,
-            child_skills=["skills/frontend/components/SKILL.md"],
+            child_skills=frontend_children,
             cross_references=["skills/requirements/SKILL.md", "skills/roadmap/SKILL.md"],
         ),
         SkillTreeNode(
@@ -96,5 +106,5 @@ def build_codebase_context(project_root: Path, requirements: RequirementsContext
         detected_domains=_domain_records(requirements),
         dependency_map={"skills": ["requirements", "backend", "frontend", "roadmap"]},
         framework_fingerprint=fingerprint_project(project_root.resolve()),
-        skill_tree=_skill_tree(),
+        skill_tree=_skill_tree(project_root.resolve()),
     )

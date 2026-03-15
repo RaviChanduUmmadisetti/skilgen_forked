@@ -10,6 +10,10 @@ class FeatureExtractorTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             requirements = root / "requirements.md"
+            (root / "api" / "routes").mkdir(parents=True)
+            (root / "api" / "routes" / "scan.py").write_text("def handler():\n    return {}\n", encoding="utf-8")
+            (root / "src" / "components").mkdir(parents=True)
+            (root / "src" / "components" / "Dashboard.tsx").write_text("export function Dashboard() { return null; }\n", encoding="utf-8")
             requirements.write_text(
                 "\n".join(
                     [
@@ -26,6 +30,9 @@ class FeatureExtractorTests(unittest.TestCase):
             self.assertIn("requirements", domains)
             self.assertIn("backend", domains)
             self.assertIn("frontend", domains)
+            names = {feature.name for feature in features}
+            self.assertIn("Backend route: api/routes/scan.py", names)
+            self.assertIn("Component: src/components/Dashboard.tsx", names)
 
 
 if __name__ == "__main__":

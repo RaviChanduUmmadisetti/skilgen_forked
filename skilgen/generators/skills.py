@@ -3,16 +3,28 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+from skilgen.agents.codebase_signals import analyze_codebase
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.agents.roadmap_planner import build_roadmap_plan
 from skilgen.core.config import load_config
-from skilgen.core.models import RequirementsContext, SkillSpec
+from skilgen.core.models import CodebaseSignals, RequirementsContext, SkillSpec
 
 
 TODAY = date.today().isoformat()
 
 
+def _signal_bullets(items: list[str], fallback: str, limit: int = 5) -> list[str]:
+    if not items:
+        return [fallback]
+    bullets = [f"Detected: `{item}`" for item in items[:limit]]
+    if len(items) > limit:
+        bullets.append(f"Detected {len(items) - limit} more matching files elsewhere in the repo.")
+    return bullets
+
+
 def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_path: Path) -> list[SkillSpec]:
+    project_root = output_dir.parent
+    signals = analyze_codebase(project_root)
     specs = [
         SkillSpec(
             path="requirements/SKILL.md",
@@ -79,7 +91,13 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Implement the smallest backend slice that satisfies the requirement.",
                         "Add endpoint coverage before marking the feature complete.",
                     ],
-                    references=["../requirements/SKILL.md", "./api/SKILL.md", "./testing/SKILL.md", "../roadmap/SKILL.md"],
+                    references=[
+                        "../requirements/SKILL.md",
+                        "./api/SKILL.md",
+                        "./testing/SKILL.md",
+                        *(["./routes/SKILL.md"] if signals.backend_routes else []),
+                        "../roadmap/SKILL.md",
+                    ],
                 ),
                 SkillSpec(
                     path="backend/api/SKILL.md",
@@ -130,6 +148,33 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                 ),
             ]
         )
+        if signals.backend_routes:
+            specs.append(
+                SkillSpec(
+                    path="backend/routes/SKILL.md",
+                    name="backend-routes",
+                    domain="backend",
+                    sub_domain="routes",
+                    overview="Code-aware guidance for backend routes and handlers already present in the scanned project.",
+                    checks=["{{project_root}}/backend/", "{{project_root}}/server/", "{{project_root}}/api/"],
+                    patterns=[
+                        ("Detected route files", _signal_bullets(signals.backend_routes, "No backend route files were detected.")),
+                        (
+                            "Route extension pattern",
+                            [
+                                "Extend the closest existing route or controller area before creating a new top-level folder.",
+                                "Keep request parsing at the edge and move business logic into services.",
+                            ],
+                        ),
+                    ],
+                    how_to=[
+                        "Start with the closest existing route file from the detected list.",
+                        "Trace the handler to the service or use-case layer before making changes.",
+                        "Add endpoint tests for every touched success and failure path.",
+                    ],
+                    references=["../SKILL.md", "../api/SKILL.md", "../testing/SKILL.md", "../../requirements/SKILL.md"],
+                )
+            )
 
     if domains.get("frontend"):
         specs.extend(
@@ -156,7 +201,12 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Identify the route, page, components, and data dependencies.",
                         "Update child skills when a reusable UI pattern appears.",
                     ],
-                    references=["../requirements/SKILL.md", "./components/SKILL.md", "../roadmap/SKILL.md"],
+                    references=[
+                        "../requirements/SKILL.md",
+                        "./components/SKILL.md",
+                        *(["./routes/SKILL.md"] if signals.frontend_routes else []),
+                        "../roadmap/SKILL.md",
+                    ],
                 ),
                 SkillSpec(
                     path="frontend/components/SKILL.md",
@@ -187,7 +237,34 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                 ),
             ]
         )
-    project_root = output_dir.parent
+        if signals.frontend_routes:
+            specs.append(
+                SkillSpec(
+                    path="frontend/routes/SKILL.md",
+                    name="frontend-routes",
+                    domain="frontend",
+                    sub_domain="routes",
+                    overview="Code-aware guidance for pages, screens, and route modules already present in the scanned project.",
+                    checks=["{{project_root}}/frontend/", "{{project_root}}/src/", "{{project_root}}/app/"],
+                    patterns=[
+                        ("Detected route files", _signal_bullets(signals.frontend_routes, "No frontend route files were detected.")),
+                        (
+                            "Route composition",
+                            [
+                                "Prefer extending the nearest existing route or page folder before creating another top-level navigation area.",
+                                "Keep route-level data orchestration close to the page and move reusable UI into components.",
+                            ],
+                        ),
+                    ],
+                    how_to=[
+                        "Start with the closest existing route or page file from the detected list.",
+                        "Reuse nearby components and shared state patterns before introducing new abstractions.",
+                        "Update tests or route smoke checks if the project already has them.",
+                    ],
+                    references=["../SKILL.md", "../components/SKILL.md", "../../requirements/SKILL.md"],
+                )
+            )
+
     plan = build_roadmap_plan(load_config(project_root), parse_requirements_file(requirements_path))
     phase_paths: list[str] = []
     seen_phases: set[str] = set()
@@ -317,8 +394,21 @@ def render_summary(context: RequirementsContext) -> str:
     return "\n".join(lines)
 
 
+def render_domain_summary(title: str, sections: list[tuple[str, list[str]]]) -> str:
+    lines = [f"# {title}", ""]
+    for heading, items in sections:
+        lines.append(f"## {heading}")
+        if items:
+            lines.extend(f"- {item}" for item in items)
+        else:
+            lines.append("- No matching files detected.")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
     specs = build_skill_specs(context.domains, output_dir, context.requirements_path)
+    signals = analyze_codebase(output_dir.parent)
     written: list[Path] = []
     for spec in specs:
         target = output_dir / spec.path
@@ -334,4 +424,34 @@ def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
     summary.parent.mkdir(parents=True, exist_ok=True)
     summary.write_text(render_summary(context), encoding="utf-8")
     written.append(summary)
+
+    if context.domains.get("backend"):
+        backend_summary = output_dir / "backend" / "SUMMARY.md"
+        backend_summary.write_text(
+            render_domain_summary(
+                "Backend Summary",
+                [
+                    ("Detected Route Files", signals.backend_routes),
+                    ("Detected Service Files", signals.services),
+                    ("Detected Test Files", signals.tests),
+                ],
+            ),
+            encoding="utf-8",
+        )
+        written.append(backend_summary)
+
+    if context.domains.get("frontend"):
+        frontend_summary = output_dir / "frontend" / "SUMMARY.md"
+        frontend_summary.write_text(
+            render_domain_summary(
+                "Frontend Summary",
+                [
+                    ("Detected Route Files", signals.frontend_routes),
+                    ("Detected Component Files", signals.components),
+                    ("Detected Test Files", signals.tests),
+                ],
+            ),
+            encoding="utf-8",
+        )
+        written.append(frontend_summary)
     return written

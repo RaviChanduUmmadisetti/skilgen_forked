@@ -28,7 +28,7 @@ def render_feature_inventory(context: RequirementsContext) -> str:
         lines.append(
             f"| {feature.name} | {feature.domain} | `{feature.location}` | {feature.description} | {feature.status} | {feature.last_modified} |"
         )
-    lines.append("| HTTP API surface | api | `skilgen/api/server.py` | Exposes health, fingerprint, intent, features, plan, deliver, status, and report endpoints. | active | current |")
+    lines.append("| HTTP API surface | api | `skilgen/api/server.py` | Exposes health, fingerprint, map, intent, features, plan, deliver, status, report, and validate endpoints. | active | current |")
     lines.append("| Maintainer delivery loop | backend | `maintainers/autoresearch_delivery_loop.py` | Separate maintainer workflow for long-running build and delivery automation. | active | current |")
     lines.append("")
     return "\n".join(lines)
@@ -209,7 +209,7 @@ def render_init_files() -> dict[str, str]:
         "skilgen/generators/__init__.py": "",
         "skilgen/cli/__init__.py": "",
         "skilgen/api/__init__.py": "from skilgen.api.server import create_server, run_server\n\n__all__ = [\"create_server\", \"run_server\"]\n",
-        "skilgen/agents/__init__.py": "from skilgen.agents.feature_extractor import extract_features\nfrom skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.model_registry import resolve_model_settings\nfrom skilgen.agents.relationship_mapper import build_import_graph\nfrom skilgen.agents.requirements_parser import parse_requirements_file\nfrom skilgen.agents.roadmap_planner import build_roadmap_plan\n\n__all__ = [\"build_import_graph\", \"extract_features\", \"fingerprint_project\", \"parse_requirements_file\", \"resolve_model_settings\", \"build_roadmap_plan\"]\n",
+        "skilgen/agents/__init__.py": "from skilgen.agents.codebase_signals import analyze_codebase\nfrom skilgen.agents.feature_extractor import extract_features\nfrom skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.model_registry import resolve_model_settings\nfrom skilgen.agents.relationship_mapper import build_import_graph\nfrom skilgen.agents.requirements_parser import parse_requirements_file\nfrom skilgen.agents.roadmap_planner import build_roadmap_plan\n\n__all__ = [\"analyze_codebase\", \"build_import_graph\", \"extract_features\", \"fingerprint_project\", \"parse_requirements_file\", \"resolve_model_settings\", \"build_roadmap_plan\"]\n",
     }
 
 

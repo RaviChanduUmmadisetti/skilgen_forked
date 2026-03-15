@@ -12,6 +12,10 @@ class ContextTests(unittest.TestCase):
             root = Path(tmp)
             requirements = root / "requirements.md"
             requirements.write_text("Backend API endpoints\nFrontend routes\n", encoding="utf-8")
+            (root / "api" / "routes").mkdir(parents=True)
+            (root / "api" / "routes" / "scan.py").write_text("def handler():\n    return {}\n", encoding="utf-8")
+            (root / "src" / "routes").mkdir(parents=True)
+            (root / "src" / "routes" / "dashboard.tsx").write_text("export default function Dashboard() { return null; }\n", encoding="utf-8")
             context = build_codebase_context(root, load_requirements(requirements))
             domain_names = {record.name for record in context.detected_domains}
             self.assertIn("requirements", domain_names)
@@ -19,6 +23,10 @@ class ContextTests(unittest.TestCase):
             self.assertIn("frontend", domain_names)
             self.assertIn("roadmap", domain_names)
             self.assertTrue(context.skill_tree)
+            backend_node = next(node for node in context.skill_tree if node.domain == "backend")
+            frontend_node = next(node for node in context.skill_tree if node.domain == "frontend")
+            self.assertIn("skills/backend/routes/SKILL.md", backend_node.child_skills)
+            self.assertIn("skills/frontend/routes/SKILL.md", frontend_node.child_skills)
 
 
 if __name__ == "__main__":
