@@ -7,7 +7,7 @@ from pathlib import Path
 from skilgen.api.server import run_server
 from skilgen.api.service import report_payload, status_payload, validate_payload
 from skilgen import __version__
-from skilgen.agents import build_roadmap_plan, extract_features, fingerprint_project
+from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.core.config import load_config, render_default_config
 from skilgen.delivery import run_delivery
@@ -31,6 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     fingerprint = subparsers.add_parser("fingerprint", help="Detect the current project's likely frameworks.")
     fingerprint.add_argument("--project-root", default=".")
+
+    mapping = subparsers.add_parser("map", help="Build a simple import relationship map for the project.")
+    mapping.add_argument("--project-root", default=".")
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
@@ -82,6 +85,9 @@ def main() -> None:
                 indent=2,
             )
         )
+        return
+    if args.command == "map":
+        print(json.dumps({"import_graph": build_import_graph(Path(args.project_root).resolve())}, indent=2))
         return
     if args.command == "intent":
         result = parse_requirements_file(Path(args.requirements).resolve())

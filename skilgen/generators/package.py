@@ -70,7 +70,7 @@ from pathlib import Path
 from skilgen.api.server import run_server
 from skilgen.api.service import report_payload, status_payload, validate_payload
 from skilgen import __version__
-from skilgen.agents import build_roadmap_plan, extract_features, fingerprint_project
+from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.delivery import run_delivery
 from skilgen.core.config import load_config, render_default_config
@@ -94,6 +94,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     fingerprint = subparsers.add_parser("fingerprint", help="Detect the current project's likely frameworks.")
     fingerprint.add_argument("--project-root", default=".")
+
+    mapping = subparsers.add_parser("map", help="Build a simple import relationship map for the project.")
+    mapping.add_argument("--project-root", default=".")
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
@@ -143,6 +146,9 @@ def main() -> None:
                 indent=2,
             )
         )
+        return
+    if args.command == "map":
+        print(json.dumps({"import_graph": build_import_graph(Path(args.project_root).resolve())}, indent=2))
         return
     if args.command == "intent":
         result = parse_requirements_file(Path(args.requirements).resolve())
@@ -203,7 +209,7 @@ def render_init_files() -> dict[str, str]:
         "skilgen/generators/__init__.py": "",
         "skilgen/cli/__init__.py": "",
         "skilgen/api/__init__.py": "from skilgen.api.server import create_server, run_server\n\n__all__ = [\"create_server\", \"run_server\"]\n",
-        "skilgen/agents/__init__.py": "from skilgen.agents.feature_extractor import extract_features\nfrom skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.model_registry import resolve_model_settings\nfrom skilgen.agents.requirements_parser import parse_requirements_file\nfrom skilgen.agents.roadmap_planner import build_roadmap_plan\n\n__all__ = [\"extract_features\", \"fingerprint_project\", \"parse_requirements_file\", \"resolve_model_settings\", \"build_roadmap_plan\"]\n",
+        "skilgen/agents/__init__.py": "from skilgen.agents.feature_extractor import extract_features\nfrom skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.model_registry import resolve_model_settings\nfrom skilgen.agents.relationship_mapper import build_import_graph\nfrom skilgen.agents.requirements_parser import parse_requirements_file\nfrom skilgen.agents.roadmap_planner import build_roadmap_plan\n\n__all__ = [\"build_import_graph\", \"extract_features\", \"fingerprint_project\", \"parse_requirements_file\", \"resolve_model_settings\", \"build_roadmap_plan\"]\n",
     }
 
 

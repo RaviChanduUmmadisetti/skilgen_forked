@@ -10,6 +10,7 @@ from skilgen.api.service import (
     fingerprint_payload,
     health_payload,
     intent_payload,
+    map_payload,
     plan_payload,
     report_payload,
     status_payload,
@@ -55,6 +56,9 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
             data = _read_json(self)
             if self.path == "/fingerprint":
                 _json_response(self, 200, fingerprint_payload(str(data.get("project_root", "."))))
+                return
+            if self.path == "/map":
+                _json_response(self, 200, map_payload(str(data.get("project_root", "."))))
                 return
             if self.path == "/intent":
                 _json_response(self, 200, intent_payload(str(data["requirements"])))

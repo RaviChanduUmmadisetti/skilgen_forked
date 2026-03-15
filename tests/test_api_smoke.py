@@ -50,6 +50,9 @@ class ApiSmokeTests(unittest.TestCase):
                 fingerprint = post_json(f"{base}/fingerprint", {"project_root": str(root)})
                 self.assertIn("build_tool", fingerprint)
 
+                mapping = post_json(f"{base}/map", {"project_root": str(root)})
+                self.assertIn("import_graph", mapping)
+
                 intent = post_json(f"{base}/intent", {"requirements": str(requirements)})
                 self.assertTrue(intent["features"])
 
