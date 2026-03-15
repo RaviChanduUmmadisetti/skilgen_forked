@@ -4,7 +4,15 @@ from pathlib import Path
 
 from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
-from skilgen.api.service import analyze_payload, report_payload, status_payload, validate_payload
+from skilgen.api.service import (
+    analyze_payload,
+    create_deliver_job,
+    job_status_payload,
+    jobs_payload,
+    report_payload,
+    status_payload,
+    validate_payload,
+)
 from skilgen.core.config import load_config, render_default_config
 from skilgen.delivery import run_delivery, watch_delivery
 
@@ -112,3 +120,15 @@ def project_report(project_root: str | Path = ".") -> dict[str, object]:
 
 def validate_project_outputs(project_root: str | Path = ".") -> dict[str, object]:
     return validate_payload(Path(project_root).resolve())
+
+
+def start_deliver_job(requirements: str | Path, project_root: str | Path = ".") -> dict[str, object]:
+    return create_deliver_job(requirements, project_root)
+
+
+def get_job_status(job_id: str) -> dict[str, object]:
+    return job_status_payload(job_id)
+
+
+def list_project_jobs() -> dict[str, object]:
+    return jobs_payload()

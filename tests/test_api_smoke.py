@@ -5,6 +5,7 @@ import threading
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -67,6 +68,23 @@ class ApiSmokeTests(unittest.TestCase):
 
                 deliver = post_json(f"{base}/deliver", {"requirements": str(requirements), "project_root": str(root)})
                 self.assertTrue(deliver["generated_files"])
+
+                deliver_job = post_json(f"{base}/jobs/deliver", {"requirements": str(requirements), "project_root": str(root)})
+                self.assertIn(deliver_job["status"], {"queued", "running", "completed"})
+                self.assertEqual(deliver_job["job_type"], "deliver")
+
+                job_id = deliver_job["job_id"]
+                polled: dict[str, object] = {}
+                for _ in range(20):
+                    polled = get_json(f"{base}/jobs/{job_id}")
+                    if polled["status"] in {"completed", "failed"}:
+                        break
+                    time.sleep(0.05)
+                self.assertEqual(polled["status"], "completed")
+                self.assertIn("generated_files", polled["result"])
+
+                jobs = get_json(f"{base}/jobs")
+                self.assertTrue(jobs["jobs"])
 
                 status = get_json(f"{base}/status?{urlencode({'project_root': str(root)})}")
                 self.assertTrue(status["manifest_exists"])

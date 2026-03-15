@@ -5,13 +5,17 @@ import unittest
 from skilgen.sdk import (
     analyze_project,
     deliver_project,
+    get_job_status,
     init_project,
+    list_project_jobs,
     project_report,
     project_status,
+    start_deliver_job,
     update_project,
     validate_project_outputs,
     watch_project,
 )
+import time
 
 
 class SdkTests(unittest.TestCase):
@@ -38,6 +42,18 @@ class SdkTests(unittest.TestCase):
 
             watch_runs = watch_project(requirements, root, once=True)
             self.assertEqual(len(watch_runs), 1)
+
+            job = start_deliver_job(requirements, root)
+            self.assertEqual(job["job_type"], "deliver")
+            job_id = job["job_id"]
+            current = {}
+            for _ in range(20):
+                current = get_job_status(job_id)
+                if current["status"] in {"completed", "failed"}:
+                    break
+                time.sleep(0.05)
+            self.assertEqual(current["status"], "completed")
+            self.assertTrue(list_project_jobs()["jobs"])
 
             status = project_status(root)
             self.assertIn("skill_count", status)

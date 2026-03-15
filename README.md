@@ -114,6 +114,9 @@ Useful SDK entrypoints:
 - `deliver_project`
 - `update_project`
 - `watch_project`
+- `start_deliver_job`
+- `get_job_status`
+- `list_project_jobs`
 - `project_status`
 - `project_report`
 - `validate_project_outputs`
@@ -130,11 +133,14 @@ When running `skilgen serve`, the following endpoints are available:
 - `POST /features`
 - `POST /plan`
 - `POST /deliver`
+- `POST /jobs/deliver`
+- `GET /jobs`
+- `GET /jobs/{job_id}`
 - `GET /status`
 - `GET /report`
 - `GET /validate`
 
-`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, and tests. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable.
+`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, and tests. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable. The job endpoints let callers start a background deliver run and poll for lifecycle state and results.
 
 ## Model Configuration
 
