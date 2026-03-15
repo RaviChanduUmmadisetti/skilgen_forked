@@ -36,6 +36,7 @@ Output:
 - `ANALYSIS.md`
 - `AGENTS.md`
 - `FEATURES.md`
+- `REPORT.md`
 - `skills/MANIFEST.md`
 - `skills/<domain>/SKILL.md`
 - route, service, and component-specific skill files when matching code patterns are detected
@@ -75,6 +76,8 @@ When running `skilgen serve`, the following endpoints are available:
 - `GET /status`
 - `GET /report`
 - `GET /validate`
+
+`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, and tests.
 
 ## Model Configuration
 

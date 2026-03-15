@@ -84,25 +84,38 @@ def status_payload(project_root: str | Path) -> dict[str, object]:
     root = Path(project_root).resolve()
     skills_root = root / "skills"
     skill_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SKILL.md")) if skills_root.exists() else []
+    summary_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SUMMARY.md")) if skills_root.exists() else []
     return {
         "project_root": str(root),
         "config_exists": (root / "skilgen.yml").exists(),
         "analysis_exists": (root / "ANALYSIS.md").exists(),
+        "report_exists": (root / "REPORT.md").exists(),
         "agents_exists": (root / "AGENTS.md").exists(),
         "features_exists": (root / "FEATURES.md").exists(),
         "manifest_exists": (root / "skills" / "MANIFEST.md").exists(),
         "skill_count": len(skill_files),
         "skill_files": skill_files,
+        "summary_count": len(summary_files),
+        "summary_files": summary_files,
     }
 
 
 def report_payload(project_root: str | Path) -> dict[str, object]:
-    status = status_payload(project_root)
+    root = Path(project_root).resolve()
+    status = status_payload(root)
+    signals = analyze_codebase(root)
     skill_domains = sorted({Path(path).parts[1] for path in status["skill_files"]}) if status["skill_files"] else []
     return {
         "status": status,
         "domains": skill_domains,
-        "summary": f"Detected {status['skill_count']} skill files across {len(skill_domains)} domains.",
+        "signal_counts": {
+            "backend_routes": len(signals.backend_routes),
+            "frontend_routes": len(signals.frontend_routes),
+            "components": len(signals.components),
+            "services": len(signals.services),
+            "tests": len(signals.tests),
+        },
+        "summary": f"Detected {status['skill_count']} skill files and {status['summary_count']} summary files across {len(skill_domains)} domains.",
     }
 
 

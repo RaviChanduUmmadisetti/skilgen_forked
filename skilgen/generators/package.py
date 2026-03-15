@@ -57,6 +57,47 @@ def render_analysis_report(context: RequirementsContext, project_root: Path) -> 
     return "\n".join(["# Analysis", "", "```json", json.dumps(payload, indent=2), "```", ""])
 
 
+def render_project_report(context: RequirementsContext, project_root: Path) -> str:
+    signals = analyze_codebase(project_root)
+    features = extract_features(context.requirements_path, project_root)
+    codebase_context = build_codebase_context(project_root, context)
+    domain_names = ", ".join(record.name for record in codebase_context.detected_domains)
+    lines = [
+        "# Report",
+        "",
+        "## Summary",
+        f"- Detected domains: {domain_names or 'none'}",
+        f"- Feature inventory entries: {len(features)}",
+        f"- Backend route files: {len(signals.backend_routes)}",
+        f"- Frontend route files: {len(signals.frontend_routes)}",
+        f"- Component files: {len(signals.components)}",
+        f"- Service files: {len(signals.services)}",
+        f"- Test files: {len(signals.tests)}",
+        "",
+        "## Generated Outputs",
+        "- ANALYSIS.md",
+        "- FEATURES.md",
+        "- REPORT.md",
+        "- skills/MANIFEST.md",
+        "- skills/<domain>/SKILL.md",
+        "- skills/<domain>/SUMMARY.md",
+        "",
+        "## Recommended Starting Points",
+    ]
+    if signals.backend_routes:
+        lines.append(f"- Backend: start from `{signals.backend_routes[0]}`")
+    if signals.services:
+        lines.append(f"- Services: start from `{signals.services[0]}`")
+    if signals.frontend_routes:
+        lines.append(f"- Frontend routes: start from `{signals.frontend_routes[0]}`")
+    if signals.components:
+        lines.append(f"- Components: start from `{signals.components[0]}`")
+    if not any([signals.backend_routes, signals.services, signals.frontend_routes, signals.components]):
+        lines.append("- No concrete route/service/component files were detected yet; start from the requirements and roadmap skills.")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def render_delivery_module() -> str:
     return """from __future__ import annotations
 
@@ -247,8 +288,10 @@ def write_project_docs(context: RequirementsContext, project_root: Path) -> list
     written = []
     analysis = render_analysis_report(context, project_root)
     features = render_feature_inventory(context)
+    report = render_project_report(context, project_root)
     written.append(ensure_file(project_root / "ANALYSIS.md", analysis))
     written.append(ensure_file(project_root / "FEATURES.md", features))
+    written.append(ensure_file(project_root / "REPORT.md", report))
     written.append(ensure_file(project_root / "skilgen.yml", render_default_config()))
     written.append(ensure_file(project_root / "skilgen" / "delivery.py", render_delivery_module()))
     written.append(ensure_file(project_root / "skilgen" / "cli" / "main.py", render_cli_main()))
