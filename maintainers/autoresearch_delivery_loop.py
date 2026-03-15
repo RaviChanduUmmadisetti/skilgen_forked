@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""Requirements-driven delivery loop inspired by autoresearch workflows.
+"""Maintainer-only forever-run loop inspired by autoresearch workflows.
 
-The loop is:
-1. Read the requirements source.
-2. Generate or refresh docs, skills, and starter code.
-3. Run tests.
-4. Optionally create a branch, commit, push, and open a PR.
+This script is intentionally kept outside the installable `skilgen` package.
+It is for the project maintainer's long-running build loop, not for end users.
 """
 
 from __future__ import annotations
@@ -57,7 +54,7 @@ def maybe_git_flow(root: Path, branch: str, remote: str, base: str, push: bool, 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate code from requirements, test it, and optionally prepare git delivery.")
+    parser = argparse.ArgumentParser(description="Maintainer-only generate/test/git loop.")
     parser.add_argument("--requirements", required=True)
     parser.add_argument("--project-root", default=".")
     parser.add_argument("--test-command", default="python3 -m unittest discover -s tests")
@@ -71,8 +68,7 @@ def main() -> None:
     root = Path(args.project_root).resolve()
     generated = run_delivery(args.requirements, root)
 
-    test_parts = args.test_command.split()
-    test_result = run_command(test_parts, root)
+    test_result = run_command(args.test_command.split(), root)
     if test_result.returncode != 0:
         raise SystemExit(test_result.stdout + test_result.stderr)
 

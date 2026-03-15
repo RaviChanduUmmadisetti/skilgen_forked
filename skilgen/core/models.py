@@ -59,7 +59,31 @@ class SkilgenConfig:
     skill_depth: int
     update_trigger: str
     langsmith_project: str | None
+    model_provider: str | None
     model: str | None
+    api_key_env: str | None
+
+
+@dataclass(frozen=True)
+class ModelSettings:
+    provider: str | None
+    model: str | None
+    api_key_env: str | None
+    api_key_present: bool
+
+
+@dataclass(frozen=True)
+class PlanStep:
+    phase: str
+    title: str
+    description: str
+    status: str
+
+
+@dataclass(frozen=True)
+class RoadmapPlan:
+    model: ModelSettings
+    steps: list[PlanStep]
 
 
 @dataclass(frozen=True)

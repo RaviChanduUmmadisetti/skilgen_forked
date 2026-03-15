@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 
 from skilgen import __version__
-from skilgen.agents import fingerprint_project
+from skilgen.agents import build_roadmap_plan, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
-from skilgen.core.config import render_default_config
+from skilgen.core.config import load_config, render_default_config
 from skilgen.delivery import run_delivery
 
 
@@ -32,6 +32,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
+
+    plan = subparsers.add_parser("plan", help="Build a roadmap plan from requirements and model config.")
+    plan.add_argument("--requirements", required=True)
+    plan.add_argument("--project-root", default=".")
     return parser
 
 
@@ -70,6 +74,20 @@ def main() -> None:
                     "entities": result.entities,
                     "endpoints": result.endpoints,
                     "ui_flows": result.ui_flows,
+                },
+                indent=2,
+            )
+        )
+        return
+    if args.command == "plan":
+        config = load_config(Path(args.project_root).resolve())
+        intent = parse_requirements_file(Path(args.requirements).resolve())
+        plan = build_roadmap_plan(config, intent)
+        print(
+            json.dumps(
+                {
+                    "model": plan.model.__dict__,
+                    "steps": [step.__dict__ for step in plan.steps],
                 },
                 indent=2,
             )

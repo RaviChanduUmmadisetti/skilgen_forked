@@ -12,7 +12,9 @@ DEFAULT_CONFIG = SkilgenConfig(
     skill_depth=2,
     update_trigger="manual",
     langsmith_project=None,
+    model_provider="openai",
     model=None,
+    api_key_env=None,
 )
 
 
@@ -39,7 +41,9 @@ def load_config(project_root: Path) -> SkilgenConfig:
         "skill_depth": DEFAULT_CONFIG.skill_depth,
         "update_trigger": DEFAULT_CONFIG.update_trigger,
         "langsmith_project": DEFAULT_CONFIG.langsmith_project,
+        "model_provider": DEFAULT_CONFIG.model_provider,
         "model": DEFAULT_CONFIG.model,
+        "api_key_env": DEFAULT_CONFIG.api_key_env,
     }
     current_list: str | None = None
 
@@ -73,7 +77,9 @@ def load_config(project_root: Path) -> SkilgenConfig:
         skill_depth=int(data.get("skill_depth", DEFAULT_CONFIG.skill_depth)),
         update_trigger=str(data.get("update_trigger", DEFAULT_CONFIG.update_trigger)),
         langsmith_project=data.get("langsmith_project") if isinstance(data.get("langsmith_project"), str) or data.get("langsmith_project") is None else None,
+        model_provider=data.get("model_provider") if isinstance(data.get("model_provider"), str) or data.get("model_provider") is None else None,
         model=data.get("model") if isinstance(data.get("model"), str) or data.get("model") is None else None,
+        api_key_env=data.get("api_key_env") if isinstance(data.get("api_key_env"), str) or data.get("api_key_env") is None else None,
     )
 
 
@@ -90,5 +96,7 @@ domains_override:
 skill_depth: 2
 update_trigger: manual
 langsmith_project:
+model_provider: openai
 model:
+api_key_env:
 """

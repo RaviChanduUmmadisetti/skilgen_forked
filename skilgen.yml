@@ -10,4 +10,6 @@ domains_override:
 skill_depth: 2
 update_trigger: manual
 langsmith_project:
+model_provider: openai
 model:
+api_key_env:

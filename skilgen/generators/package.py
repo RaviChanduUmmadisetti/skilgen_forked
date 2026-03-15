@@ -66,10 +66,10 @@ import json
 from pathlib import Path
 
 from skilgen import __version__
-from skilgen.agents import fingerprint_project
+from skilgen.agents import build_roadmap_plan, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.delivery import run_delivery
-from skilgen.core.config import render_default_config
+from skilgen.core.config import load_config, render_default_config
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -93,6 +93,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
+    plan = subparsers.add_parser("plan", help="Build a roadmap plan from requirements and model config.")
+    plan.add_argument("--requirements", required=True)
+    plan.add_argument("--project-root", default=".")
     return parser
 
 
@@ -136,6 +139,19 @@ def main() -> None:
             )
         )
         return
+    if args.command == "plan":
+        config = load_config(Path(args.project_root).resolve())
+        plan = build_roadmap_plan(config, parse_requirements_file(Path(args.requirements).resolve()))
+        print(
+            json.dumps(
+                {
+                    "model": plan.model.__dict__,
+                    "steps": [step.__dict__ for step in plan.steps],
+                },
+                indent=2,
+            )
+        )
+        return
     generated = run_delivery(args.requirements, Path(args.project_root))
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 
@@ -150,7 +166,7 @@ def render_init_files() -> dict[str, str]:
         "skilgen/core/__init__.py": "",
         "skilgen/generators/__init__.py": "",
         "skilgen/cli/__init__.py": "",
-        "skilgen/agents/__init__.py": "from skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.requirements_parser import parse_requirements_file\n\n__all__ = [\"fingerprint_project\", \"parse_requirements_file\"]\n",
+        "skilgen/agents/__init__.py": "from skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.model_registry import resolve_model_settings\nfrom skilgen.agents.requirements_parser import parse_requirements_file\nfrom skilgen.agents.roadmap_planner import build_roadmap_plan\n\n__all__ = [\"fingerprint_project\", \"parse_requirements_file\", \"resolve_model_settings\", \"build_roadmap_plan\"]\n",
     }
 
 
