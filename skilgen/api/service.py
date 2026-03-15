@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from skilgen.agents import build_roadmap_plan, fingerprint_project
+from skilgen.agents import build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.core.config import load_config
 from skilgen.delivery import run_delivery
@@ -42,6 +42,11 @@ def plan_payload(requirements: str | Path, project_root: str | Path) -> dict[str
 def deliver_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
     generated = run_delivery(Path(requirements).resolve(), Path(project_root).resolve())
     return {"generated_files": [str(path) for path in generated]}
+
+
+def features_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
+    features = extract_features(Path(requirements).resolve(), Path(project_root).resolve())
+    return {"features": [feature.__dict__ for feature in features]}
 
 
 def status_payload(project_root: str | Path) -> dict[str, object]:

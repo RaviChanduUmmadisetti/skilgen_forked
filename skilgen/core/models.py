@@ -37,6 +37,16 @@ class ProjectIntent:
 
 
 @dataclass(frozen=True)
+class FeatureRecord:
+    name: str
+    domain: str
+    location: str
+    description: str
+    status: str
+    last_modified: str
+
+
+@dataclass(frozen=True)
 class FrameworkMatch:
     name: str
     confidence: float

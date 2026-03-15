@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlparse
 
 from skilgen.api.service import (
     deliver_payload,
+    features_payload,
     fingerprint_payload,
     health_payload,
     intent_payload,
@@ -56,6 +57,9 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 return
             if self.path == "/plan":
                 _json_response(self, 200, plan_payload(str(data["requirements"]), str(data.get("project_root", "."))))
+                return
+            if self.path == "/features":
+                _json_response(self, 200, features_payload(str(data["requirements"]), str(data.get("project_root", "."))))
                 return
             if self.path == "/deliver":
                 _json_response(self, 200, deliver_payload(str(data["requirements"]), str(data.get("project_root", "."))))

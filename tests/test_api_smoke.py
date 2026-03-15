@@ -56,6 +56,9 @@ class ApiSmokeTests(unittest.TestCase):
                 plan = post_json(f"{base}/plan", {"requirements": str(requirements), "project_root": str(root)})
                 self.assertTrue(plan["steps"])
 
+                features = post_json(f"{base}/features", {"requirements": str(requirements), "project_root": str(root)})
+                self.assertTrue(features["features"])
+
                 deliver = post_json(f"{base}/deliver", {"requirements": str(requirements), "project_root": str(root)})
                 self.assertTrue(deliver["generated_files"])
 

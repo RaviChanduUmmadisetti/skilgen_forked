@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from skilgen.agents.feature_extractor import extract_features
 from skilgen.core.config import render_default_config
 from skilgen.core.models import RequirementsContext
 
@@ -13,6 +14,8 @@ def ensure_file(path: Path, content: str) -> Path:
 
 
 def render_feature_inventory(context: RequirementsContext) -> str:
+    project_root = context.requirements_path.parent.parent if context.requirements_path.parent.name == "docs" else context.requirements_path.parent
+    features = extract_features(context.requirements_path, project_root)
     lines = [
         "# Features",
         "",
@@ -20,15 +23,13 @@ def render_feature_inventory(context: RequirementsContext) -> str:
         "",
         "| Feature Name | Domain | Location | Description | Status | Last Modified |",
         "| --- | --- | --- | --- | --- | --- |",
-        "| Requirements-driven scan | requirements | `docs/Skilgen_PRD_v2.docx` | Parses the PRD and builds the skill tree and starter scaffold. | active | current |",
-        "| Framework fingerprint agent | analysis | `skilgen/agents/framework_fingerprint.py` | Detects likely frontend, backend, test, and build frameworks from repo evidence. | active | current |",
-        "| Requirements parser agent | analysis | `skilgen/agents/requirements_parser.py` | Extracts project intent from a requirements document before code exists. | active | current |",
-        "| HTTP API surface | api | `skilgen/api/server.py` | Exposes health, fingerprint, intent, plan, deliver, status, and report endpoints. | active | current |",
     ]
-    if context.domains.get("backend"):
-        lines.append("| Maintainer delivery loop | backend | `maintainers/autoresearch_delivery_loop.py` | Separate maintainer workflow for long-running build and delivery automation. | active | current |")
-    if context.domains.get("frontend"):
-        lines.append("| Frontend skill scaffold | frontend | `skills/frontend/SKILL.md` | Captures scalable UI conventions derived from requirements. | active | current |")
+    for feature in features:
+        lines.append(
+            f"| {feature.name} | {feature.domain} | `{feature.location}` | {feature.description} | {feature.status} | {feature.last_modified} |"
+        )
+    lines.append("| HTTP API surface | api | `skilgen/api/server.py` | Exposes health, fingerprint, intent, features, plan, deliver, status, and report endpoints. | active | current |")
+    lines.append("| Maintainer delivery loop | backend | `maintainers/autoresearch_delivery_loop.py` | Separate maintainer workflow for long-running build and delivery automation. | active | current |")
     lines.append("")
     return "\n".join(lines)
 
@@ -68,7 +69,7 @@ from pathlib import Path
 
 from skilgen.api.server import run_server
 from skilgen import __version__
-from skilgen.agents import build_roadmap_plan, fingerprint_project
+from skilgen.agents import build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.delivery import run_delivery
 from skilgen.core.config import load_config, render_default_config
@@ -95,6 +96,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
+    features = subparsers.add_parser("features", help="Extract a feature inventory from requirements and project context.")
+    features.add_argument("--requirements", required=True)
+    features.add_argument("--project-root", default=".")
     plan = subparsers.add_parser("plan", help="Build a roadmap plan from requirements and model config.")
     plan.add_argument("--requirements", required=True)
     plan.add_argument("--project-root", default=".")
@@ -145,6 +149,10 @@ def main() -> None:
             )
         )
         return
+    if args.command == "features":
+        features = extract_features(Path(args.requirements).resolve(), Path(args.project_root).resolve())
+        print(json.dumps({"features": [feature.__dict__ for feature in features]}, indent=2))
+        return
     if args.command == "plan":
         config = load_config(Path(args.project_root).resolve())
         plan = build_roadmap_plan(config, parse_requirements_file(Path(args.requirements).resolve()))
@@ -176,7 +184,7 @@ def render_init_files() -> dict[str, str]:
         "skilgen/generators/__init__.py": "",
         "skilgen/cli/__init__.py": "",
         "skilgen/api/__init__.py": "from skilgen.api.server import create_server, run_server\n\n__all__ = [\"create_server\", \"run_server\"]\n",
-        "skilgen/agents/__init__.py": "from skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.model_registry import resolve_model_settings\nfrom skilgen.agents.requirements_parser import parse_requirements_file\nfrom skilgen.agents.roadmap_planner import build_roadmap_plan\n\n__all__ = [\"fingerprint_project\", \"parse_requirements_file\", \"resolve_model_settings\", \"build_roadmap_plan\"]\n",
+        "skilgen/agents/__init__.py": "from skilgen.agents.feature_extractor import extract_features\nfrom skilgen.agents.framework_fingerprint import fingerprint_project\nfrom skilgen.agents.model_registry import resolve_model_settings\nfrom skilgen.agents.requirements_parser import parse_requirements_file\nfrom skilgen.agents.roadmap_planner import build_roadmap_plan\n\n__all__ = [\"extract_features\", \"fingerprint_project\", \"parse_requirements_file\", \"resolve_model_settings\", \"build_roadmap_plan\"]\n",
     }
 
 

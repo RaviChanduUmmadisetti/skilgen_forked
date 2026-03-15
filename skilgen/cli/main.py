@@ -6,7 +6,7 @@ from pathlib import Path
 
 from skilgen.api.server import run_server
 from skilgen import __version__
-from skilgen.agents import build_roadmap_plan, fingerprint_project
+from skilgen.agents import build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.delivery import run_delivery
 from skilgen.core.config import load_config, render_default_config
@@ -33,6 +33,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
+    features = subparsers.add_parser("features", help="Extract a feature inventory from requirements and project context.")
+    features.add_argument("--requirements", required=True)
+    features.add_argument("--project-root", default=".")
     plan = subparsers.add_parser("plan", help="Build a roadmap plan from requirements and model config.")
     plan.add_argument("--requirements", required=True)
     plan.add_argument("--project-root", default=".")
@@ -82,6 +85,10 @@ def main() -> None:
                 indent=2,
             )
         )
+        return
+    if args.command == "features":
+        features = extract_features(Path(args.requirements).resolve(), Path(args.project_root).resolve())
+        print(json.dumps({"features": [feature.__dict__ for feature in features]}, indent=2))
         return
     if args.command == "plan":
         config = load_config(Path(args.project_root).resolve())
