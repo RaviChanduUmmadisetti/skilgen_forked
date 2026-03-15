@@ -9,6 +9,7 @@ source_hash: 3dc90ea6167094bb5d6aa4b77baffedeca37e16266c7e562a46b8d45375271aa
 references:
   - ../requirements/SKILL.md
   - ./deep-agents/SKILL.md
+  - ../roadmap/SKILL.md
 status: active
 ---
 
@@ -20,7 +21,7 @@ Parent skill for LangChain, LangGraph, and Deep Agents decisions in this project
 ## Check These Paths First
 - {{project_root}}/skilgen/agents/
 - {{project_root}}/skilgen/core/
-- {{project_root}}/scripts/
+- {{project_root}}/maintainers/
 - {{project_root}}/skills/langchain/
 
 ## Patterns
@@ -38,3 +39,4 @@ Parent skill for LangChain, LangGraph, and Deep Agents decisions in this project
 ## References
 - ../requirements/SKILL.md
 - ./deep-agents/SKILL.md
+- ../roadmap/SKILL.md

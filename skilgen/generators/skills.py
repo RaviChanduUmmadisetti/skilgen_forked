@@ -3,13 +3,16 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
+from skilgen.agents.requirements_parser import parse_requirements_file
+from skilgen.agents.roadmap_planner import build_roadmap_plan
+from skilgen.core.config import load_config
 from skilgen.core.models import RequirementsContext, SkillSpec
 
 
 TODAY = date.today().isoformat()
 
 
-def build_skill_specs(domains: dict[str, bool]) -> list[SkillSpec]:
+def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_path: Path) -> list[SkillSpec]:
     specs = [
         SkillSpec(
             path="requirements/SKILL.md",
@@ -40,7 +43,7 @@ def build_skill_specs(domains: dict[str, bool]) -> list[SkillSpec]:
                 "Create or update parent and child skills.",
                 "Refresh the manifest so agents can discover the tree.",
             ],
-            references=["../backend/SKILL.md", "../frontend/SKILL.md", "../langchain/SKILL.md"],
+            references=["../backend/SKILL.md", "../frontend/SKILL.md", "../langchain/SKILL.md", "../roadmap/SKILL.md"],
         )
     ]
 
@@ -76,7 +79,7 @@ def build_skill_specs(domains: dict[str, bool]) -> list[SkillSpec]:
                         "Implement the smallest backend slice that satisfies the requirement.",
                         "Add endpoint coverage before marking the feature complete.",
                     ],
-                    references=["../requirements/SKILL.md", "./api/SKILL.md", "./testing/SKILL.md"],
+                    references=["../requirements/SKILL.md", "./api/SKILL.md", "./testing/SKILL.md", "../roadmap/SKILL.md"],
                 ),
                 SkillSpec(
                     path="backend/api/SKILL.md",
@@ -153,7 +156,7 @@ def build_skill_specs(domains: dict[str, bool]) -> list[SkillSpec]:
                         "Identify the route, page, components, and data dependencies.",
                         "Update child skills when a reusable UI pattern appears.",
                     ],
-                    references=["../requirements/SKILL.md", "./components/SKILL.md"],
+                    references=["../requirements/SKILL.md", "./components/SKILL.md", "../roadmap/SKILL.md"],
                 ),
                 SkillSpec(
                     path="frontend/components/SKILL.md",
@@ -195,7 +198,7 @@ def build_skill_specs(domains: dict[str, bool]) -> list[SkillSpec]:
                 checks=[
                     "{{project_root}}/skilgen/agents/",
                     "{{project_root}}/skilgen/core/",
-                    "{{project_root}}/scripts/",
+                    "{{project_root}}/maintainers/",
                     "{{project_root}}/skills/langchain/",
                 ],
                 patterns=[
@@ -218,7 +221,7 @@ def build_skill_specs(domains: dict[str, bool]) -> list[SkillSpec]:
                     "Open the Deep Agents child skill for implementation details.",
                     "Use upstream LangChain skill references when deciding framework shape or package dependencies.",
                 ],
-                references=["../requirements/SKILL.md", "./deep-agents/SKILL.md"],
+                references=["../requirements/SKILL.md", "./deep-agents/SKILL.md", "../roadmap/SKILL.md"],
             ),
             SkillSpec(
                 path="langchain/deep-agents/SKILL.md",
@@ -229,7 +232,7 @@ def build_skill_specs(domains: dict[str, bool]) -> list[SkillSpec]:
                 checks=[
                     "{{project_root}}/skilgen/",
                     "{{project_root}}/skilgen/agents/",
-                    "{{project_root}}/scripts/autoresearch_delivery_loop.py",
+                    "{{project_root}}/maintainers/autoresearch_delivery_loop.py",
                     "{{project_root}}/docs/",
                 ],
                 patterns=[
@@ -257,6 +260,57 @@ def build_skill_specs(domains: dict[str, bool]) -> list[SkillSpec]:
                 references=["../SKILL.md", "../../backend/SKILL.md", "../../requirements/SKILL.md"],
             ),
         ]
+    )
+    project_root = output_dir.parent
+    plan = build_roadmap_plan(load_config(project_root), parse_requirements_file(requirements_path))
+    phase_paths: list[str] = []
+    seen_phases: set[str] = set()
+    for step in plan.steps:
+        phase_dir = f"roadmap/{step.phase}"
+        if step.phase in seen_phases:
+            continue
+        seen_phases.add(step.phase)
+        phase_paths.append(f"./{step.phase}/SKILL.md")
+        specs.append(
+            SkillSpec(
+                path=f"{phase_dir}/SKILL.md",
+                name=f"roadmap-{step.phase}",
+                domain="roadmap",
+                sub_domain=step.phase,
+                overview=f"Roadmap guidance for {step.title}.",
+                checks=["{{project_root}}/README.md", "{{project_root}}/FEATURES.md", "{{project_root}}/skills/roadmap/"],
+                patterns=[
+                    ("Roadmap step", [step.description]),
+                    ("Status tracking", [f"Current status: {step.status}."]),
+                ],
+                how_to=[
+                    "Read the current step description.",
+                    "Use the phase status to decide whether the work is in progress or pending.",
+                    "Reflect completed work back into the roadmap tree.",
+                ],
+                references=["../SKILL.md", "../../requirements/SKILL.md"],
+            )
+        )
+
+    specs.append(
+        SkillSpec(
+            path="roadmap/SKILL.md",
+            name="roadmap",
+            domain="roadmap",
+            sub_domain="plan",
+            overview="Parent roadmap skill for the product phases and implementation sequence.",
+            checks=["{{project_root}}/README.md", "{{project_root}}/FEATURES.md", "{{project_root}}/skills/roadmap/"],
+            patterns=[
+                ("Phase-based delivery", ["Organize work by roadmap phase and keep each phase discoverable as a child skill."]),
+                ("Plan persistence", ["Persist the roadmap as generated skills, not only as transient CLI output."]),
+            ],
+            how_to=[
+                "Start here to understand the overall implementation sequence.",
+                "Open the child phase skills for current and upcoming work.",
+                "Update statuses as the roadmap advances.",
+            ],
+            references=["../requirements/SKILL.md", *phase_paths],
+        )
     )
     return specs
 
@@ -304,6 +358,13 @@ def render_skill(spec: SkillSpec, source_hash: str) -> str:
 
 
 def render_manifest(specs: list[SkillSpec], source_hash: str) -> str:
+    unique_specs: list[SkillSpec] = []
+    seen_paths: set[str] = set()
+    for spec in specs:
+        if spec.path in seen_paths:
+            continue
+        seen_paths.add(spec.path)
+        unique_specs.append(spec)
     lines = [
         "# Skill Manifest",
         "",
@@ -312,7 +373,7 @@ def render_manifest(specs: list[SkillSpec], source_hash: str) -> str:
         "| Skill Path | Version | Domain | Last Updated | Triggered By | Source Hash |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
-    for spec in specs:
+    for spec in unique_specs:
         lines.append(
             f"| `{spec.path}` | `0.1.0` | `{spec.domain}` | `{TODAY}` | `requirements_pipeline` | `{source_hash}` |"
         )
@@ -331,7 +392,7 @@ def render_summary(context: RequirementsContext) -> str:
 
 
 def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
-    specs = build_skill_specs(context.domains)
+    specs = build_skill_specs(context.domains, output_dir, context.requirements_path)
     written: list[Path] = []
     for spec in specs:
         target = output_dir / spec.path

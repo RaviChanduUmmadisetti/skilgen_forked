@@ -9,6 +9,7 @@ source_hash: 3dc90ea6167094bb5d6aa4b77baffedeca37e16266c7e562a46b8d45375271aa
 references:
   - ../requirements/SKILL.md
   - ./components/SKILL.md
+  - ../roadmap/SKILL.md
 status: active
 ---
 
@@ -37,3 +38,4 @@ Parent skill for user-facing work, routes, flows, and scalable UI structure.
 ## References
 - ../requirements/SKILL.md
 - ./components/SKILL.md
+- ../roadmap/SKILL.md

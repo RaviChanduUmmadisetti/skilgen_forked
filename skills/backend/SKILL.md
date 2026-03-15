@@ -10,6 +10,7 @@ references:
   - ../requirements/SKILL.md
   - ./api/SKILL.md
   - ./testing/SKILL.md
+  - ../roadmap/SKILL.md
 status: active
 ---
 
@@ -41,3 +42,4 @@ Parent skill for server-side work, with an emphasis on scalable service boundari
 - ../requirements/SKILL.md
 - ./api/SKILL.md
 - ./testing/SKILL.md
+- ../roadmap/SKILL.md

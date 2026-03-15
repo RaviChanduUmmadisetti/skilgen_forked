@@ -10,6 +10,7 @@ references:
   - ../backend/SKILL.md
   - ../frontend/SKILL.md
   - ../langchain/SKILL.md
+  - ../roadmap/SKILL.md
 status: active
 ---
 
@@ -42,3 +43,4 @@ Start here when the repo is being shaped from a PRD, spec, or feature brief.
 - ../backend/SKILL.md
 - ../frontend/SKILL.md
 - ../langchain/SKILL.md
+- ../roadmap/SKILL.md
