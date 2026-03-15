@@ -13,7 +13,14 @@ pip install skilgen
 If you are developing locally from source:
 
 ```bash
-python3 -m pip install --no-build-isolation .
+python3 -m pip install .
+```
+
+Quick install verification:
+
+```bash
+skilgen --version
+skilgen init --project-root .
 ```
 
 ## Quick Start
@@ -103,3 +110,10 @@ api_key_env: ANTHROPIC_API_KEY
 ## Maintainer Note
 
 The forever-running builder loop is not part of the installable deliverable. It is kept separately under `maintainers/` so the public package stays focused on Skilgen itself.
+
+## OSS Readiness
+
+- MIT licensed
+- installable through `pip install skilgen`
+- local source install supported through `python3 -m pip install .`
+- CLI entrypoint exposed as `skilgen`
