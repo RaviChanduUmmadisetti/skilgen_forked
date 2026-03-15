@@ -91,6 +91,33 @@ Selective generation options for `scan`, `deliver`, and `update`:
 --once
 ```
 
+## Python SDK
+
+Skilgen also exposes a programmatic Python API for embedding in other tools:
+
+```python
+from skilgen.sdk import analyze_project, deliver_project, init_project
+
+init_project(".")
+analysis = analyze_project(".", "docs/Skilgen_PRD_v2.docx")
+generated = deliver_project(
+    "docs/Skilgen_PRD_v2.docx",
+    ".",
+    targets=("skills",),
+    domains=("backend",),
+)
+```
+
+Useful SDK entrypoints:
+- `init_project`
+- `analyze_project`
+- `deliver_project`
+- `update_project`
+- `watch_project`
+- `project_status`
+- `project_report`
+- `validate_project_outputs`
+
 ## API Endpoints
 
 When running `skilgen serve`, the following endpoints are available:
