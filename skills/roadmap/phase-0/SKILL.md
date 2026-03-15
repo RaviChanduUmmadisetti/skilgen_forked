@@ -5,7 +5,7 @@ domain: roadmap
 sub_domain: phase-0
 last_updated: 2026-03-15
 triggered_by: requirements_pipeline
-source_hash: 3dc90ea6167094bb5d6aa4b77baffedeca37e16266c7e562a46b8d45375271aa
+source_hash: 9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff
 references:
   - ../SKILL.md
   - ../../requirements/SKILL.md
