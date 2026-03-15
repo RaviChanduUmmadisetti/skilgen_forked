@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
+from skilgen.agents import analyze_codebase, build_import_graph, fingerprint_project
 from skilgen.agents.feature_extractor import extract_features
 from skilgen.core.config import render_default_config
+from skilgen.core.context import build_codebase_context
 from skilgen.core.models import RequirementsContext
 
 
@@ -32,6 +35,26 @@ def render_feature_inventory(context: RequirementsContext) -> str:
     lines.append("| Maintainer delivery loop | backend | `maintainers/autoresearch_delivery_loop.py` | Separate maintainer workflow for long-running build and delivery automation. | active | current |")
     lines.append("")
     return "\n".join(lines)
+
+
+def render_analysis_report(context: RequirementsContext, project_root: Path) -> str:
+    fingerprint = fingerprint_project(project_root)
+    signals = analyze_codebase(project_root)
+    import_graph = build_import_graph(project_root)
+    codebase_context = build_codebase_context(project_root, context)
+    payload = {
+        "framework_fingerprint": {
+            "frontend": fingerprint.frontend.__dict__ if fingerprint.frontend else None,
+            "backend": fingerprint.backend.__dict__ if fingerprint.backend else None,
+            "test_framework": fingerprint.test_framework.__dict__ if fingerprint.test_framework else None,
+            "build_tool": fingerprint.build_tool.__dict__ if fingerprint.build_tool else None,
+        },
+        "signals": signals.__dict__,
+        "detected_domains": [record.__dict__ for record in codebase_context.detected_domains],
+        "skill_tree": [node.__dict__ for node in codebase_context.skill_tree],
+        "import_graph": import_graph,
+    }
+    return "\n".join(["# Analysis", "", "```json", json.dumps(payload, indent=2), "```", ""])
 
 
 def render_delivery_module() -> str:
@@ -68,7 +91,7 @@ import json
 from pathlib import Path
 
 from skilgen.api.server import run_server
-from skilgen.api.service import report_payload, status_payload, validate_payload
+from skilgen.api.service import analyze_payload, report_payload, status_payload, validate_payload
 from skilgen import __version__
 from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
@@ -97,6 +120,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     mapping = subparsers.add_parser("map", help="Build a simple import relationship map for the project.")
     mapping.add_argument("--project-root", default=".")
+
+    analyze = subparsers.add_parser("analyze", help="Assemble framework, signal, and relationship analysis for the project.")
+    analyze.add_argument("--project-root", default=".")
+    analyze.add_argument("--requirements")
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
@@ -149,6 +176,9 @@ def main() -> None:
         return
     if args.command == "map":
         print(json.dumps({"import_graph": build_import_graph(Path(args.project_root).resolve())}, indent=2))
+        return
+    if args.command == "analyze":
+        print(json.dumps(analyze_payload(Path(args.project_root).resolve(), Path(args.requirements).resolve() if args.requirements else None), indent=2))
         return
     if args.command == "intent":
         result = parse_requirements_file(Path(args.requirements).resolve())
@@ -215,7 +245,9 @@ def render_init_files() -> dict[str, str]:
 
 def write_project_docs(context: RequirementsContext, project_root: Path) -> list[Path]:
     written = []
+    analysis = render_analysis_report(context, project_root)
     features = render_feature_inventory(context)
+    written.append(ensure_file(project_root / "ANALYSIS.md", analysis))
     written.append(ensure_file(project_root / "FEATURES.md", features))
     written.append(ensure_file(project_root / "skilgen.yml", render_default_config()))
     written.append(ensure_file(project_root / "skilgen" / "delivery.py", render_delivery_module()))

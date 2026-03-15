@@ -1,0 +1,447 @@
+# Analysis
+
+```json
+{
+  "framework_fingerprint": {
+    "frontend": null,
+    "backend": {
+      "name": "fastapi",
+      "confidence": 0.8500000000000001,
+      "evidence": [
+        "main.py",
+        "pyproject.toml"
+      ]
+    },
+    "test_framework": {
+      "name": "unittest",
+      "confidence": 0.65,
+      "evidence": [
+        "test_"
+      ]
+    },
+    "build_tool": {
+      "name": "setuptools",
+      "confidence": 0.65,
+      "evidence": [
+        "pyproject.toml"
+      ]
+    }
+  },
+  "signals": {
+    "backend_routes": [
+      "skilgen/api/__init__.py",
+      "skilgen/api/server.py",
+      "skilgen/api/service.py"
+    ],
+    "frontend_routes": [],
+    "components": [],
+    "services": [
+      "skilgen/api/service.py"
+    ],
+    "tests": [
+      "tests/test_api_smoke.py",
+      "tests/test_cli.py",
+      "tests/test_codebase_signals.py",
+      "tests/test_config.py",
+      "tests/test_context.py",
+      "tests/test_delivery.py",
+      "tests/test_feature_extractor.py",
+      "tests/test_framework_fingerprint.py",
+      "tests/test_model_registry.py",
+      "tests/test_plan_cli.py",
+      "tests/test_relationship_mapper.py",
+      "tests/test_requirements.py",
+      "tests/test_requirements_parser.py",
+      "tests/test_roadmap_planner.py",
+      "tests/test_roadmap_skills.py",
+      "tests/test_validate_cli.py"
+    ]
+  },
+  "detected_domains": [
+    {
+      "name": "requirements",
+      "confidence": 0.99,
+      "key_files": [
+        "Skilgen_PRD_v2.docx"
+      ],
+      "key_patterns": [
+        "requirements-first generation",
+        "skill scaffolding"
+      ],
+      "sub_domains": [
+        "planning"
+      ]
+    },
+    {
+      "name": "backend",
+      "confidence": 0.8,
+      "key_files": [
+        "scripts/autoresearch_delivery_loop.py",
+        "skills/backend/SKILL.md"
+      ],
+      "key_patterns": [
+        "endpoint quality gate",
+        "service boundaries"
+      ],
+      "sub_domains": [
+        "api",
+        "testing"
+      ]
+    },
+    {
+      "name": "frontend",
+      "confidence": 0.8,
+      "key_files": [
+        "skills/frontend/SKILL.md"
+      ],
+      "key_patterns": [
+        "route-driven structure",
+        "shared components"
+      ],
+      "sub_domains": [
+        "components"
+      ]
+    },
+    {
+      "name": "roadmap",
+      "confidence": 0.8,
+      "key_files": [
+        "skills/roadmap/SKILL.md"
+      ],
+      "key_patterns": [
+        "phase-based delivery",
+        "plan persistence"
+      ],
+      "sub_domains": [
+        "phase-0",
+        "phase-1",
+        "phase-2",
+        "phase-3"
+      ]
+    }
+  ],
+  "skill_tree": [
+    {
+      "path": "skills/requirements/SKILL.md",
+      "domain": "requirements",
+      "parent_skill": null,
+      "child_skills": [],
+      "cross_references": [
+        "skills/backend/SKILL.md",
+        "skills/frontend/SKILL.md",
+        "skills/roadmap/SKILL.md"
+      ]
+    },
+    {
+      "path": "skills/backend/SKILL.md",
+      "domain": "backend",
+      "parent_skill": null,
+      "child_skills": [
+        "skills/backend/api/SKILL.md",
+        "skills/backend/testing/SKILL.md",
+        "skills/backend/routes/SKILL.md"
+      ],
+      "cross_references": [
+        "skills/requirements/SKILL.md",
+        "skills/roadmap/SKILL.md"
+      ]
+    },
+    {
+      "path": "skills/frontend/SKILL.md",
+      "domain": "frontend",
+      "parent_skill": null,
+      "child_skills": [
+        "skills/frontend/components/SKILL.md"
+      ],
+      "cross_references": [
+        "skills/requirements/SKILL.md",
+        "skills/roadmap/SKILL.md"
+      ]
+    },
+    {
+      "path": "skills/roadmap/SKILL.md",
+      "domain": "roadmap",
+      "parent_skill": null,
+      "child_skills": [],
+      "cross_references": [
+        "skills/requirements/SKILL.md"
+      ]
+    }
+  ],
+  "import_graph": {
+    "setup.py": [
+      "setuptools"
+    ],
+    "skilgen/delivery.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents",
+      "skilgen.core.config",
+      "skilgen.core.context",
+      "skilgen.core.requirements",
+      "skilgen.generators.package",
+      "skilgen.generators.skills"
+    ],
+    "skilgen/__init__.py": [
+      "skilgen.agents",
+      "skilgen.delivery"
+    ],
+    "tests/test_requirements_parser.py": [
+      "pathlib",
+      "skilgen.agents.requirements_parser",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_feature_extractor.py": [
+      "pathlib",
+      "skilgen.agents.feature_extractor",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_roadmap_skills.py": [
+      "pathlib",
+      "skilgen.core.requirements",
+      "skilgen.generators.skills",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_api_smoke.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "skilgen.api.server",
+      "tempfile",
+      "threading",
+      "unittest",
+      "urllib.parse",
+      "urllib.request"
+    ],
+    "tests/test_model_registry.py": [
+      "os",
+      "skilgen.agents.model_registry",
+      "skilgen.core.models",
+      "unittest"
+    ],
+    "tests/test_plan_cli.py": [
+      "json",
+      "subprocess",
+      "sys",
+      "unittest"
+    ],
+    "tests/test_delivery.py": [
+      "pathlib",
+      "skilgen.delivery",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_framework_fingerprint.py": [
+      "pathlib",
+      "skilgen.agents.framework_fingerprint",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_requirements.py": [
+      "pathlib",
+      "skilgen.core.requirements",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_validate_cli.py": [
+      "json",
+      "subprocess",
+      "sys",
+      "unittest"
+    ],
+    "tests/test_roadmap_planner.py": [
+      "skilgen.agents.roadmap_planner",
+      "skilgen.core.models",
+      "unittest"
+    ],
+    "tests/test_relationship_mapper.py": [
+      "pathlib",
+      "skilgen.agents.relationship_mapper",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_config.py": [
+      "pathlib",
+      "skilgen.core.config",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_context.py": [
+      "pathlib",
+      "skilgen.core.context",
+      "skilgen.core.requirements",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_cli.py": [
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_codebase_signals.py": [
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "tempfile",
+      "unittest"
+    ],
+    "maintainers/autoresearch_delivery_loop.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "shutil",
+      "skilgen.delivery",
+      "subprocess",
+      "sys"
+    ],
+    "scripts/run_requirements_pipeline.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "skilgen.delivery",
+      "sys"
+    ],
+    "skilgen/core/config.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.core.models"
+    ],
+    "skilgen/core/models.py": [
+      "__future__",
+      "dataclasses",
+      "pathlib"
+    ],
+    "skilgen/core/__init__.py": [],
+    "skilgen/core/context.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.framework_fingerprint",
+      "skilgen.core.models"
+    ],
+    "skilgen/core/requirements.py": [
+      "__future__",
+      "hashlib",
+      "html",
+      "pathlib",
+      "re",
+      "skilgen.core.models",
+      "zipfile"
+    ],
+    "skilgen/core/validation.py": [
+      "__future__",
+      "pathlib"
+    ],
+    "skilgen/agents/roadmap_planner.py": [
+      "__future__",
+      "skilgen.agents.model_registry",
+      "skilgen.core.models"
+    ],
+    "skilgen/agents/codebase_signals.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.core.models"
+    ],
+    "skilgen/agents/requirements_parser.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.core.models",
+      "skilgen.core.requirements"
+    ],
+    "skilgen/agents/__init__.py": [
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.feature_extractor",
+      "skilgen.agents.framework_fingerprint",
+      "skilgen.agents.model_registry",
+      "skilgen.agents.relationship_mapper",
+      "skilgen.agents.requirements_parser",
+      "skilgen.agents.roadmap_planner"
+    ],
+    "skilgen/agents/framework_fingerprint.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.core.models"
+    ],
+    "skilgen/agents/feature_extractor.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.requirements_parser",
+      "skilgen.core.models"
+    ],
+    "skilgen/agents/model_registry.py": [
+      "__future__",
+      "os",
+      "skilgen.core.models"
+    ],
+    "skilgen/agents/relationship_mapper.py": [
+      "__future__",
+      "ast",
+      "pathlib"
+    ],
+    "skilgen/cli/__init__.py": [],
+    "skilgen/cli/main.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "skilgen",
+      "skilgen.agents",
+      "skilgen.agents.requirements_parser",
+      "skilgen.api.server",
+      "skilgen.api.service",
+      "skilgen.core.config",
+      "skilgen.delivery"
+    ],
+    "skilgen/api/service.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents",
+      "skilgen.agents.requirements_parser",
+      "skilgen.core.config",
+      "skilgen.core.context",
+      "skilgen.core.requirements",
+      "skilgen.core.validation",
+      "skilgen.delivery"
+    ],
+    "skilgen/api/server.py": [
+      "__future__",
+      "http.server",
+      "json",
+      "skilgen.api.service",
+      "urllib.parse"
+    ],
+    "skilgen/api/__init__.py": [
+      "skilgen.api.server"
+    ],
+    "skilgen/generators/package.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "skilgen.agents",
+      "skilgen.agents.feature_extractor",
+      "skilgen.core.config",
+      "skilgen.core.context",
+      "skilgen.core.models"
+    ],
+    "skilgen/generators/skills.py": [
+      "__future__",
+      "datetime",
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.requirements_parser",
+      "skilgen.agents.roadmap_planner",
+      "skilgen.core.config",
+      "skilgen.core.models"
+    ],
+    "skilgen/generators/__init__.py": []
+  }
+}
+```

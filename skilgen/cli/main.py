@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from skilgen.api.server import run_server
-from skilgen.api.service import report_payload, status_payload, validate_payload
+from skilgen.api.service import analyze_payload, report_payload, status_payload, validate_payload
 from skilgen import __version__
 from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
@@ -34,6 +34,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     mapping = subparsers.add_parser("map", help="Build a simple import relationship map for the project.")
     mapping.add_argument("--project-root", default=".")
+
+    analyze = subparsers.add_parser("analyze", help="Assemble framework, signal, and relationship analysis for the project.")
+    analyze.add_argument("--project-root", default=".")
+    analyze.add_argument("--requirements")
 
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
@@ -86,6 +90,9 @@ def main() -> None:
         return
     if args.command == "map":
         print(json.dumps({"import_graph": build_import_graph(Path(args.project_root).resolve())}, indent=2))
+        return
+    if args.command == "analyze":
+        print(json.dumps(analyze_payload(Path(args.project_root).resolve(), Path(args.requirements).resolve() if args.requirements else None), indent=2))
         return
     if args.command == "intent":
         result = parse_requirements_file(Path(args.requirements).resolve())

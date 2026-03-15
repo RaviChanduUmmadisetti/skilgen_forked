@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from skilgen.api.service import (
+    analyze_payload,
     deliver_payload,
     features_payload,
     fingerprint_payload,
@@ -59,6 +60,13 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 return
             if self.path == "/map":
                 _json_response(self, 200, map_payload(str(data.get("project_root", "."))))
+                return
+            if self.path == "/analyze":
+                _json_response(
+                    self,
+                    200,
+                    analyze_payload(str(data.get("project_root", ".")), str(data["requirements"]) if "requirements" in data else None),
+                )
                 return
             if self.path == "/intent":
                 _json_response(self, 200, intent_payload(str(data["requirements"])))

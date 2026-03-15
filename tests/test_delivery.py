@@ -18,6 +18,7 @@ class DeliveryTests(unittest.TestCase):
 
             generated = run_delivery(requirements, root)
 
+            self.assertTrue((root / "ANALYSIS.md").exists())
             self.assertTrue((root / "FEATURES.md").exists())
             self.assertTrue((root / "skills" / "MANIFEST.md").exists())
             self.assertTrue((root / "skills" / "backend" / "SKILL.md").exists())

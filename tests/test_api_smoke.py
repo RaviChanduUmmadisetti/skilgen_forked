@@ -53,6 +53,9 @@ class ApiSmokeTests(unittest.TestCase):
                 mapping = post_json(f"{base}/map", {"project_root": str(root)})
                 self.assertIn("import_graph", mapping)
 
+                analysis = post_json(f"{base}/analyze", {"project_root": str(root), "requirements": str(requirements)})
+                self.assertIn("signals", analysis)
+
                 intent = post_json(f"{base}/intent", {"requirements": str(requirements)})
                 self.assertTrue(intent["features"])
 
@@ -67,6 +70,7 @@ class ApiSmokeTests(unittest.TestCase):
 
                 status = get_json(f"{base}/status?{urlencode({'project_root': str(root)})}")
                 self.assertTrue(status["manifest_exists"])
+                self.assertTrue(status["analysis_exists"])
                 self.assertGreaterEqual(status["skill_count"], 1)
 
                 report = get_json(f"{base}/report?{urlencode({'project_root': str(root)})}")

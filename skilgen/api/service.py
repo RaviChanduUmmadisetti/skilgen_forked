@@ -2,9 +2,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
+from skilgen.agents import analyze_codebase, build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.core.config import load_config
+from skilgen.core.context import build_codebase_context
+from skilgen.core.requirements import load_requirements
 from skilgen.core.validation import validate_project
 from skilgen.delivery import run_delivery
 
@@ -40,6 +42,30 @@ def plan_payload(requirements: str | Path, project_root: str | Path) -> dict[str
     return {"model": plan.model.__dict__, "steps": [step.__dict__ for step in plan.steps]}
 
 
+def analyze_payload(project_root: str | Path, requirements: str | Path | None = None) -> dict[str, object]:
+    root = Path(project_root).resolve()
+    fingerprint = fingerprint_project(root)
+    signals = analyze_codebase(root)
+    mapping = build_import_graph(root)
+    payload: dict[str, object] = {
+        "project_root": str(root),
+        "framework_fingerprint": {
+            "frontend": fingerprint.frontend.__dict__ if fingerprint.frontend else None,
+            "backend": fingerprint.backend.__dict__ if fingerprint.backend else None,
+            "test_framework": fingerprint.test_framework.__dict__ if fingerprint.test_framework else None,
+            "build_tool": fingerprint.build_tool.__dict__ if fingerprint.build_tool else None,
+        },
+        "signals": signals.__dict__,
+        "import_graph": mapping,
+    }
+    if requirements is not None:
+        context = load_requirements(Path(requirements).resolve())
+        codebase_context = build_codebase_context(root, context)
+        payload["detected_domains"] = [record.__dict__ for record in codebase_context.detected_domains]
+        payload["skill_tree"] = [node.__dict__ for node in codebase_context.skill_tree]
+    return payload
+
+
 def deliver_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
     generated = run_delivery(Path(requirements).resolve(), Path(project_root).resolve())
     return {"generated_files": [str(path) for path in generated]}
@@ -61,6 +87,7 @@ def status_payload(project_root: str | Path) -> dict[str, object]:
     return {
         "project_root": str(root),
         "config_exists": (root / "skilgen.yml").exists(),
+        "analysis_exists": (root / "ANALYSIS.md").exists(),
         "agents_exists": (root / "AGENTS.md").exists(),
         "features_exists": (root / "FEATURES.md").exists(),
         "manifest_exists": (root / "skills" / "MANIFEST.md").exists(),
