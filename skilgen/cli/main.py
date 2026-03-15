@@ -4,13 +4,19 @@ import argparse
 import json
 from pathlib import Path
 
+from skilgen import __version__
 from skilgen.agents import fingerprint_project
+from skilgen.core.config import render_default_config
 from skilgen.delivery import run_delivery
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="skilgen", description="Requirements-driven skill and scaffold generator.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    init = subparsers.add_parser("init", help="Write a default skilgen.yml to the project root.")
+    init.add_argument("--project-root", default=".")
 
     scan = subparsers.add_parser("scan", help="Generate docs and skills from a requirements file.")
     scan.add_argument("--requirements", required=True)
@@ -28,6 +34,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
+    if args.command == "init":
+        project_root = Path(args.project_root).resolve()
+        project_root.mkdir(parents=True, exist_ok=True)
+        config_path = project_root / "skilgen.yml"
+        if not config_path.exists():
+            config_path.write_text(render_default_config(), encoding="utf-8")
+        print(json.dumps({"config_path": str(config_path)}, indent=2))
+        return
     if args.command == "fingerprint":
         result = fingerprint_project(Path(args.project_root).resolve())
         print(

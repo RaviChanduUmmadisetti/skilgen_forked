@@ -53,6 +53,34 @@ class SkilgenConfig:
     model: str | None
 
 
+@dataclass(frozen=True)
+class DomainRecord:
+    name: str
+    confidence: float
+    key_files: list[str]
+    key_patterns: list[str]
+    sub_domains: list[str]
+
+
+@dataclass(frozen=True)
+class SkillTreeNode:
+    path: str
+    domain: str
+    parent_skill: str | None
+    child_skills: list[str]
+    cross_references: list[str]
+
+
+@dataclass(frozen=True)
+class CodebaseContext:
+    project_root: Path
+    file_tree: list[str]
+    detected_domains: list[DomainRecord]
+    dependency_map: dict[str, list[str]]
+    framework_fingerprint: FrameworkFingerprint
+    skill_tree: list[SkillTreeNode]
+
+
 @dataclass
 class DeliveryResult:
     generated_files: list[Path] = field(default_factory=list)

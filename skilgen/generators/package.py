@@ -38,6 +38,7 @@ from pathlib import Path
 
 from skilgen.agents import fingerprint_project
 from skilgen.core.config import load_config
+from skilgen.core.context import build_codebase_context
 from skilgen.core.requirements import load_requirements
 from skilgen.generators.package import write_project_docs
 from skilgen.generators.skills import write_skills
@@ -48,6 +49,7 @@ def run_delivery(requirements_path: str | Path, project_root: str | Path = ".") 
     load_config(root)
     context = load_requirements(Path(requirements_path).resolve())
     fingerprint_project(root)
+    build_codebase_context(root, context)
     generated = []
     generated.extend(write_project_docs(context, root))
     generated.extend(write_skills(context, root / "skills"))
@@ -62,13 +64,19 @@ import argparse
 import json
 from pathlib import Path
 
+from skilgen import __version__
 from skilgen.agents import fingerprint_project
 from skilgen.delivery import run_delivery
+from skilgen.core.config import render_default_config
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="skilgen", description="Requirements-driven skill and scaffold generator.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    init = subparsers.add_parser("init", help="Write a default skilgen.yml to the project root.")
+    init.add_argument("--project-root", default=".")
 
     scan = subparsers.add_parser("scan", help="Generate docs and skills from a requirements file.")
     scan.add_argument("--requirements", required=True)
@@ -86,6 +94,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
+    if args.command == "init":
+        project_root = Path(args.project_root).resolve()
+        project_root.mkdir(parents=True, exist_ok=True)
+        config_path = project_root / "skilgen.yml"
+        if not config_path.exists():
+            config_path.write_text(render_default_config(), encoding="utf-8")
+        print(json.dumps({"config_path": str(config_path)}, indent=2))
+        return
     if args.command == "fingerprint":
         result = fingerprint_project(Path(args.project_root).resolve())
         print(

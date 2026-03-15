@@ -46,5 +46,7 @@ python3 scripts/autoresearch_delivery_loop.py \
 
 ### Related commands
 ```bash
+python3 -m skilgen.cli.main --version
+python3 -m skilgen.cli.main init --project-root .
 python3 -m skilgen.cli.main fingerprint --project-root .
 ```

@@ -7,7 +7,7 @@ name = "skilgen"
 version = "0.1.0"
 description = "Generate agent-readable project skills and starter scaffolds from requirements documents."
 readme = "AGENTS.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 authors = [{ name = "Ravi Chandu Ummadisetti" }]
 license = { text = "MIT" }
 dependencies = []
