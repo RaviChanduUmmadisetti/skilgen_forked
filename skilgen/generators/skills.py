@@ -490,8 +490,39 @@ def render_domain_summary(title: str, sections: list[tuple[str, list[str]]]) -> 
     return "\n".join(lines)
 
 
-def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
-    specs = build_skill_specs(context.domains, output_dir, context.requirements_path)
+def _select_specs(specs: list[SkillSpec], selected_domains: set[str]) -> list[SkillSpec]:
+    if not selected_domains:
+        return specs
+    return [spec for spec in specs if spec.domain in selected_domains]
+
+
+def planned_skill_paths(context: RequirementsContext, output_dir: Path, selected_domains: set[str] | None = None) -> list[Path]:
+    selected = selected_domains or set()
+    specs = _select_specs(build_skill_specs(context.domains, output_dir, context.requirements_path), selected)
+    planned = [output_dir / spec.path for spec in specs]
+    planned.append(output_dir / "MANIFEST.md")
+    planned.append(output_dir / "GRAPH.md")
+    if not selected or "requirements" in selected:
+        planned.append(output_dir / "requirements" / "SUMMARY.md")
+    if not selected or "backend" in selected:
+        planned.append(output_dir / "backend" / "SUMMARY.md")
+        planned.append(output_dir / "backend" / "services" / "SUMMARY.md")
+    if not selected or "frontend" in selected:
+        planned.append(output_dir / "frontend" / "SUMMARY.md")
+        planned.append(output_dir / "frontend" / "components" / "SUMMARY.md")
+    unique_paths: list[Path] = []
+    seen: set[Path] = set()
+    for path in planned:
+        if path in seen:
+            continue
+        seen.add(path)
+        unique_paths.append(path)
+    return unique_paths
+
+
+def write_skills(context: RequirementsContext, output_dir: Path, selected_domains: set[str] | None = None) -> list[Path]:
+    selected = selected_domains or set()
+    specs = _select_specs(build_skill_specs(context.domains, output_dir, context.requirements_path), selected)
     signals = analyze_codebase(output_dir.parent)
     written: list[Path] = []
     for spec in specs:
@@ -508,12 +539,13 @@ def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
     graph.write_text(render_graph(specs), encoding="utf-8")
     written.append(graph)
 
-    summary = output_dir / "requirements" / "SUMMARY.md"
-    summary.parent.mkdir(parents=True, exist_ok=True)
-    summary.write_text(render_summary(context), encoding="utf-8")
-    written.append(summary)
+    if not selected or "requirements" in selected:
+        summary = output_dir / "requirements" / "SUMMARY.md"
+        summary.parent.mkdir(parents=True, exist_ok=True)
+        summary.write_text(render_summary(context), encoding="utf-8")
+        written.append(summary)
 
-    if context.domains.get("backend"):
+    if context.domains.get("backend") and (not selected or "backend" in selected):
         backend_summary = output_dir / "backend" / "SUMMARY.md"
         backend_summary.write_text(
             render_domain_summary(
@@ -528,7 +560,7 @@ def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
         )
         written.append(backend_summary)
 
-    if context.domains.get("frontend"):
+    if context.domains.get("frontend") and (not selected or "frontend" in selected):
         frontend_summary = output_dir / "frontend" / "SUMMARY.md"
         frontend_summary.write_text(
             render_domain_summary(
@@ -551,7 +583,7 @@ def write_skills(context: RequirementsContext, output_dir: Path) -> list[Path]:
         )
         written.append(component_summary)
 
-    if context.domains.get("backend") and signals.services:
+    if context.domains.get("backend") and signals.services and (not selected or "backend" in selected):
         service_summary = output_dir / "backend" / "services" / "SUMMARY.md"
         service_summary.parent.mkdir(parents=True, exist_ok=True)
         service_summary.write_text(

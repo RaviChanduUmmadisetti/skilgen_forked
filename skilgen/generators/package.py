@@ -16,6 +16,22 @@ def ensure_file(path: Path, content: str) -> Path:
     return path
 
 
+def project_doc_paths(project_root: Path) -> list[Path]:
+    return [
+        project_root / "ANALYSIS.md",
+        project_root / "FEATURES.md",
+        project_root / "REPORT.md",
+        project_root / "skilgen.yml",
+        project_root / "skilgen" / "delivery.py",
+        project_root / "skilgen" / "cli" / "main.py",
+        project_root / "skilgen" / "core" / "__init__.py",
+        project_root / "skilgen" / "generators" / "__init__.py",
+        project_root / "skilgen" / "cli" / "__init__.py",
+        project_root / "skilgen" / "api" / "__init__.py",
+        project_root / "skilgen" / "agents" / "__init__.py",
+    ]
+
+
 def render_feature_inventory(context: RequirementsContext) -> str:
     project_root = context.requirements_path.parent.parent if context.requirements_path.parent.name == "docs" else context.requirements_path.parent
     features = extract_features(context.requirements_path, project_root)
@@ -102,26 +118,85 @@ def render_project_report(context: RequirementsContext, project_root: Path) -> s
 def render_delivery_module() -> str:
     return """from __future__ import annotations
 
+import time
 from pathlib import Path
 
 from skilgen.agents import fingerprint_project
 from skilgen.core.config import load_config
 from skilgen.core.context import build_codebase_context
 from skilgen.core.requirements import load_requirements
-from skilgen.generators.package import write_project_docs
-from skilgen.generators.skills import write_skills
+from skilgen.generators.package import project_doc_paths, write_project_docs
+from skilgen.generators.skills import planned_skill_paths, write_skills
 
 
-def run_delivery(requirements_path: str | Path, project_root: str | Path = ".") -> list[Path]:
+def run_delivery(
+    requirements_path: str | Path,
+    project_root: str | Path = ".",
+    *,
+    targets: tuple[str, ...] = ("docs", "skills"),
+    domains: tuple[str, ...] = (),
+    dry_run: bool = False,
+) -> list[Path]:
     root = Path(project_root).resolve()
     load_config(root)
     context = load_requirements(Path(requirements_path).resolve())
     fingerprint_project(root)
     build_codebase_context(root, context)
     generated = []
-    generated.extend(write_project_docs(context, root))
-    generated.extend(write_skills(context, root / "skills"))
+    if "docs" in targets:
+        if dry_run:
+            generated.extend(project_doc_paths(root))
+        else:
+            generated.extend(write_project_docs(context, root))
+    if "skills" in targets:
+        if dry_run:
+            generated.extend(planned_skill_paths(context, root / "skills", set(domains)))
+        else:
+            generated.extend(write_skills(context, root / "skills", set(domains)))
     return generated
+
+
+def watch_delivery(
+    requirements_path: str | Path,
+    project_root: str | Path = ".",
+    *,
+    targets: tuple[str, ...] = ("docs", "skills"),
+    domains: tuple[str, ...] = (),
+    interval_seconds: float = 2.0,
+    cycles: int = 0,
+    once: bool = False,
+) -> list[list[Path]]:
+    root = Path(project_root).resolve()
+
+    def snapshot() -> dict[str, int]:
+        tracked: dict[str, int] = {}
+        for path in root.rglob("*"):
+            if not path.is_file():
+                continue
+            relative = path.relative_to(root).as_posix()
+            if relative.startswith((".git/", "skills/", "__pycache__/")):
+                continue
+            if path.name in {"ANALYSIS.md", "FEATURES.md", "REPORT.md"}:
+                continue
+            tracked[relative] = path.stat().st_mtime_ns
+        return tracked
+
+    results = [
+        run_delivery(requirements_path, root, targets=targets, domains=domains),
+    ]
+    if once:
+        return results
+
+    previous = snapshot()
+    completed_cycles = 0
+    while cycles == 0 or completed_cycles < cycles:
+        time.sleep(interval_seconds)
+        current = snapshot()
+        if current != previous:
+            results.append(run_delivery(requirements_path, root, targets=targets, domains=domains))
+            previous = current
+        completed_cycles += 1
+    return results
 """
 
 
@@ -137,7 +212,7 @@ from skilgen.api.service import analyze_payload, report_payload, status_payload,
 from skilgen import __version__
 from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
-from skilgen.delivery import run_delivery
+from skilgen.delivery import run_delivery, watch_delivery
 from skilgen.core.config import load_config, render_default_config
 
 
@@ -152,10 +227,32 @@ def build_parser() -> argparse.ArgumentParser:
     scan = subparsers.add_parser("scan", help="Generate docs and skills from a requirements file.")
     scan.add_argument("--requirements", required=True)
     scan.add_argument("--project-root", default=".")
+    scan.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    scan.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
+    scan.add_argument("--dry-run", action="store_true")
 
     deliver = subparsers.add_parser("deliver", help="Alias for scan for now; intended to grow into full delivery automation.")
     deliver.add_argument("--requirements", required=True)
     deliver.add_argument("--project-root", default=".")
+    deliver.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    deliver.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
+    deliver.add_argument("--dry-run", action="store_true")
+
+    update = subparsers.add_parser("update", help="Refresh generated outputs for all or selected domains.")
+    update.add_argument("--requirements", required=True)
+    update.add_argument("--project-root", default=".")
+    update.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    update.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
+    update.add_argument("--dry-run", action="store_true")
+
+    watch = subparsers.add_parser("watch", help="Watch the project and rerun generation when files change.")
+    watch.add_argument("--requirements", required=True)
+    watch.add_argument("--project-root", default=".")
+    watch.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    watch.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
+    watch.add_argument("--interval", type=float, default=2.0)
+    watch.add_argument("--cycles", type=int, default=0)
+    watch.add_argument("--once", action="store_true")
 
     fingerprint = subparsers.add_parser("fingerprint", help="Detect the current project's likely frameworks.")
     fingerprint.add_argument("--project-root", default=".")
@@ -266,7 +363,30 @@ def main() -> None:
     if args.command == "serve":
         run_server(args.host, args.port)
         return
-    generated = run_delivery(args.requirements, Path(args.project_root))
+
+    targets = ("docs", "skills") if args.target == "all" else (args.target,)
+    domains = tuple(args.domain or [])
+
+    if args.command == "watch":
+        runs = watch_delivery(
+            args.requirements,
+            Path(args.project_root),
+            targets=targets,
+            domains=domains,
+            interval_seconds=args.interval,
+            cycles=args.cycles,
+            once=args.once,
+        )
+        print(json.dumps({"runs": [[str(path) for path in generated] for generated in runs]}, indent=2))
+        return
+
+    generated = run_delivery(
+        args.requirements,
+        Path(args.project_root),
+        targets=targets,
+        domains=domains,
+        dry_run=args.dry_run,
+    )
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 
 

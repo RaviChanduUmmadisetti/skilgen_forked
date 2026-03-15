@@ -48,6 +48,7 @@
       "tests/test_feature_extractor.py",
       "tests/test_framework_fingerprint.py",
       "tests/test_model_registry.py",
+      "tests/test_packaging.py",
       "tests/test_plan_cli.py",
       "tests/test_relationship_mapper.py",
       "tests/test_requirements.py",
@@ -181,7 +182,8 @@
       "skilgen.core.context",
       "skilgen.core.requirements",
       "skilgen.generators.package",
-      "skilgen.generators.skills"
+      "skilgen.generators.skills",
+      "time"
     ],
     "skilgen/__init__.py": [
       "skilgen.agents",
@@ -190,6 +192,13 @@
     "tests/test_requirements_parser.py": [
       "pathlib",
       "skilgen.agents.requirements_parser",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_packaging.py": [
+      "pathlib",
+      "subprocess",
+      "sys",
       "tempfile",
       "unittest"
     ],
@@ -309,6 +318,154 @@
       "skilgen.delivery",
       "sys"
     ],
+    "build/lib/skilgen/delivery.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents",
+      "skilgen.core.config",
+      "skilgen.core.context",
+      "skilgen.core.requirements",
+      "skilgen.generators.package",
+      "skilgen.generators.skills"
+    ],
+    "build/lib/skilgen/__init__.py": [
+      "skilgen.agents",
+      "skilgen.delivery"
+    ],
+    "build/lib/skilgen/core/config.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/core/models.py": [
+      "__future__",
+      "dataclasses",
+      "pathlib"
+    ],
+    "build/lib/skilgen/core/__init__.py": [],
+    "build/lib/skilgen/core/context.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.framework_fingerprint",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/core/requirements.py": [
+      "__future__",
+      "hashlib",
+      "html",
+      "pathlib",
+      "re",
+      "skilgen.core.models",
+      "zipfile"
+    ],
+    "build/lib/skilgen/core/validation.py": [
+      "__future__",
+      "pathlib"
+    ],
+    "build/lib/skilgen/agents/roadmap_planner.py": [
+      "__future__",
+      "skilgen.agents.model_registry",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/agents/codebase_signals.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/agents/requirements_parser.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.core.models",
+      "skilgen.core.requirements"
+    ],
+    "build/lib/skilgen/agents/__init__.py": [
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.feature_extractor",
+      "skilgen.agents.framework_fingerprint",
+      "skilgen.agents.model_registry",
+      "skilgen.agents.relationship_mapper",
+      "skilgen.agents.requirements_parser",
+      "skilgen.agents.roadmap_planner"
+    ],
+    "build/lib/skilgen/agents/framework_fingerprint.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/agents/feature_extractor.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.requirements_parser",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/agents/model_registry.py": [
+      "__future__",
+      "os",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/agents/relationship_mapper.py": [
+      "__future__",
+      "ast",
+      "pathlib"
+    ],
+    "build/lib/skilgen/cli/__init__.py": [],
+    "build/lib/skilgen/cli/main.py": [
+      "__future__",
+      "argparse",
+      "json",
+      "pathlib",
+      "skilgen",
+      "skilgen.agents",
+      "skilgen.agents.requirements_parser",
+      "skilgen.api.server",
+      "skilgen.api.service",
+      "skilgen.core.config",
+      "skilgen.delivery"
+    ],
+    "build/lib/skilgen/api/service.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents",
+      "skilgen.agents.requirements_parser",
+      "skilgen.core.config",
+      "skilgen.core.context",
+      "skilgen.core.requirements",
+      "skilgen.core.validation",
+      "skilgen.delivery"
+    ],
+    "build/lib/skilgen/api/server.py": [
+      "__future__",
+      "http.server",
+      "json",
+      "skilgen.api.service",
+      "urllib.parse"
+    ],
+    "build/lib/skilgen/api/__init__.py": [
+      "skilgen.api.server"
+    ],
+    "build/lib/skilgen/generators/package.py": [
+      "__future__",
+      "json",
+      "pathlib",
+      "skilgen.agents",
+      "skilgen.agents.feature_extractor",
+      "skilgen.core.config",
+      "skilgen.core.context",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/generators/skills.py": [
+      "__future__",
+      "datetime",
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.requirements_parser",
+      "skilgen.agents.roadmap_planner",
+      "skilgen.core.config",
+      "skilgen.core.models"
+    ],
+    "build/lib/skilgen/generators/__init__.py": [],
     "skilgen/core/config.py": [
       "__future__",
       "pathlib",

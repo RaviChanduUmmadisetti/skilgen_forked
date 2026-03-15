@@ -16,6 +16,7 @@
 - tests/test_feature_extractor.py
 - tests/test_framework_fingerprint.py
 - tests/test_model_registry.py
+- tests/test_packaging.py
 - tests/test_plan_cli.py
 - tests/test_relationship_mapper.py
 - tests/test_requirements.py

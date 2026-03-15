@@ -9,7 +9,7 @@ from skilgen.api.service import analyze_payload, report_payload, status_payload,
 from skilgen import __version__
 from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
-from skilgen.delivery import run_delivery
+from skilgen.delivery import run_delivery, watch_delivery
 from skilgen.core.config import load_config, render_default_config
 
 
@@ -24,10 +24,32 @@ def build_parser() -> argparse.ArgumentParser:
     scan = subparsers.add_parser("scan", help="Generate docs and skills from a requirements file.")
     scan.add_argument("--requirements", required=True)
     scan.add_argument("--project-root", default=".")
+    scan.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    scan.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
+    scan.add_argument("--dry-run", action="store_true")
 
     deliver = subparsers.add_parser("deliver", help="Alias for scan for now; intended to grow into full delivery automation.")
     deliver.add_argument("--requirements", required=True)
     deliver.add_argument("--project-root", default=".")
+    deliver.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    deliver.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
+    deliver.add_argument("--dry-run", action="store_true")
+
+    update = subparsers.add_parser("update", help="Refresh generated outputs for all or selected domains.")
+    update.add_argument("--requirements", required=True)
+    update.add_argument("--project-root", default=".")
+    update.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    update.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
+    update.add_argument("--dry-run", action="store_true")
+
+    watch = subparsers.add_parser("watch", help="Watch the project and rerun generation when files change.")
+    watch.add_argument("--requirements", required=True)
+    watch.add_argument("--project-root", default=".")
+    watch.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    watch.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
+    watch.add_argument("--interval", type=float, default=2.0)
+    watch.add_argument("--cycles", type=int, default=0)
+    watch.add_argument("--once", action="store_true")
 
     fingerprint = subparsers.add_parser("fingerprint", help="Detect the current project's likely frameworks.")
     fingerprint.add_argument("--project-root", default=".")
@@ -138,7 +160,30 @@ def main() -> None:
     if args.command == "serve":
         run_server(args.host, args.port)
         return
-    generated = run_delivery(args.requirements, Path(args.project_root))
+
+    targets = ("docs", "skills") if args.target == "all" else (args.target,)
+    domains = tuple(args.domain or [])
+
+    if args.command == "watch":
+        runs = watch_delivery(
+            args.requirements,
+            Path(args.project_root),
+            targets=targets,
+            domains=domains,
+            interval_seconds=args.interval,
+            cycles=args.cycles,
+            once=args.once,
+        )
+        print(json.dumps({"runs": [[str(path) for path in generated] for generated in runs]}, indent=2))
+        return
+
+    generated = run_delivery(
+        args.requirements,
+        Path(args.project_root),
+        targets=targets,
+        domains=domains,
+        dry_run=args.dry_run,
+    )
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 
 

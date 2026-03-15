@@ -33,6 +33,8 @@ skilgen init --project-root .
 ```bash
 skilgen init --project-root .
 skilgen scan --requirements docs/Skilgen_PRD_v2.docx --project-root .
+skilgen update --requirements docs/Skilgen_PRD_v2.docx --project-root . --target skills --domain backend
+skilgen watch --requirements docs/Skilgen_PRD_v2.docx --project-root . --once
 ```
 
 Input:
@@ -49,6 +51,8 @@ Output:
 - `skills/<domain>/SKILL.md`
 - route, service, and component-specific skill files when matching code patterns are detected
 - domain summary files such as `skills/backend/SUMMARY.md` and `skills/frontend/components/SUMMARY.md`
+- selective generation for docs-only, skills-only, or specific domains
+- watch/update flows for repeated regeneration
 - config and analysis metadata in the same project folder
 
 ## Core Commands
@@ -63,10 +67,28 @@ skilgen intent --requirements docs/Skilgen_PRD_v2.docx
 skilgen features --requirements docs/Skilgen_PRD_v2.docx --project-root .
 skilgen plan --requirements docs/Skilgen_PRD_v2.docx --project-root .
 skilgen deliver --requirements docs/Skilgen_PRD_v2.docx --project-root .
+skilgen update --requirements docs/Skilgen_PRD_v2.docx --project-root .
+skilgen watch --requirements docs/Skilgen_PRD_v2.docx --project-root .
 skilgen status --project-root .
 skilgen report --project-root .
 skilgen validate --project-root .
 skilgen serve --host 127.0.0.1 --port 8000
+```
+
+Selective generation options for `scan`, `deliver`, and `update`:
+
+```bash
+--target all|docs|skills
+--domain requirements --domain backend --domain frontend --domain roadmap
+--dry-run
+```
+
+`watch` also supports:
+
+```bash
+--interval 2.0
+--cycles 5
+--once
 ```
 
 ## API Endpoints

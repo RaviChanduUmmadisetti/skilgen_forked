@@ -41,6 +41,61 @@ class CliTests(unittest.TestCase):
             self.assertIn("signals", payload)
             self.assertIn("backend_routes", payload["signals"])
 
+    def test_update_dry_run_can_scope_to_backend_skills(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            requirements = root / "requirements.md"
+            requirements.write_text("Backend endpoint\nFrontend route\n", encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "skilgen.cli.main",
+                    "update",
+                    "--requirements",
+                    str(requirements),
+                    "--project-root",
+                    str(root),
+                    "--target",
+                    "skills",
+                    "--domain",
+                    "backend",
+                    "--dry-run",
+                ],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            payload = json.loads(result.stdout)
+            joined = "\n".join(payload["generated_files"])
+            self.assertIn("skills/backend/SKILL.md", joined)
+            self.assertNotIn("skills/frontend/SKILL.md", joined)
+
+    def test_watch_once_runs_single_generation_pass(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            requirements = root / "requirements.md"
+            requirements.write_text("Backend endpoint\n", encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "skilgen.cli.main",
+                    "watch",
+                    "--requirements",
+                    str(requirements),
+                    "--project-root",
+                    str(root),
+                    "--once",
+                ],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            payload = json.loads(result.stdout)
+            self.assertEqual(len(payload["runs"]), 1)
+            self.assertTrue(payload["runs"][0])
+
 
 if __name__ == "__main__":
     unittest.main()
