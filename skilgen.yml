@@ -1,0 +1,13 @@
+# Skilgen configuration
+include_paths:
+  - .
+exclude_paths:
+  - .git
+  - __pycache__
+  - .venv
+  - node_modules
+domains_override:
+skill_depth: 2
+update_trigger: manual
+langsmith_project:
+model:

@@ -27,6 +27,32 @@ class RequirementsContext:
     summary: list[str]
 
 
+@dataclass(frozen=True)
+class FrameworkMatch:
+    name: str
+    confidence: float
+    evidence: list[str]
+
+
+@dataclass(frozen=True)
+class FrameworkFingerprint:
+    frontend: FrameworkMatch | None = None
+    backend: FrameworkMatch | None = None
+    test_framework: FrameworkMatch | None = None
+    build_tool: FrameworkMatch | None = None
+
+
+@dataclass(frozen=True)
+class SkilgenConfig:
+    include_paths: list[str]
+    exclude_paths: list[str]
+    domains_override: list[str]
+    skill_depth: int
+    update_trigger: str
+    langsmith_project: str | None
+    model: str | None
+
+
 @dataclass
 class DeliveryResult:
     generated_files: list[Path] = field(default_factory=list)

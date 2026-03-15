@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from skilgen.core.config import render_default_config
 from skilgen.core.models import RequirementsContext
 
 
@@ -20,6 +21,7 @@ def render_feature_inventory(context: RequirementsContext) -> str:
         "| Feature Name | Domain | Location | Description | Status | Last Modified |",
         "| --- | --- | --- | --- | --- | --- |",
         "| Requirements-driven scan | requirements | `docs/Skilgen_PRD_v2.docx` | Parses the PRD and builds the skill tree and starter scaffold. | active | current |",
+        "| Framework fingerprint agent | analysis | `skilgen/agents/framework_fingerprint.py` | Detects likely frontend, backend, test, and build frameworks from repo evidence. | active | current |",
     ]
     if context.domains.get("backend"):
         lines.append("| Backend delivery loop | backend | `scripts/autoresearch_delivery_loop.py` | Generates, tests, and can prepare git delivery for backend changes. | active | current |")
@@ -34,6 +36,8 @@ def render_delivery_module() -> str:
 
 from pathlib import Path
 
+from skilgen.agents import fingerprint_project
+from skilgen.core.config import load_config
 from skilgen.core.requirements import load_requirements
 from skilgen.generators.package import write_project_docs
 from skilgen.generators.skills import write_skills
@@ -41,7 +45,9 @@ from skilgen.generators.skills import write_skills
 
 def run_delivery(requirements_path: str | Path, project_root: str | Path = ".") -> list[Path]:
     root = Path(project_root).resolve()
+    load_config(root)
     context = load_requirements(Path(requirements_path).resolve())
+    fingerprint_project(root)
     generated = []
     generated.extend(write_project_docs(context, root))
     generated.extend(write_skills(context, root / "skills"))
@@ -56,6 +62,7 @@ import argparse
 import json
 from pathlib import Path
 
+from skilgen.agents import fingerprint_project
 from skilgen.delivery import run_delivery
 
 
@@ -70,12 +77,29 @@ def build_parser() -> argparse.ArgumentParser:
     deliver = subparsers.add_parser("deliver", help="Alias for scan for now; intended to grow into full delivery automation.")
     deliver.add_argument("--requirements", required=True)
     deliver.add_argument("--project-root", default=".")
+
+    fingerprint = subparsers.add_parser("fingerprint", help="Detect the current project's likely frameworks.")
+    fingerprint.add_argument("--project-root", default=".")
     return parser
 
 
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
+    if args.command == "fingerprint":
+        result = fingerprint_project(Path(args.project_root).resolve())
+        print(
+            json.dumps(
+                {
+                    "frontend": result.frontend.__dict__ if result.frontend else None,
+                    "backend": result.backend.__dict__ if result.backend else None,
+                    "test_framework": result.test_framework.__dict__ if result.test_framework else None,
+                    "build_tool": result.build_tool.__dict__ if result.build_tool else None,
+                },
+                indent=2,
+            )
+        )
+        return
     generated = run_delivery(args.requirements, Path(args.project_root))
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 
@@ -90,6 +114,7 @@ def render_init_files() -> dict[str, str]:
         "skilgen/core/__init__.py": "",
         "skilgen/generators/__init__.py": "",
         "skilgen/cli/__init__.py": "",
+        "skilgen/agents/__init__.py": "from skilgen.agents.framework_fingerprint import fingerprint_project\n\n__all__ = [\"fingerprint_project\"]\n",
     }
 
 
@@ -97,6 +122,7 @@ def write_project_docs(context: RequirementsContext, project_root: Path) -> list
     written = []
     features = render_feature_inventory(context)
     written.append(ensure_file(project_root / "FEATURES.md", features))
+    written.append(ensure_file(project_root / "skilgen.yml", render_default_config()))
     written.append(ensure_file(project_root / "skilgen" / "delivery.py", render_delivery_module()))
     written.append(ensure_file(project_root / "skilgen" / "cli" / "main.py", render_cli_main()))
     for relative, content in render_init_files().items():

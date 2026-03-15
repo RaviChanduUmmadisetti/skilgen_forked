@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from skilgen.core.models import SkilgenConfig
+
+
+DEFAULT_CONFIG = SkilgenConfig(
+    include_paths=["."],
+    exclude_paths=[".git", "__pycache__", ".venv", "node_modules"],
+    domains_override=[],
+    skill_depth=2,
+    update_trigger="manual",
+    langsmith_project=None,
+    model=None,
+)
+
+
+def _parse_scalar(raw: str) -> str | int | None:
+    value = raw.strip()
+    if value in {"", "null", "None"}:
+        return None
+    if value.isdigit():
+        return int(value)
+    if value.startswith(("'", '"')) and value.endswith(("'", '"')):
+        return value[1:-1]
+    return value
+
+
+def load_config(project_root: Path) -> SkilgenConfig:
+    path = project_root / "skilgen.yml"
+    if not path.exists():
+        return DEFAULT_CONFIG
+
+    data: dict[str, object] = {
+        "include_paths": [],
+        "exclude_paths": [],
+        "domains_override": [],
+        "skill_depth": DEFAULT_CONFIG.skill_depth,
+        "update_trigger": DEFAULT_CONFIG.update_trigger,
+        "langsmith_project": DEFAULT_CONFIG.langsmith_project,
+        "model": DEFAULT_CONFIG.model,
+    }
+    current_list: str | None = None
+
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("- "):
+            if current_list is None:
+                continue
+            items = data.setdefault(current_list, [])
+            if isinstance(items, list):
+                items.append(stripped[2:].strip())
+            continue
+        if ":" not in stripped:
+            continue
+        key, raw = stripped.split(":", 1)
+        key = key.strip()
+        raw = raw.strip()
+        if raw == "":
+            current_list = key
+            data.setdefault(key, [])
+            continue
+        current_list = None
+        data[key] = _parse_scalar(raw)
+
+    return SkilgenConfig(
+        include_paths=list(data.get("include_paths", [])),
+        exclude_paths=list(data.get("exclude_paths", [])),
+        domains_override=list(data.get("domains_override", [])),
+        skill_depth=int(data.get("skill_depth", DEFAULT_CONFIG.skill_depth)),
+        update_trigger=str(data.get("update_trigger", DEFAULT_CONFIG.update_trigger)),
+        langsmith_project=data.get("langsmith_project") if isinstance(data.get("langsmith_project"), str) or data.get("langsmith_project") is None else None,
+        model=data.get("model") if isinstance(data.get("model"), str) or data.get("model") is None else None,
+    )
+
+
+def render_default_config() -> str:
+    return """# Skilgen configuration
+include_paths:
+  - .
+exclude_paths:
+  - .git
+  - __pycache__
+  - .venv
+  - node_modules
+domains_override:
+skill_depth: 2
+update_trigger: manual
+langsmith_project:
+model:
+"""

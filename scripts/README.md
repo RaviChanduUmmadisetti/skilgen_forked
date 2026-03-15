@@ -43,3 +43,8 @@ python3 scripts/autoresearch_delivery_loop.py \
   --push \
   --open-pr
 ```
+
+### Related commands
+```bash
+python3 -m skilgen.cli.main fingerprint --project-root .
+```
