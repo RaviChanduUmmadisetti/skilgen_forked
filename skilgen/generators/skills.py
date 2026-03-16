@@ -6,6 +6,7 @@ from pathlib import Path
 from skilgen.agents.codebase_signals import analyze_codebase
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.agents.roadmap_planner import build_roadmap_plan
+from skilgen.deep_agents_core import run_deep_text
 from skilgen.core.config import load_config
 from skilgen.core.models import CodebaseSignals, RequirementsContext, SkillSpec
 
@@ -374,7 +375,7 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
     return specs
 
 
-def render_skill(spec: SkillSpec, source_hash: str) -> str:
+def _render_skill_native(spec: SkillSpec, source_hash: str) -> str:
     depth = len(Path(spec.path).parts)
     traceability_ref = "/".join([".."] * depth + ["TRACEABILITY.md"])
     pattern_sections = []
@@ -422,6 +423,19 @@ def render_skill(spec: SkillSpec, source_hash: str) -> str:
         "",
     ]
     return "\n".join(sections)
+
+
+def render_skill(spec: SkillSpec, source_hash: str) -> str:
+    return run_deep_text(
+        "skill guidance synthesis",
+        (
+            "Write a markdown SKILL.md file with YAML frontmatter for Skilgen. "
+            "Use the provided skill spec to generate higher-level reusable guidance while preserving references and traceability.\n\n"
+            f"Skill spec JSON:\n{spec}"
+            f"\nSource hash: {source_hash}"
+        ),
+        lambda: _render_skill_native(spec, source_hash),
+    )
 
 
 def render_manifest(specs: list[SkillSpec], source_hash: str) -> str:

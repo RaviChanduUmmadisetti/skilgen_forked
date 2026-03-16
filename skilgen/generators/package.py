@@ -5,6 +5,7 @@ from pathlib import Path
 
 from skilgen.agents import analyze_codebase, build_import_graph, fingerprint_project, parse_requirements_file
 from skilgen.agents.feature_extractor import extract_features
+from skilgen.deep_agents_core import run_deep_text
 from skilgen.core.config import render_default_config
 from skilgen.core.context import build_codebase_context
 from skilgen.core.models import RequirementsContext
@@ -33,7 +34,7 @@ def project_doc_paths(project_root: Path) -> list[Path]:
     ]
 
 
-def render_feature_inventory(context: RequirementsContext) -> str:
+def _render_feature_inventory_native(context: RequirementsContext) -> str:
     project_root = context.requirements_path.parent.parent if context.requirements_path.parent.name == "docs" else context.requirements_path.parent
     features = extract_features(context.requirements_path, project_root)
     lines = [
@@ -52,6 +53,20 @@ def render_feature_inventory(context: RequirementsContext) -> str:
     lines.append("| Maintainer delivery loop | backend | `maintainers/autoresearch_delivery_loop.py` | Separate maintainer workflow for long-running build and delivery automation. | active | current |")
     lines.append("")
     return "\n".join(lines)
+
+
+def render_feature_inventory(context: RequirementsContext) -> str:
+    project_root = context.requirements_path.parent.parent if context.requirements_path.parent.name == "docs" else context.requirements_path.parent
+    features = extract_features(context.requirements_path, project_root)
+    return run_deep_text(
+        "feature inventory markdown",
+        (
+            "Write a markdown feature inventory document for Skilgen. "
+            "Keep the existing table format with columns Feature Name, Domain, Location, Description, Status, Last Modified.\n\n"
+            f"Features JSON:\n{json.dumps([feature.__dict__ for feature in features], indent=2)}"
+        ),
+        lambda: _render_feature_inventory_native(context),
+    )
 
 
 def render_analysis_report(context: RequirementsContext, project_root: Path) -> str:
@@ -74,7 +89,7 @@ def render_analysis_report(context: RequirementsContext, project_root: Path) -> 
     return "\n".join(["# Analysis", "", "```json", json.dumps(payload, indent=2), "```", ""])
 
 
-def render_traceability_report(context: RequirementsContext, project_root: Path) -> str:
+def _render_traceability_report_native(context: RequirementsContext, project_root: Path) -> str:
     intent = parse_requirements_file(context.requirements_path)
     signals = analyze_codebase(project_root)
     codebase_context = build_codebase_context(project_root, context)
@@ -147,7 +162,24 @@ def render_traceability_report(context: RequirementsContext, project_root: Path)
     return "\n".join(lines)
 
 
-def render_project_report(context: RequirementsContext, project_root: Path) -> str:
+def render_traceability_report(context: RequirementsContext, project_root: Path) -> str:
+    intent = parse_requirements_file(context.requirements_path)
+    signals = analyze_codebase(project_root)
+    codebase_context = build_codebase_context(project_root, context)
+    return run_deep_text(
+        "traceability explanation",
+        (
+            "Write a markdown traceability report for Skilgen that explains how requirements and code evidence map to generated outputs. "
+            "Include sections for requirements source, intent to output mapping, domain evidence, and generated outputs.\n\n"
+            f"Intent JSON:\n{json.dumps(intent.__dict__, indent=2)}\n\n"
+            f"Signals JSON:\n{json.dumps(signals.__dict__, indent=2)}\n\n"
+            f"Detected domains JSON:\n{json.dumps([record.__dict__ for record in codebase_context.detected_domains], indent=2)}\n"
+        ),
+        lambda: _render_traceability_report_native(context, project_root),
+    )
+
+
+def _render_project_report_native(context: RequirementsContext, project_root: Path) -> str:
     signals = analyze_codebase(project_root)
     features = extract_features(context.requirements_path, project_root)
     codebase_context = build_codebase_context(project_root, context)
@@ -194,6 +226,22 @@ def render_project_report(context: RequirementsContext, project_root: Path) -> s
         lines.append("- No concrete route/service/component files were detected yet; start from the requirements and roadmap skills.")
     lines.append("")
     return "\n".join(lines)
+
+
+def render_project_report(context: RequirementsContext, project_root: Path) -> str:
+    signals = analyze_codebase(project_root)
+    features = extract_features(context.requirements_path, project_root)
+    codebase_context = build_codebase_context(project_root, context)
+    return run_deep_text(
+        "project report synthesis",
+        (
+            "Write a concise markdown project report for Skilgen with sections Summary, Generated Outputs, and Recommended Starting Points.\n\n"
+            f"Signals JSON:\n{json.dumps(signals.__dict__, indent=2)}\n\n"
+            f"Features count: {len(features)}\n"
+            f"Detected domains JSON:\n{json.dumps([record.__dict__ for record in codebase_context.detected_domains], indent=2)}"
+        ),
+        lambda: _render_project_report_native(context, project_root),
+    )
 
 
 def render_delivery_module() -> str:

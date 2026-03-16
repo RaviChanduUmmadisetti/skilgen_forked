@@ -198,11 +198,19 @@
       "skilgen.generators.skills",
       "time"
     ],
+    "skilgen/deep_agents_core.py": [
+      "__future__",
+      "deepagents",
+      "json",
+      "langchain.chat_models",
+      "os",
+      "skilgen.agents.model_registry",
+      "skilgen.core.config",
+      "typing"
+    ],
     "skilgen/sdk.py": [
       "__future__",
       "pathlib",
-      "skilgen.agents",
-      "skilgen.agents.requirements_parser",
       "skilgen.api.service",
       "skilgen.core.config",
       "skilgen.delivery"
@@ -211,6 +219,30 @@
       "skilgen.agents",
       "skilgen.delivery",
       "skilgen.sdk"
+    ],
+    "skilgen/deep_agents_runtime.py": [
+      "__future__",
+      "dataclasses",
+      "deepagents",
+      "json",
+      "langchain.chat_models",
+      "langchain_core.tools",
+      "os",
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.feature_extractor",
+      "skilgen.agents.framework_fingerprint",
+      "skilgen.agents.model_registry",
+      "skilgen.agents.relationship_mapper",
+      "skilgen.agents.requirements_parser",
+      "skilgen.agents.roadmap_planner",
+      "skilgen.core.config",
+      "skilgen.core.context",
+      "skilgen.core.requirements",
+      "skilgen.core.validation",
+      "skilgen.generators.package",
+      "skilgen.generators.skills",
+      "typing"
     ],
     "tests/test_requirements_parser.py": [
       "pathlib",
@@ -385,8 +417,6 @@
     "build/lib/skilgen/sdk.py": [
       "__future__",
       "pathlib",
-      "skilgen.agents",
-      "skilgen.agents.requirements_parser",
       "skilgen.api.service",
       "skilgen.core.config",
       "skilgen.delivery"
@@ -395,6 +425,30 @@
       "skilgen.agents",
       "skilgen.delivery",
       "skilgen.sdk"
+    ],
+    "build/lib/skilgen/deep_agents_runtime.py": [
+      "__future__",
+      "dataclasses",
+      "deepagents",
+      "json",
+      "langchain.chat_models",
+      "langchain_core.tools",
+      "os",
+      "pathlib",
+      "skilgen.agents.codebase_signals",
+      "skilgen.agents.feature_extractor",
+      "skilgen.agents.framework_fingerprint",
+      "skilgen.agents.model_registry",
+      "skilgen.agents.relationship_mapper",
+      "skilgen.agents.requirements_parser",
+      "skilgen.agents.roadmap_planner",
+      "skilgen.core.config",
+      "skilgen.core.context",
+      "skilgen.core.requirements",
+      "skilgen.core.validation",
+      "skilgen.generators.package",
+      "skilgen.generators.skills",
+      "typing"
     ],
     "build/lib/skilgen/core/config.py": [
       "__future__",
@@ -492,13 +546,8 @@
     "build/lib/skilgen/api/service.py": [
       "__future__",
       "pathlib",
-      "skilgen.agents",
-      "skilgen.agents.requirements_parser",
       "skilgen.api.jobs",
-      "skilgen.core.config",
-      "skilgen.core.context",
-      "skilgen.core.requirements",
-      "skilgen.core.validation",
+      "skilgen.deep_agents_runtime",
       "skilgen.delivery",
       "typing"
     ],
@@ -579,7 +628,8 @@
     "skilgen/agents/roadmap_planner.py": [
       "__future__",
       "skilgen.agents.model_registry",
-      "skilgen.core.models"
+      "skilgen.core.models",
+      "skilgen.deep_agents_core"
     ],
     "skilgen/agents/codebase_signals.py": [
       "__future__",
@@ -590,7 +640,8 @@
       "__future__",
       "pathlib",
       "skilgen.core.models",
-      "skilgen.core.requirements"
+      "skilgen.core.requirements",
+      "skilgen.deep_agents_core"
     ],
     "skilgen/agents/__init__.py": [
       "skilgen.agents.codebase_signals",
@@ -611,7 +662,8 @@
       "pathlib",
       "skilgen.agents.codebase_signals",
       "skilgen.agents.requirements_parser",
-      "skilgen.core.models"
+      "skilgen.core.models",
+      "skilgen.deep_agents_core"
     ],
     "skilgen/agents/model_registry.py": [
       "__future__",
@@ -640,13 +692,8 @@
     "skilgen/api/service.py": [
       "__future__",
       "pathlib",
-      "skilgen.agents",
-      "skilgen.agents.requirements_parser",
       "skilgen.api.jobs",
-      "skilgen.core.config",
-      "skilgen.core.context",
-      "skilgen.core.requirements",
-      "skilgen.core.validation",
+      "skilgen.deep_agents_runtime",
       "skilgen.delivery",
       "typing"
     ],
@@ -679,7 +726,8 @@
       "skilgen.agents.feature_extractor",
       "skilgen.core.config",
       "skilgen.core.context",
-      "skilgen.core.models"
+      "skilgen.core.models",
+      "skilgen.deep_agents_core"
     ],
     "skilgen/generators/skills.py": [
       "__future__",
@@ -689,7 +737,8 @@
       "skilgen.agents.requirements_parser",
       "skilgen.agents.roadmap_planner",
       "skilgen.core.config",
-      "skilgen.core.models"
+      "skilgen.core.models",
+      "skilgen.deep_agents_core"
     ],
     "skilgen/generators/__init__.py": []
   }
