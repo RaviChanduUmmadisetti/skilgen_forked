@@ -7,7 +7,7 @@ name = "skilgen"
 version = "0.1.0"
 description = "Generate agent-readable project skills and starter scaffolds from requirements documents."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 authors = [{ name = "Ravi Chandu Ummadisetti" }]
 license = { text = "MIT" }
 keywords = ["ai", "agents", "cli", "developer-tools", "skills"]
@@ -16,8 +16,6 @@ classifiers = [
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.9",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",

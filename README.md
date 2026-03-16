@@ -4,6 +4,8 @@ Turn any codebase or requirements document into agent-ready skills.
 
 `skilgen` is the installable product. You give it a codebase folder or a requirements document, and it writes back reusable outputs such as `AGENTS.md`, `FEATURES.md`, `MANIFEST.md`, and a structured `skills/` tree.
 
+Requires Python `3.11+`.
+
 ## Install
 
 ```bash
