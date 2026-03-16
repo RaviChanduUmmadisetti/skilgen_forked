@@ -2,21 +2,24 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
-from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.api.service import (
     analyze_payload,
     cancel_job_payload,
     create_deliver_job,
+    features_payload,
+    fingerprint_payload,
+    intent_payload,
     job_status_payload,
     jobs_payload,
+    map_payload,
+    plan_payload,
     preview_payload,
     resume_job_payload,
     report_payload,
     status_payload,
     validate_payload,
 )
-from skilgen.core.config import load_config, render_default_config
+from skilgen.core.config import render_default_config
 from skilgen.delivery import run_delivery, watch_delivery
 
 
@@ -30,17 +33,11 @@ def init_project(project_root: str | Path = ".") -> Path:
 
 
 def fingerprint_codebase(project_root: str | Path = ".") -> dict[str, object]:
-    result = fingerprint_project(Path(project_root).resolve())
-    return {
-        "frontend": result.frontend.__dict__ if result.frontend else None,
-        "backend": result.backend.__dict__ if result.backend else None,
-        "test_framework": result.test_framework.__dict__ if result.test_framework else None,
-        "build_tool": result.build_tool.__dict__ if result.build_tool else None,
-    }
+    return fingerprint_payload(Path(project_root).resolve())
 
 
 def map_codebase(project_root: str | Path = ".") -> dict[str, object]:
-    return {"import_graph": build_import_graph(Path(project_root).resolve())}
+    return map_payload(Path(project_root).resolve())
 
 
 def analyze_project(project_root: str | Path = ".", requirements: str | Path | None = None) -> dict[str, object]:
@@ -49,25 +46,15 @@ def analyze_project(project_root: str | Path = ".", requirements: str | Path | N
 
 
 def parse_intent(requirements: str | Path) -> dict[str, object]:
-    result = parse_requirements_file(Path(requirements).resolve())
-    return {
-        "features": result.features,
-        "domain_concepts": result.domain_concepts,
-        "entities": result.entities,
-        "endpoints": result.endpoints,
-        "ui_flows": result.ui_flows,
-    }
+    return intent_payload(Path(requirements).resolve())
 
 
 def extract_feature_inventory(requirements: str | Path, project_root: str | Path = ".") -> dict[str, object]:
-    features = extract_features(Path(requirements).resolve(), Path(project_root).resolve())
-    return {"features": [feature.__dict__ for feature in features]}
+    return features_payload(Path(requirements).resolve(), Path(project_root).resolve())
 
 
 def plan_project(requirements: str | Path, project_root: str | Path = ".") -> dict[str, object]:
-    config = load_config(Path(project_root).resolve())
-    plan = build_roadmap_plan(config, parse_requirements_file(Path(requirements).resolve()))
-    return {"model": plan.model.__dict__, "steps": [step.__dict__ for step in plan.steps]}
+    return plan_payload(Path(requirements).resolve(), Path(project_root).resolve())
 
 
 def deliver_project(

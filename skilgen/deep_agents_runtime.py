@@ -1,0 +1,373 @@
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import asdict, is_dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+from skilgen.agents.codebase_signals import analyze_codebase
+from skilgen.agents.feature_extractor import extract_features
+from skilgen.agents.framework_fingerprint import fingerprint_project
+from skilgen.agents.model_registry import resolve_model_settings
+from skilgen.agents.relationship_mapper import build_import_graph
+from skilgen.agents.requirements_parser import parse_requirements_file
+from skilgen.agents.roadmap_planner import build_roadmap_plan
+from skilgen.core.config import load_config
+from skilgen.core.context import build_codebase_context
+from skilgen.core.requirements import load_requirements
+from skilgen.core.validation import validate_project
+from skilgen.generators.package import (
+    project_doc_paths,
+    render_analysis_report,
+    render_feature_inventory,
+    render_project_report,
+    render_traceability_report,
+    write_project_docs,
+)
+from skilgen.generators.skills import planned_skill_paths, write_skills
+
+try:
+    from deepagents import create_deep_agent
+    from langchain.chat_models import init_chat_model
+    from langchain_core.tools import tool
+except ImportError:  # pragma: no cover - exercised implicitly in local env without deps
+    create_deep_agent = None
+    init_chat_model = None
+    tool = None
+
+
+def _serialize(value: Any) -> Any:
+    if is_dataclass(value):
+        return {key: _serialize(val) for key, val in asdict(value).items()}
+    if isinstance(value, Path):
+        return str(value)
+    if isinstance(value, dict):
+        return {str(key): _serialize(val) for key, val in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_serialize(item) for item in value]
+    return value
+
+
+def _extract_json_block(text: str) -> dict[str, Any]:
+    stripped = text.strip()
+    if stripped.startswith("{") and stripped.endswith("}"):
+        return json.loads(stripped)
+    start = stripped.find("{")
+    end = stripped.rfind("}")
+    if start >= 0 and end > start:
+        return json.loads(stripped[start : end + 1])
+    raise ValueError("Agent response did not contain a JSON object")
+
+
+class DeepAgentsRuntime:
+    def __init__(self, project_root: str | Path = ".") -> None:
+        self.project_root = Path(project_root).resolve()
+        self.config = load_config(self.project_root)
+        self.model_settings = resolve_model_settings(self.config)
+
+    @property
+    def enabled(self) -> bool:
+        if create_deep_agent is None or init_chat_model is None or tool is None:
+            return False
+        key_env = self.model_settings.api_key_env
+        return bool(key_env and os.getenv(key_env))
+
+    def _build_model(self) -> Any:
+        model_name = self.model_settings.model or "gpt-4o-mini"
+        provider = self.model_settings.provider or "openai"
+        return init_chat_model(f"{provider}:{model_name}")
+
+    def _make_tools(self) -> list[Any]:
+        if tool is None:
+            return []
+
+        @tool
+        def read_requirements(requirements_path: str) -> dict[str, Any]:
+            """Read and structure the project requirements file."""
+            return _serialize(parse_requirements_file(Path(requirements_path).resolve()))
+
+        @tool
+        def scan_project(project_root: str) -> dict[str, Any]:
+            """Scan the project and return framework and codebase signals."""
+            root = Path(project_root).resolve()
+            return {
+                "framework_fingerprint": _serialize(fingerprint_project(root)),
+                "signals": _serialize(analyze_codebase(root)),
+                "import_graph": _serialize(build_import_graph(root)),
+            }
+
+        @tool
+        def build_project_context(project_root: str, requirements_path: str) -> dict[str, Any]:
+            """Build the combined codebase context for the given project and requirements."""
+            root = Path(project_root).resolve()
+            requirements = load_requirements(Path(requirements_path).resolve())
+            return _serialize(build_codebase_context(root, requirements))
+
+        @tool
+        def feature_inventory(requirements_path: str, project_root: str) -> dict[str, Any]:
+            """Extract the current feature inventory."""
+            return {"features": _serialize(extract_features(Path(requirements_path).resolve(), Path(project_root).resolve()))}
+
+        @tool
+        def roadmap_plan(requirements_path: str, project_root: str) -> dict[str, Any]:
+            """Build a roadmap plan from the requirements and config."""
+            plan = build_roadmap_plan(load_config(Path(project_root).resolve()), parse_requirements_file(Path(requirements_path).resolve()))
+            return _serialize(plan)
+
+        @tool
+        def project_status(project_root: str) -> dict[str, Any]:
+            """Return the project status from generated artifacts."""
+            root = Path(project_root).resolve()
+            skills_root = root / "skills"
+            skill_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SKILL.md")) if skills_root.exists() else []
+            summary_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SUMMARY.md")) if skills_root.exists() else []
+            return {
+                "project_root": str(root),
+                "config_exists": (root / "skilgen.yml").exists(),
+                "analysis_exists": (root / "ANALYSIS.md").exists(),
+                "report_exists": (root / "REPORT.md").exists(),
+                "traceability_exists": (root / "TRACEABILITY.md").exists(),
+                "agents_exists": (root / "AGENTS.md").exists(),
+                "features_exists": (root / "FEATURES.md").exists(),
+                "graph_exists": (root / "skills" / "GRAPH.md").exists(),
+                "manifest_exists": (root / "skills" / "MANIFEST.md").exists(),
+                "skill_count": len(skill_files),
+                "skill_files": skill_files,
+                "summary_count": len(summary_files),
+                "summary_files": summary_files,
+            }
+
+        @tool
+        def validate_outputs(project_root: str) -> dict[str, Any]:
+            """Validate generated project outputs."""
+            return _serialize(validate_project(project_root))
+
+        @tool
+        def execute_delivery(
+            requirements_path: str,
+            project_root: str,
+            targets: list[str] | None = None,
+            domains: list[str] | None = None,
+            dry_run: bool = False,
+        ) -> dict[str, Any]:
+            """Execute or preview Skilgen delivery artifacts for a project."""
+            generated = native_run_delivery(
+                requirements_path,
+                project_root,
+                targets=tuple(targets or ("docs", "skills")),
+                domains=tuple(domains or ()),
+                dry_run=dry_run,
+            )
+            return {"generated_files": [str(path) for path in generated]}
+
+        return [
+            read_requirements,
+            scan_project,
+            build_project_context,
+            feature_inventory,
+            roadmap_plan,
+            project_status,
+            validate_outputs,
+            execute_delivery,
+        ]
+
+    def run(self, task: str, prompt: str, fallback: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+        require_agent = os.getenv("SKILGEN_DEEPAGENTS_REQUIRED") == "1"
+        if not self.enabled:
+            if require_agent:
+                raise RuntimeError("Deep Agents runtime is required but dependencies or model credentials are unavailable")
+            return fallback()
+
+        agent = create_deep_agent(
+            model=self._build_model(),
+            tools=self._make_tools(),
+            system_prompt=(
+                "You are Skilgen's internal Deep Agents runtime. "
+                "Use the provided tools to inspect the codebase and requirements, then return only valid JSON."
+            ),
+        )
+        result = agent.invoke({"messages": [{"role": "user", "content": f"Task: {task}\n\n{prompt}"}]})
+        messages = result.get("messages", []) if isinstance(result, dict) else []
+        if not messages:
+            return fallback()
+        last = messages[-1]
+        content = getattr(last, "content", last.get("content", ""))
+        if isinstance(content, list):
+            text = "".join(part.get("text", "") if isinstance(part, dict) else str(part) for part in content)
+        else:
+            text = str(content)
+        try:
+            return _extract_json_block(text)
+        except Exception:
+            if require_agent:
+                raise
+            return fallback()
+
+
+def native_fingerprint_payload(project_root: str | Path) -> dict[str, Any]:
+    return _serialize(fingerprint_project(Path(project_root).resolve()))
+
+
+def native_map_payload(project_root: str | Path) -> dict[str, Any]:
+    return {"import_graph": build_import_graph(Path(project_root).resolve())}
+
+
+def native_analyze_payload(project_root: str | Path, requirements: str | Path | None = None) -> dict[str, Any]:
+    root = Path(project_root).resolve()
+    fingerprint = fingerprint_project(root)
+    signals = analyze_codebase(root)
+    mapping = build_import_graph(root)
+    payload: dict[str, Any] = {
+        "project_root": str(root),
+        "framework_fingerprint": _serialize(fingerprint),
+        "signals": _serialize(signals),
+        "import_graph": mapping,
+    }
+    if requirements is not None:
+        context = load_requirements(Path(requirements).resolve())
+        codebase_context = build_codebase_context(root, context)
+        payload["detected_domains"] = _serialize(codebase_context.detected_domains)
+        payload["skill_tree"] = _serialize(codebase_context.skill_tree)
+    return payload
+
+
+def native_intent_payload(requirements: str | Path) -> dict[str, Any]:
+    return _serialize(parse_requirements_file(Path(requirements).resolve()))
+
+
+def native_plan_payload(requirements: str | Path, project_root: str | Path) -> dict[str, Any]:
+    plan = build_roadmap_plan(load_config(Path(project_root).resolve()), parse_requirements_file(Path(requirements).resolve()))
+    return _serialize(plan)
+
+
+def native_features_payload(requirements: str | Path, project_root: str | Path) -> dict[str, Any]:
+    return {"features": _serialize(extract_features(Path(requirements).resolve(), Path(project_root).resolve()))}
+
+
+def native_preview_payload(
+    requirements: str | Path,
+    project_root: str | Path,
+    *,
+    targets: tuple[str, ...] = ("docs", "skills"),
+    domains: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    root = Path(project_root).resolve()
+    context = load_requirements(Path(requirements).resolve())
+    planned: list[Path] = []
+    if "docs" in targets:
+        planned.extend(
+            [
+                root / "ANALYSIS.md",
+                root / "FEATURES.md",
+                root / "REPORT.md",
+                root / "TRACEABILITY.md",
+                root / "skilgen.yml",
+            ]
+        )
+    if "skills" in targets:
+        planned.extend(planned_skill_paths(context, root / "skills", set(domains)))
+    unique: list[Path] = []
+    seen: set[Path] = set()
+    for path in planned:
+        if path in seen:
+            continue
+        seen.add(path)
+        unique.append(path)
+    return {
+        "project_root": str(root),
+        "planned_files": [str(path) for path in unique],
+        "existing_files": [str(path) for path in unique if path.exists()],
+        "missing_files": [str(path) for path in unique if not path.exists()],
+        "targets": list(targets),
+        "domains": list(domains),
+    }
+
+
+def native_validate_payload(project_root: str | Path) -> dict[str, Any]:
+    return _serialize(validate_project(project_root))
+
+
+def native_status_payload(project_root: str | Path) -> dict[str, Any]:
+    root = Path(project_root).resolve()
+    skills_root = root / "skills"
+    skill_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SKILL.md")) if skills_root.exists() else []
+    summary_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SUMMARY.md")) if skills_root.exists() else []
+    return {
+        "project_root": str(root),
+        "config_exists": (root / "skilgen.yml").exists(),
+        "analysis_exists": (root / "ANALYSIS.md").exists(),
+        "report_exists": (root / "REPORT.md").exists(),
+        "traceability_exists": (root / "TRACEABILITY.md").exists(),
+        "agents_exists": (root / "AGENTS.md").exists(),
+        "features_exists": (root / "FEATURES.md").exists(),
+        "graph_exists": (root / "skills" / "GRAPH.md").exists(),
+        "manifest_exists": (root / "skills" / "MANIFEST.md").exists(),
+        "skill_count": len(skill_files),
+        "skill_files": skill_files,
+        "summary_count": len(summary_files),
+        "summary_files": summary_files,
+    }
+
+
+def native_report_payload(project_root: str | Path) -> dict[str, Any]:
+    root = Path(project_root).resolve()
+    status = native_status_payload(root)
+    signals = analyze_codebase(root)
+    skill_domains = sorted({Path(path).parts[1] for path in status["skill_files"]}) if status["skill_files"] else []
+    return {
+        "status": status,
+        "domains": skill_domains,
+        "signal_counts": {
+            "backend_routes": len(signals.backend_routes),
+            "frontend_routes": len(signals.frontend_routes),
+            "components": len(signals.components),
+            "services": len(signals.services),
+            "tests": len(signals.tests),
+            "data_models": len(signals.data_models),
+            "persistence_layers": len(signals.persistence_layers),
+            "background_jobs": len(signals.background_jobs),
+            "auth_files": len(signals.auth_files),
+            "state_files": len(signals.state_files),
+            "design_system_files": len(signals.design_system_files),
+        },
+        "summary": f"Detected {status['skill_count']} skill files and {status['summary_count']} summary files across {len(skill_domains)} domains.",
+    }
+
+
+def native_doc_payloads(requirements: str | Path, project_root: str | Path) -> dict[str, str]:
+    context = load_requirements(Path(requirements).resolve())
+    root = Path(project_root).resolve()
+    return {
+        "analysis": render_analysis_report(context, root),
+        "features": render_feature_inventory(context),
+        "report": render_project_report(context, root),
+        "traceability": render_traceability_report(context, root),
+    }
+
+
+def native_run_delivery(
+    requirements_path: str | Path,
+    project_root: str | Path = ".",
+    *,
+    targets: tuple[str, ...] = ("docs", "skills"),
+    domains: tuple[str, ...] = (),
+    dry_run: bool = False,
+) -> list[Path]:
+    root = Path(project_root).resolve()
+    load_config(root)
+    context = load_requirements(Path(requirements_path).resolve())
+    fingerprint_project(root)
+    build_codebase_context(root, context)
+    generated: list[Path] = []
+    if "docs" in targets:
+        if dry_run:
+            generated.extend(project_doc_paths(root))
+        else:
+            generated.extend(write_project_docs(context, root))
+    if "skills" in targets:
+        if dry_run:
+            generated.extend(planned_skill_paths(context, root / "skills", set(domains)))
+        else:
+            generated.extend(write_skills(context, root / "skills", set(domains)))
+    return generated

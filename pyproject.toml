@@ -24,7 +24,11 @@ classifiers = [
   "Topic :: Software Development :: Code Generators",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-dependencies = []
+dependencies = [
+  "deepagents>=0.4.11",
+  "langchain>=1.0.0",
+  "langchain-openai>=1.0.0",
+]
 
 [project.optional-dependencies]
 dev = ["build>=1.2", "twine>=5.1"]

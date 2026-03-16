@@ -3,13 +3,20 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
-from skilgen.agents import analyze_codebase, build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
-from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.api.jobs import get_job, job_payload, list_jobs, request_cancel, submit_job
-from skilgen.core.config import load_config
-from skilgen.core.context import build_codebase_context
-from skilgen.core.requirements import load_requirements
-from skilgen.core.validation import validate_project
+from skilgen.deep_agents_runtime import (
+    DeepAgentsRuntime,
+    native_analyze_payload,
+    native_features_payload,
+    native_fingerprint_payload,
+    native_intent_payload,
+    native_map_payload,
+    native_plan_payload,
+    native_preview_payload,
+    native_report_payload,
+    native_status_payload,
+    native_validate_payload,
+)
 from skilgen.delivery import run_delivery
 
 
@@ -25,54 +32,53 @@ def health_payload() -> dict[str, object]:
 
 
 def fingerprint_payload(project_root: str | Path) -> dict[str, object]:
-    result = fingerprint_project(Path(project_root).resolve())
-    return _with_api_meta({
-        "frontend": result.frontend.__dict__ if result.frontend else None,
-        "backend": result.backend.__dict__ if result.backend else None,
-        "test_framework": result.test_framework.__dict__ if result.test_framework else None,
-        "build_tool": result.build_tool.__dict__ if result.build_tool else None,
-    })
+    root = Path(project_root).resolve()
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "fingerprint",
+            f"Fingerprint the project at {root} and return framework_fingerprint JSON.",
+            lambda: native_fingerprint_payload(root),
+        )
+    )
 
 
 def intent_payload(requirements: str | Path) -> dict[str, object]:
-    result = parse_requirements_file(Path(requirements).resolve())
-    return _with_api_meta({
-        "features": result.features,
-        "domain_concepts": result.domain_concepts,
-        "entities": result.entities,
-        "endpoints": result.endpoints,
-        "ui_flows": result.ui_flows,
-    })
+    path = Path(requirements).resolve()
+    runtime = DeepAgentsRuntime(path.parent)
+    return _with_api_meta(
+        runtime.run(
+            "intent",
+            f"Parse the requirements file at {path} and return structured project intent JSON.",
+            lambda: native_intent_payload(path),
+        )
+    )
 
 
 def plan_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
-    config = load_config(Path(project_root).resolve())
-    plan = build_roadmap_plan(config, parse_requirements_file(Path(requirements).resolve()))
-    return _with_api_meta({"model": plan.model.__dict__, "steps": [step.__dict__ for step in plan.steps]})
+    root = Path(project_root).resolve()
+    req = Path(requirements).resolve()
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "plan",
+            f"Build a roadmap plan for project_root={root} using requirements={req}. Return JSON with model and steps.",
+            lambda: native_plan_payload(req, root),
+        )
+    )
 
 
 def analyze_payload(project_root: str | Path, requirements: str | Path | None = None) -> dict[str, object]:
     root = Path(project_root).resolve()
-    fingerprint = fingerprint_project(root)
-    signals = analyze_codebase(root)
-    mapping = build_import_graph(root)
-    payload: dict[str, object] = {
-        "project_root": str(root),
-        "framework_fingerprint": {
-            "frontend": fingerprint.frontend.__dict__ if fingerprint.frontend else None,
-            "backend": fingerprint.backend.__dict__ if fingerprint.backend else None,
-            "test_framework": fingerprint.test_framework.__dict__ if fingerprint.test_framework else None,
-            "build_tool": fingerprint.build_tool.__dict__ if fingerprint.build_tool else None,
-        },
-        "signals": signals.__dict__,
-        "import_graph": mapping,
-    }
-    if requirements is not None:
-        context = load_requirements(Path(requirements).resolve())
-        codebase_context = build_codebase_context(root, context)
-        payload["detected_domains"] = [record.__dict__ for record in codebase_context.detected_domains]
-        payload["skill_tree"] = [node.__dict__ for node in codebase_context.skill_tree]
-    return _with_api_meta(payload)
+    req = Path(requirements).resolve() if requirements is not None else None
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "analyze",
+            f"Analyze project_root={root} requirements={req} and return JSON with project_root, framework_fingerprint, signals, import_graph, and optional detected_domains/skill_tree.",
+            lambda: native_analyze_payload(root, req),
+        )
+    )
 
 
 def deliver_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
@@ -88,18 +94,15 @@ def preview_payload(
     domains: tuple[str, ...] = (),
 ) -> dict[str, object]:
     root = Path(project_root).resolve()
-    planned = run_delivery(Path(requirements).resolve(), root, targets=targets, domains=domains, dry_run=True)
-    planned_strings = [str(path) for path in planned]
-    existing = [path for path in planned if path.exists()]
-    missing = [path for path in planned if not path.exists()]
-    return _with_api_meta({
-        "project_root": str(root),
-        "planned_files": planned_strings,
-        "existing_files": [str(path) for path in existing],
-        "missing_files": [str(path) for path in missing],
-        "targets": list(targets),
-        "domains": list(domains),
-    })
+    req = Path(requirements).resolve()
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "preview",
+            f"Preview delivery for project_root={root} requirements={req} targets={list(targets)} domains={list(domains)} without writing files.",
+            lambda: native_preview_payload(req, root, targets=targets, domains=domains),
+        )
+    )
 
 
 def create_deliver_job(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
@@ -153,60 +156,61 @@ def jobs_payload(project_root: str | Path | None = None) -> dict[str, object]:
 
 
 def features_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
-    features = extract_features(Path(requirements).resolve(), Path(project_root).resolve())
-    return _with_api_meta({"features": [feature.__dict__ for feature in features]})
+    root = Path(project_root).resolve()
+    req = Path(requirements).resolve()
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "features",
+            f"Build the feature inventory for project_root={root} requirements={req}. Return JSON with features.",
+            lambda: native_features_payload(req, root),
+        )
+    )
 
 
 def map_payload(project_root: str | Path) -> dict[str, object]:
-    return _with_api_meta({"import_graph": build_import_graph(Path(project_root).resolve())})
+    root = Path(project_root).resolve()
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "map",
+            f"Build the import and relationship map for project_root={root}. Return JSON with import_graph.",
+            lambda: native_map_payload(root),
+        )
+    )
 
 
 def status_payload(project_root: str | Path) -> dict[str, object]:
     root = Path(project_root).resolve()
-    skills_root = root / "skills"
-    skill_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SKILL.md")) if skills_root.exists() else []
-    summary_files = sorted(str(path.relative_to(root)) for path in skills_root.rglob("SUMMARY.md")) if skills_root.exists() else []
-    return _with_api_meta({
-        "project_root": str(root),
-        "config_exists": (root / "skilgen.yml").exists(),
-        "analysis_exists": (root / "ANALYSIS.md").exists(),
-        "report_exists": (root / "REPORT.md").exists(),
-        "traceability_exists": (root / "TRACEABILITY.md").exists(),
-        "agents_exists": (root / "AGENTS.md").exists(),
-        "features_exists": (root / "FEATURES.md").exists(),
-        "graph_exists": (root / "skills" / "GRAPH.md").exists(),
-        "manifest_exists": (root / "skills" / "MANIFEST.md").exists(),
-        "skill_count": len(skill_files),
-        "skill_files": skill_files,
-        "summary_count": len(summary_files),
-        "summary_files": summary_files,
-    })
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "status",
+            f"Summarize generated artifact status for project_root={root}.",
+            lambda: native_status_payload(root),
+        )
+    )
 
 
 def report_payload(project_root: str | Path) -> dict[str, object]:
     root = Path(project_root).resolve()
-    status = status_payload(root)
-    signals = analyze_codebase(root)
-    skill_domains = sorted({Path(path).parts[1] for path in status["skill_files"]}) if status["skill_files"] else []
-    return _with_api_meta({
-        "status": status,
-        "domains": skill_domains,
-        "signal_counts": {
-            "backend_routes": len(signals.backend_routes),
-            "frontend_routes": len(signals.frontend_routes),
-            "components": len(signals.components),
-            "services": len(signals.services),
-            "tests": len(signals.tests),
-            "data_models": len(signals.data_models),
-            "persistence_layers": len(signals.persistence_layers),
-            "background_jobs": len(signals.background_jobs),
-            "auth_files": len(signals.auth_files),
-            "state_files": len(signals.state_files),
-            "design_system_files": len(signals.design_system_files),
-        },
-        "summary": f"Detected {status['skill_count']} skill files and {status['summary_count']} summary files across {len(skill_domains)} domains.",
-    })
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "report",
+            f"Build a project report for project_root={root}. Return JSON with status, domains, signal_counts, and summary.",
+            lambda: native_report_payload(root),
+        )
+    )
 
 
 def validate_payload(project_root: str | Path) -> dict[str, object]:
-    return _with_api_meta(validate_project(project_root))
+    root = Path(project_root).resolve()
+    runtime = DeepAgentsRuntime(root)
+    return _with_api_meta(
+        runtime.run(
+            "validate",
+            f"Validate project_root={root}. Return JSON with valid, errors, warnings, coverage, and completeness_score.",
+            lambda: native_validate_payload(root),
+        )
+    )
