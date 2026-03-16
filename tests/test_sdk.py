@@ -10,6 +10,7 @@ from skilgen.sdk import (
     list_project_jobs,
     project_report,
     project_status,
+    preview_project,
     start_deliver_job,
     update_project,
     validate_project_outputs,
@@ -32,6 +33,10 @@ class SdkTests(unittest.TestCase):
 
             analysis = analyze_project(root, requirements)
             self.assertIn("signals", analysis)
+
+            preview = preview_project(requirements, root, targets=("docs",))
+            self.assertTrue(preview["planned_files"])
+            self.assertFalse((root / "ANALYSIS.md").exists())
 
             generated = deliver_project(requirements, root, targets=("skills",), domains=("backend",))
             self.assertTrue(generated)
@@ -65,6 +70,7 @@ class SdkTests(unittest.TestCase):
 
             validation = validate_project_outputs(root)
             self.assertIn("valid", validation)
+            self.assertIn("warnings", validation)
 
 
 if __name__ == "__main__":

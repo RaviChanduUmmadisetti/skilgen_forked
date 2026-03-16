@@ -70,6 +70,7 @@ skilgen analyze --project-root . --requirements docs/product-requirements.docx
 skilgen intent --requirements docs/product-requirements.docx
 skilgen features --requirements docs/product-requirements.docx --project-root .
 skilgen plan --requirements docs/product-requirements.docx --project-root .
+skilgen preview --requirements docs/product-requirements.docx --project-root .
 skilgen deliver --requirements docs/product-requirements.docx --project-root .
 skilgen update --requirements docs/product-requirements.docx --project-root .
 skilgen watch --requirements docs/product-requirements.docx --project-root .
@@ -136,6 +137,7 @@ When running `skilgen serve`, the following endpoints are available:
 - `POST /intent`
 - `POST /features`
 - `POST /plan`
+- `POST /preview`
 - `POST /deliver`
 - `POST /jobs/deliver`
 - `GET /jobs`
@@ -144,7 +146,7 @@ When running `skilgen serve`, the following endpoints are available:
 - `GET /report`
 - `GET /validate`
 
-`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, tests, models, persistence, jobs, auth, state, and design-system files. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable, and `TRACEABILITY.md` explains how requirements and code evidence map to the generated outputs. The job endpoints let callers start a background deliver run and poll for lifecycle state and results.
+`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, tests, models, persistence, jobs, auth, state, and design-system files. `/preview` returns the files Skilgen would write without mutating the project. `validate` now returns structural errors plus quality warnings and coverage counts. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable, and `TRACEABILITY.md` explains how requirements and code evidence map to the generated outputs. The job endpoints let callers start a background deliver run and poll for lifecycle state and results.
 
 ## Model Configuration
 

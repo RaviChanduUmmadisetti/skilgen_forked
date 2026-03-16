@@ -72,6 +72,28 @@ def deliver_payload(requirements: str | Path, project_root: str | Path) -> dict[
     return {"generated_files": [str(path) for path in generated]}
 
 
+def preview_payload(
+    requirements: str | Path,
+    project_root: str | Path,
+    *,
+    targets: tuple[str, ...] = ("docs", "skills"),
+    domains: tuple[str, ...] = (),
+) -> dict[str, object]:
+    root = Path(project_root).resolve()
+    planned = run_delivery(Path(requirements).resolve(), root, targets=targets, domains=domains, dry_run=True)
+    planned_strings = [str(path) for path in planned]
+    existing = [path for path in planned if path.exists()]
+    missing = [path for path in planned if not path.exists()]
+    return {
+        "project_root": str(root),
+        "planned_files": planned_strings,
+        "existing_files": [str(path) for path in existing],
+        "missing_files": [str(path) for path in missing],
+        "targets": list(targets),
+        "domains": list(domains),
+    }
+
+
 def create_deliver_job(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
     resolved_requirements = str(Path(requirements).resolve())
     resolved_root = str(Path(project_root).resolve())

@@ -16,6 +16,7 @@ from skilgen.api.service import (
     job_status_payload,
     map_payload,
     plan_payload,
+    preview_payload,
     report_payload,
     status_payload,
     validate_payload,
@@ -88,6 +89,20 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 return
             if self.path == "/deliver":
                 _json_response(self, 200, deliver_payload(str(data["requirements"]), str(data.get("project_root", "."))))
+                return
+            if self.path == "/preview":
+                targets = tuple(data.get("targets", ("docs", "skills")))
+                domains = tuple(data.get("domains", ()))
+                _json_response(
+                    self,
+                    200,
+                    preview_payload(
+                        str(data["requirements"]),
+                        str(data.get("project_root", ".")),
+                        targets=targets,
+                        domains=domains,
+                    ),
+                )
                 return
             if self.path == "/jobs/deliver":
                 _json_response(self, 202, create_deliver_job(str(data["requirements"]), str(data.get("project_root", "."))))

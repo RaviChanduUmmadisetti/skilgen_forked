@@ -66,6 +66,10 @@ class ApiSmokeTests(unittest.TestCase):
                 features = post_json(f"{base}/features", {"requirements": str(requirements), "project_root": str(root)})
                 self.assertTrue(features["features"])
 
+                preview = post_json(f"{base}/preview", {"requirements": str(requirements), "project_root": str(root), "targets": ["docs"]})
+                self.assertTrue(preview["planned_files"])
+                self.assertFalse((root / "ANALYSIS.md").exists())
+
                 deliver = post_json(f"{base}/deliver", {"requirements": str(requirements), "project_root": str(root)})
                 self.assertTrue(deliver["generated_files"])
 
@@ -101,6 +105,8 @@ class ApiSmokeTests(unittest.TestCase):
 
                 validate = get_json(f"{base}/validate?{urlencode({'project_root': str(root)})}")
                 self.assertIn("valid", validate)
+                self.assertIn("warnings", validate)
+                self.assertIn("coverage", validate)
             finally:
                 server.shutdown()
                 server.server_close()

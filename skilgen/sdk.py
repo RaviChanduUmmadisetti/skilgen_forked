@@ -9,6 +9,7 @@ from skilgen.api.service import (
     create_deliver_job,
     job_status_payload,
     jobs_payload,
+    preview_payload,
     report_payload,
     status_payload,
     validate_payload,
@@ -76,6 +77,16 @@ def deliver_project(
     dry_run: bool = False,
 ) -> list[Path]:
     return run_delivery(requirements, project_root, targets=targets, domains=domains, dry_run=dry_run)
+
+
+def preview_project(
+    requirements: str | Path,
+    project_root: str | Path = ".",
+    *,
+    targets: tuple[str, ...] = ("docs", "skills"),
+    domains: tuple[str, ...] = (),
+) -> dict[str, object]:
+    return preview_payload(requirements, project_root, targets=targets, domains=domains)
 
 
 def update_project(

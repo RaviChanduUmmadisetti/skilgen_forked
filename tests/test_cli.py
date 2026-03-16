@@ -71,6 +71,32 @@ class CliTests(unittest.TestCase):
             self.assertIn("skills/backend/SKILL.md", joined)
             self.assertNotIn("skills/frontend/SKILL.md", joined)
 
+    def test_preview_returns_planned_files_without_writing(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            requirements = root / "requirements.md"
+            requirements.write_text("Backend endpoint\nFrontend route\n", encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "skilgen.cli.main",
+                    "preview",
+                    "--requirements",
+                    str(requirements),
+                    "--project-root",
+                    str(root),
+                    "--target",
+                    "docs",
+                ],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            payload = json.loads(result.stdout)
+            self.assertTrue(payload["planned_files"])
+            self.assertFalse((root / "ANALYSIS.md").exists())
+
     def test_watch_once_runs_single_generation_pass(self) -> None:
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

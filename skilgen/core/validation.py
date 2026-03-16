@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from skilgen.agents.codebase_signals import analyze_codebase
+
 
 def _parse_references(skill: Path) -> list[str]:
     references: list[str] = []
@@ -39,11 +41,14 @@ def _needs_bidirectional_check(root: Path, source: Path, target: Path) -> bool:
 def validate_project(project_root: str | Path) -> dict[str, object]:
     root = Path(project_root).resolve()
     errors: list[str] = []
+    warnings: list[str] = []
     manifest = root / "skills" / "MANIFEST.md"
     if not manifest.exists():
         errors.append("skills/MANIFEST.md is missing")
     if not (root / "skills" / "GRAPH.md").exists():
         errors.append("skills/GRAPH.md is missing")
+    if not (root / "TRACEABILITY.md").exists():
+        warnings.append("TRACEABILITY.md is missing")
 
     resolved_refs: dict[Path, set[Path]] = {}
     if (root / "skills").exists():
@@ -67,4 +72,30 @@ def validate_project(project_root: str | Path) -> dict[str, object]:
                     f"Missing bidirectional reference between {skill.relative_to(root)} and {target.relative_to(root)}"
                 )
 
-    return {"valid": not errors, "errors": errors}
+    signals = analyze_codebase(root)
+    if signals.backend_routes and not (root / "skills" / "backend" / "routes" / "SKILL.md").exists():
+        warnings.append("Backend route files were detected but skills/backend/routes/SKILL.md is missing")
+    if signals.services and not (root / "skills" / "backend" / "services" / "SKILL.md").exists():
+        warnings.append("Service files were detected but skills/backend/services/SKILL.md is missing")
+    if signals.backend_routes and not signals.tests:
+        warnings.append("Backend route files were detected but no test files were found")
+    if signals.frontend_routes and not (root / "skills" / "frontend" / "routes" / "SKILL.md").exists():
+        warnings.append("Frontend route files were detected but skills/frontend/routes/SKILL.md is missing")
+    if signals.data_models and not (root / "TRACEABILITY.md").exists():
+        warnings.append("Data model files were detected but TRACEABILITY.md is missing")
+
+    coverage = {
+        "backend_routes": len(signals.backend_routes),
+        "frontend_routes": len(signals.frontend_routes),
+        "components": len(signals.components),
+        "services": len(signals.services),
+        "tests": len(signals.tests),
+        "data_models": len(signals.data_models),
+        "persistence_layers": len(signals.persistence_layers),
+        "background_jobs": len(signals.background_jobs),
+        "auth_files": len(signals.auth_files),
+        "state_files": len(signals.state_files),
+        "design_system_files": len(signals.design_system_files),
+    }
+
+    return {"valid": not errors, "errors": errors, "warnings": warnings, "coverage": coverage}

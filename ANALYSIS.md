@@ -552,7 +552,8 @@
     ],
     "skilgen/core/validation.py": [
       "__future__",
-      "pathlib"
+      "pathlib",
+      "skilgen.agents.codebase_signals"
     ],
     "skilgen/agents/roadmap_planner.py": [
       "__future__",

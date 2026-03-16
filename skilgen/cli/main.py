@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from skilgen.api.server import run_server
-from skilgen.api.service import analyze_payload, report_payload, status_payload, validate_payload
+from skilgen.api.service import analyze_payload, preview_payload, report_payload, status_payload, validate_payload
 from skilgen import __version__
 from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
@@ -50,6 +50,12 @@ def build_parser() -> argparse.ArgumentParser:
     watch.add_argument("--interval", type=float, default=2.0)
     watch.add_argument("--cycles", type=int, default=0)
     watch.add_argument("--once", action="store_true")
+
+    preview = subparsers.add_parser("preview", help="Preview which generated files would be written without changing the project.")
+    preview.add_argument("--requirements", required=True)
+    preview.add_argument("--project-root", default=".")
+    preview.add_argument("--target", choices=["all", "docs", "skills"], default="all")
+    preview.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
 
     fingerprint = subparsers.add_parser("fingerprint", help="Detect the current project's likely frameworks.")
     fingerprint.add_argument("--project-root", default=".")
@@ -161,8 +167,22 @@ def main() -> None:
         run_server(args.host, args.port)
         return
 
-    targets = ("docs", "skills") if args.target == "all" else (args.target,)
-    domains = tuple(args.domain or [])
+    targets = ("docs", "skills") if getattr(args, "target", "all") == "all" else (args.target,)
+    domains = tuple(getattr(args, "domain", None) or [])
+
+    if args.command == "preview":
+        print(
+            json.dumps(
+                preview_payload(
+                    args.requirements,
+                    Path(args.project_root),
+                    targets=targets,
+                    domains=domains,
+                ),
+                indent=2,
+            )
+        )
+        return
 
     if args.command == "watch":
         runs = watch_delivery(
