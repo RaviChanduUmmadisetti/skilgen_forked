@@ -131,6 +131,12 @@ class CodebaseSignals:
     components: list[str]
     services: list[str]
     tests: list[str]
+    data_models: list[str]
+    persistence_layers: list[str]
+    background_jobs: list[str]
+    auth_files: list[str]
+    state_files: list[str]
+    design_system_files: list[str]
 
 
 @dataclass

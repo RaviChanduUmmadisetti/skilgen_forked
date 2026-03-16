@@ -30,6 +30,7 @@
   "signals": {
     "backend_routes": [
       "skilgen/api/__init__.py",
+      "skilgen/api/jobs.py",
       "skilgen/api/server.py",
       "skilgen/api/service.py"
     ],
@@ -47,6 +48,7 @@
       "tests/test_delivery.py",
       "tests/test_feature_extractor.py",
       "tests/test_framework_fingerprint.py",
+      "tests/test_maintainer_loop.py",
       "tests/test_model_registry.py",
       "tests/test_packaging.py",
       "tests/test_plan_cli.py",
@@ -55,8 +57,17 @@
       "tests/test_requirements_parser.py",
       "tests/test_roadmap_planner.py",
       "tests/test_roadmap_skills.py",
+      "tests/test_sdk.py",
       "tests/test_validate_cli.py"
-    ]
+    ],
+    "data_models": [],
+    "persistence_layers": [],
+    "background_jobs": [
+      "skilgen/api/jobs.py"
+    ],
+    "auth_files": [],
+    "state_files": [],
+    "design_system_files": []
   },
   "detected_domains": [
     {
@@ -185,9 +196,19 @@
       "skilgen.generators.skills",
       "time"
     ],
+    "skilgen/sdk.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents",
+      "skilgen.agents.requirements_parser",
+      "skilgen.api.service",
+      "skilgen.core.config",
+      "skilgen.delivery"
+    ],
     "skilgen/__init__.py": [
       "skilgen.agents",
-      "skilgen.delivery"
+      "skilgen.delivery",
+      "skilgen.sdk"
     ],
     "tests/test_requirements_parser.py": [
       "pathlib",
@@ -222,6 +243,7 @@
       "skilgen.api.server",
       "tempfile",
       "threading",
+      "time",
       "unittest",
       "urllib.parse",
       "urllib.request"
@@ -248,6 +270,13 @@
       "pathlib",
       "skilgen.agents.framework_fingerprint",
       "tempfile",
+      "unittest"
+    ],
+    "tests/test_sdk.py": [
+      "pathlib",
+      "skilgen.sdk",
+      "tempfile",
+      "time",
       "unittest"
     ],
     "tests/test_requirements.py": [
@@ -283,6 +312,14 @@
       "pathlib",
       "skilgen.core.context",
       "skilgen.core.requirements",
+      "tempfile",
+      "unittest"
+    ],
+    "tests/test_maintainer_loop.py": [
+      "json",
+      "pathlib",
+      "subprocess",
+      "sys",
       "tempfile",
       "unittest"
     ],
@@ -326,11 +363,22 @@
       "skilgen.core.context",
       "skilgen.core.requirements",
       "skilgen.generators.package",
-      "skilgen.generators.skills"
+      "skilgen.generators.skills",
+      "time"
+    ],
+    "build/lib/skilgen/sdk.py": [
+      "__future__",
+      "pathlib",
+      "skilgen.agents",
+      "skilgen.agents.requirements_parser",
+      "skilgen.api.service",
+      "skilgen.core.config",
+      "skilgen.delivery"
     ],
     "build/lib/skilgen/__init__.py": [
       "skilgen.agents",
-      "skilgen.delivery"
+      "skilgen.delivery",
+      "skilgen.sdk"
     ],
     "build/lib/skilgen/core/config.py": [
       "__future__",
@@ -429,6 +477,7 @@
       "pathlib",
       "skilgen.agents",
       "skilgen.agents.requirements_parser",
+      "skilgen.api.jobs",
       "skilgen.core.config",
       "skilgen.core.context",
       "skilgen.core.requirements",
@@ -444,6 +493,14 @@
     ],
     "build/lib/skilgen/api/__init__.py": [
       "skilgen.api.server"
+    ],
+    "build/lib/skilgen/api/jobs.py": [
+      "__future__",
+      "concurrent.futures",
+      "dataclasses",
+      "itertools",
+      "threading",
+      "typing"
     ],
     "build/lib/skilgen/generators/package.py": [
       "__future__",
@@ -563,6 +620,7 @@
       "pathlib",
       "skilgen.agents",
       "skilgen.agents.requirements_parser",
+      "skilgen.api.jobs",
       "skilgen.core.config",
       "skilgen.core.context",
       "skilgen.core.requirements",
@@ -578,6 +636,14 @@
     ],
     "skilgen/api/__init__.py": [
       "skilgen.api.server"
+    ],
+    "skilgen/api/jobs.py": [
+      "__future__",
+      "concurrent.futures",
+      "dataclasses",
+      "itertools",
+      "threading",
+      "typing"
     ],
     "skilgen/generators/package.py": [
       "__future__",

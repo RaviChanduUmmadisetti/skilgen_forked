@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from skilgen.agents import analyze_codebase, build_import_graph, fingerprint_project
+from skilgen.agents import analyze_codebase, build_import_graph, fingerprint_project, parse_requirements_file
 from skilgen.agents.feature_extractor import extract_features
 from skilgen.core.config import render_default_config
 from skilgen.core.context import build_codebase_context
@@ -21,6 +21,7 @@ def project_doc_paths(project_root: Path) -> list[Path]:
         project_root / "ANALYSIS.md",
         project_root / "FEATURES.md",
         project_root / "REPORT.md",
+        project_root / "TRACEABILITY.md",
         project_root / "skilgen.yml",
         project_root / "skilgen" / "delivery.py",
         project_root / "skilgen" / "cli" / "main.py",
@@ -73,6 +74,79 @@ def render_analysis_report(context: RequirementsContext, project_root: Path) -> 
     return "\n".join(["# Analysis", "", "```json", json.dumps(payload, indent=2), "```", ""])
 
 
+def render_traceability_report(context: RequirementsContext, project_root: Path) -> str:
+    intent = parse_requirements_file(context.requirements_path)
+    signals = analyze_codebase(project_root)
+    codebase_context = build_codebase_context(project_root, context)
+    evidence_map = {
+        "backend": [*signals.backend_routes[:3], *signals.services[:2], *signals.data_models[:2], *signals.auth_files[:1]],
+        "frontend": [*signals.frontend_routes[:3], *signals.components[:2], *signals.state_files[:2], *signals.design_system_files[:1]],
+        "data": [*signals.data_models[:3], *signals.persistence_layers[:3]],
+        "operations": [*signals.background_jobs[:3], *signals.tests[:2]],
+    }
+
+    lines = [
+        "# Traceability",
+        "",
+        "This file maps requirements and detected code evidence to the generated Skilgen outputs.",
+        "",
+        "## Requirements Source",
+        f"- Source file: `{context.requirements_path.name}`",
+        f"- Source hash: `{context.source_hash[:12]}`",
+        "",
+        "## Intent To Output Mapping",
+    ]
+
+    def append_mapping(title: str, items: list[str], domain: str, outputs: list[str]) -> None:
+        lines.append(f"### {title}")
+        if not items:
+            lines.append("- No items extracted for this category.")
+            lines.append("")
+            return
+        evidence = evidence_map.get(domain, [])
+        for item in items[:6]:
+            lines.append(f"- Intent: {item}")
+            lines.append(f"  Domain: `{domain}`")
+            lines.append(f"  Evidence: {', '.join(f'`{entry}`' for entry in evidence) if evidence else 'requirements-driven only'}")
+            lines.append(f"  Generated output: {', '.join(f'`{entry}`' for entry in outputs)}")
+        lines.append("")
+
+    append_mapping("Endpoints", intent.endpoints, "backend", ["skills/backend/SKILL.md", "skills/backend/api/SKILL.md", "FEATURES.md"])
+    append_mapping("UI Flows", intent.ui_flows, "frontend", ["skills/frontend/SKILL.md", "skills/frontend/components/SKILL.md", "FEATURES.md"])
+    append_mapping(
+        "Feature Planning",
+        intent.features,
+        "operations",
+        ["skills/roadmap/SKILL.md", "skills/GRAPH.md", "REPORT.md"],
+    )
+
+    lines.extend(
+        [
+            "## Domain Evidence",
+            "",
+        ]
+    )
+    for record in codebase_context.detected_domains:
+        lines.append(f"### {record.name}")
+        lines.append(f"- Key files: {', '.join(f'`{item}`' for item in record.key_files) if record.key_files else 'none'}")
+        lines.append(f"- Key patterns: {', '.join(record.key_patterns) if record.key_patterns else 'none'}")
+        lines.append(f"- Sub-domains: {', '.join(record.sub_domains) if record.sub_domains else 'none'}")
+        lines.append("")
+
+    lines.extend(
+        [
+            "## Generated Outputs",
+            "- `ANALYSIS.md` for full machine-readable project analysis",
+            "- `FEATURES.md` for detected and planned feature inventory",
+            "- `REPORT.md` for human-readable summary",
+            "- `skills/MANIFEST.md` and `skills/GRAPH.md` for skill discovery",
+            "- `skills/<domain>/SKILL.md` for domain-specific execution guidance",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def render_project_report(context: RequirementsContext, project_root: Path) -> str:
     signals = analyze_codebase(project_root)
     features = extract_features(context.requirements_path, project_root)
@@ -89,11 +163,18 @@ def render_project_report(context: RequirementsContext, project_root: Path) -> s
         f"- Component files: {len(signals.components)}",
         f"- Service files: {len(signals.services)}",
         f"- Test files: {len(signals.tests)}",
+        f"- Data model files: {len(signals.data_models)}",
+        f"- Persistence files: {len(signals.persistence_layers)}",
+        f"- Background job files: {len(signals.background_jobs)}",
+        f"- Auth files: {len(signals.auth_files)}",
+        f"- State files: {len(signals.state_files)}",
+        f"- Design system files: {len(signals.design_system_files)}",
         "",
         "## Generated Outputs",
         "- ANALYSIS.md",
         "- FEATURES.md",
         "- REPORT.md",
+        "- TRACEABILITY.md",
         "- skills/MANIFEST.md",
         "- skills/GRAPH.md",
         "- skills/<domain>/SKILL.md",
@@ -410,9 +491,11 @@ def write_project_docs(context: RequirementsContext, project_root: Path) -> list
     analysis = render_analysis_report(context, project_root)
     features = render_feature_inventory(context)
     report = render_project_report(context, project_root)
+    traceability = render_traceability_report(context, project_root)
     written.append(ensure_file(project_root / "ANALYSIS.md", analysis))
     written.append(ensure_file(project_root / "FEATURES.md", features))
     written.append(ensure_file(project_root / "REPORT.md", report))
+    written.append(ensure_file(project_root / "TRACEABILITY.md", traceability))
     written.append(ensure_file(project_root / "skilgen.yml", render_default_config()))
     written.append(ensure_file(project_root / "skilgen" / "delivery.py", render_delivery_module()))
     written.append(ensure_file(project_root / "skilgen" / "cli" / "main.py", render_cli_main()))

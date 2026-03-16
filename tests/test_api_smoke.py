@@ -91,11 +91,13 @@ class ApiSmokeTests(unittest.TestCase):
                 self.assertTrue(status["graph_exists"])
                 self.assertTrue(status["analysis_exists"])
                 self.assertTrue(status["report_exists"])
+                self.assertTrue(status["traceability_exists"])
                 self.assertGreaterEqual(status["skill_count"], 1)
 
                 report = get_json(f"{base}/report?{urlencode({'project_root': str(root)})}")
                 self.assertIn("summary", report)
                 self.assertIn("signal_counts", report)
+                self.assertIn("data_models", report["signal_counts"])
 
                 validate = get_json(f"{base}/validate?{urlencode({'project_root': str(root)})}")
                 self.assertIn("valid", validate)

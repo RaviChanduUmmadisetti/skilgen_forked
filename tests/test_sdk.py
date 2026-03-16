@@ -57,9 +57,11 @@ class SdkTests(unittest.TestCase):
 
             status = project_status(root)
             self.assertIn("skill_count", status)
+            self.assertTrue(status["traceability_exists"])
 
             report = project_report(root)
             self.assertIn("summary", report)
+            self.assertIn("data_models", report["signal_counts"])
 
             validation = validate_project_outputs(root)
             self.assertIn("valid", validation)

@@ -2,6 +2,7 @@
 
 ## Detected Route Files
 - skilgen/api/__init__.py
+- skilgen/api/jobs.py
 - skilgen/api/server.py
 - skilgen/api/service.py
 
@@ -17,6 +18,7 @@
 - tests/test_delivery.py
 - tests/test_feature_extractor.py
 - tests/test_framework_fingerprint.py
+- tests/test_maintainer_loop.py
 - tests/test_model_registry.py
 - tests/test_packaging.py
 - tests/test_plan_cli.py
@@ -25,4 +27,5 @@
 - tests/test_requirements_parser.py
 - tests/test_roadmap_planner.py
 - tests/test_roadmap_skills.py
+- tests/test_sdk.py
 - tests/test_validate_cli.py

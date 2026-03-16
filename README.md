@@ -48,10 +48,12 @@ Output:
 - `AGENTS.md`
 - `FEATURES.md`
 - `REPORT.md`
+- `TRACEABILITY.md`
 - `skills/MANIFEST.md`
 - `skills/GRAPH.md`
 - `skills/<domain>/SKILL.md`
 - route, service, and component-specific skill files when matching code patterns are detected
+- data, persistence, auth, job, state, and design-system signal coverage in analysis and reporting
 - domain summary files such as `skills/backend/SUMMARY.md` and `skills/frontend/components/SUMMARY.md`
 - selective generation for docs-only, skills-only, or specific domains
 - watch/update flows for repeated regeneration
@@ -142,7 +144,7 @@ When running `skilgen serve`, the following endpoints are available:
 - `GET /report`
 - `GET /validate`
 
-`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, and tests. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable. The job endpoints let callers start a background deliver run and poll for lifecycle state and results.
+`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, tests, models, persistence, jobs, auth, state, and design-system files. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable, and `TRACEABILITY.md` explains how requirements and code evidence map to the generated outputs. The job endpoints let callers start a background deliver run and poll for lifecycle state and results.
 
 ## Model Configuration
 
@@ -167,6 +169,15 @@ api_key_env: ANTHROPIC_API_KEY
 ## Maintainer Note
 
 The forever-running builder loop is not part of the installable deliverable. It is kept separately under `maintainers/` so the public package stays focused on Skilgen itself.
+
+You can smoke test that maintainer loop locally with:
+
+```bash
+python3 maintainers/autoresearch_delivery_loop.py \
+  --requirements docs/product-requirements.docx \
+  --project-root . \
+  --test-command "python3 -m unittest discover -s tests"
+```
 
 ## OSS Readiness
 

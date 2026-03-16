@@ -73,6 +73,67 @@ def _is_test(relative_path: str, stem: str) -> bool:
     )
 
 
+def _is_data_model(parts: tuple[str, ...], stem: str, name: str) -> bool:
+    lowered_parts = {part.lower() for part in parts}
+    model_markers = {"models", "model", "schemas", "schema", "entities", "entity", "dto", "dtos"}
+    lowered_name = name.lower()
+    return bool(lowered_parts & model_markers) or lowered_name.endswith(("model.py", "schema.py", "entity.py"))
+
+
+def _is_persistence_layer(parts: tuple[str, ...], name: str) -> bool:
+    lowered_parts = {part.lower() for part in parts}
+    persistence_markers = {
+        "db",
+        "database",
+        "persistence",
+        "repository",
+        "repositories",
+        "migrations",
+        "orm",
+        "prisma",
+    }
+    lowered_name = name.lower()
+    return bool(lowered_parts & persistence_markers) or any(
+        marker in lowered_name for marker in ("repository", "migration", "database", "db", "prisma")
+    )
+
+
+def _is_background_job(parts: tuple[str, ...], name: str) -> bool:
+    lowered_parts = {part.lower() for part in parts}
+    job_markers = {"jobs", "job", "workers", "worker", "queues", "queue", "tasks", "task", "cron"}
+    lowered_name = name.lower()
+    return bool(lowered_parts & job_markers) or any(
+        marker in lowered_name for marker in ("job", "worker", "task", "queue", "cron")
+    )
+
+
+def _is_auth_file(parts: tuple[str, ...], name: str) -> bool:
+    lowered_parts = {part.lower() for part in parts}
+    auth_markers = {"auth", "authentication", "authorization", "permissions", "security", "session"}
+    lowered_name = name.lower()
+    return bool(lowered_parts & auth_markers) or any(
+        marker in lowered_name for marker in ("auth", "permission", "security", "session")
+    )
+
+
+def _is_state_file(parts: tuple[str, ...], name: str) -> bool:
+    lowered_parts = {part.lower() for part in parts}
+    state_markers = {"state", "store", "stores", "redux", "zustand", "context", "contexts"}
+    lowered_name = name.lower()
+    return bool(lowered_parts & state_markers) or any(
+        marker in lowered_name for marker in ("store", "state", "context", "reducer")
+    )
+
+
+def _is_design_system_file(parts: tuple[str, ...], name: str) -> bool:
+    lowered_parts = {part.lower() for part in parts}
+    design_markers = {"design-system", "design_system", "theme", "themes", "tokens", "storybook", "ui"}
+    lowered_name = name.lower()
+    return bool(lowered_parts & design_markers) or any(
+        marker in lowered_name for marker in ("theme", "token", "storybook", "design", "ui-kit")
+    )
+
+
 def analyze_codebase(project_root: Path) -> CodebaseSignals:
     root = project_root.resolve()
     backend_routes: list[str] = []
@@ -80,6 +141,12 @@ def analyze_codebase(project_root: Path) -> CodebaseSignals:
     components: list[str] = []
     services: list[str] = []
     tests: list[str] = []
+    data_models: list[str] = []
+    persistence_layers: list[str] = []
+    background_jobs: list[str] = []
+    auth_files: list[str] = []
+    state_files: list[str] = []
+    design_system_files: list[str] = []
 
     for path in _iter_code_files(root):
         relative_path = path.relative_to(root)
@@ -98,6 +165,18 @@ def analyze_codebase(project_root: Path) -> CodebaseSignals:
             components.append(relative)
         if _is_service(parts, name):
             services.append(relative)
+        if _is_data_model(parts, stem, name):
+            data_models.append(relative)
+        if _is_persistence_layer(parts, name):
+            persistence_layers.append(relative)
+        if _is_background_job(parts, name):
+            background_jobs.append(relative)
+        if _is_auth_file(parts, name):
+            auth_files.append(relative)
+        if path.suffix.lower() in UI_EXTENSIONS and _is_state_file(parts, name):
+            state_files.append(relative)
+        if path.suffix.lower() in UI_EXTENSIONS and _is_design_system_file(parts, name):
+            design_system_files.append(relative)
 
     return CodebaseSignals(
         backend_routes=sorted(set(backend_routes)),
@@ -105,4 +184,10 @@ def analyze_codebase(project_root: Path) -> CodebaseSignals:
         components=sorted(set(components)),
         services=sorted(set(services)),
         tests=sorted(set(tests)),
+        data_models=sorted(set(data_models)),
+        persistence_layers=sorted(set(persistence_layers)),
+        background_jobs=sorted(set(background_jobs)),
+        auth_files=sorted(set(auth_files)),
+        state_files=sorted(set(state_files)),
+        design_system_files=sorted(set(design_system_files)),
     )

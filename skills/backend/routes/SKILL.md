@@ -28,6 +28,7 @@ Code-aware guidance for backend routes and handlers already present in the scann
 ## Patterns
 ### Detected route files
 - Detected: `skilgen/api/__init__.py`
+- Detected: `skilgen/api/jobs.py`
 - Detected: `skilgen/api/server.py`
 - Detected: `skilgen/api/service.py`
 ### Route extension pattern
