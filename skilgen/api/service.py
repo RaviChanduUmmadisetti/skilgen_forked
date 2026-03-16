@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Callable
 
 from skilgen.agents import analyze_codebase, build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_requirements_file
@@ -97,23 +98,31 @@ def preview_payload(
 def create_deliver_job(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
     resolved_requirements = str(Path(requirements).resolve())
     resolved_root = str(Path(project_root).resolve())
+
+    def run_with_progress(report: Callable[[int, str], None]) -> dict[str, object]:
+        report(25, "loading requirements")
+        report(60, "generating outputs")
+        result = deliver_payload(resolved_requirements, resolved_root)
+        report(90, "finalizing")
+        return result
+
     job = submit_job(
         "deliver",
         {"requirements": resolved_requirements, "project_root": resolved_root},
-        lambda: deliver_payload(resolved_requirements, resolved_root),
+        run_with_progress,
     )
     return job_payload(job)
 
 
-def job_status_payload(job_id: str) -> dict[str, object]:
-    job = get_job(job_id)
+def job_status_payload(job_id: str, project_root: str | Path | None = None) -> dict[str, object]:
+    job = get_job(job_id, project_root)
     if job is None:
         return {"error": "not_found", "job_id": job_id}
     return job_payload(job)
 
 
-def jobs_payload() -> dict[str, object]:
-    return {"jobs": [job_payload(job) for job in list_jobs()]}
+def jobs_payload(project_root: str | Path | None = None) -> dict[str, object]:
+    return {"jobs": [job_payload(job) for job in list_jobs(project_root)]}
 
 
 def features_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:

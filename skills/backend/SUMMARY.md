@@ -18,6 +18,7 @@
 - tests/test_delivery.py
 - tests/test_feature_extractor.py
 - tests/test_framework_fingerprint.py
+- tests/test_jobs.py
 - tests/test_maintainer_loop.py
 - tests/test_model_registry.py
 - tests/test_packaging.py

@@ -7,10 +7,10 @@
 - Frontend route files: 0
 - Component files: 0
 - Service files: 1
-- Test files: 19
+- Test files: 20
 - Data model files: 0
 - Persistence files: 0
-- Background job files: 1
+- Background job files: 2
 - Auth files: 0
 - State files: 0
 - Design system files: 0

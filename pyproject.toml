@@ -26,6 +26,9 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["build>=1.2", "twine>=5.1"]
+
 [project.scripts]
 skilgen = "skilgen.cli.main:main"
 

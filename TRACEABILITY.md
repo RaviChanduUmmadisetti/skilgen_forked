@@ -62,27 +62,27 @@ This file maps requirements and detected code evidence to the generated Skilgen 
 ### Feature Planning
 - Intent: Skilgen is a CLI, SDK, and commercial platform that takes any codebase or requirements file and generates a living, versioned folder of skill files — AGENTS.md, FEATURES.md, and a structured skills/ tree — that any AI coding agent (Claude Code, Codex, Cursor, Windsurf) can consume instantly. Skills auto-update when code changes. Every skill has a full lifecycle: generated, refined, updated, deprecated, versioned, and rolled back.
   Domain: `operations`
-  Evidence: `skilgen/api/jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
+  Evidence: `skilgen/api/jobs.py`, `tests/test_jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
   Generated output: `skills/roadmap/SKILL.md`, `skills/GRAPH.md`, `REPORT.md`
 - Intent: PHASE OVERVIEW
   Domain: `operations`
-  Evidence: `skilgen/api/jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
+  Evidence: `skilgen/api/jobs.py`, `tests/test_jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
   Generated output: `skills/roadmap/SKILL.md`, `skills/GRAPH.md`, `REPORT.md`
 - Intent: Phase
   Domain: `operations`
-  Evidence: `skilgen/api/jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
+  Evidence: `skilgen/api/jobs.py`, `tests/test_jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
   Generated output: `skills/roadmap/SKILL.md`, `skills/GRAPH.md`, `REPORT.md`
 - Intent: Phase 0
   Domain: `operations`
-  Evidence: `skilgen/api/jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
+  Evidence: `skilgen/api/jobs.py`, `tests/test_jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
   Generated output: `skills/roadmap/SKILL.md`, `skills/GRAPH.md`, `REPORT.md`
 - Intent: Phase 1
   Domain: `operations`
-  Evidence: `skilgen/api/jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
+  Evidence: `skilgen/api/jobs.py`, `tests/test_jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
   Generated output: `skills/roadmap/SKILL.md`, `skills/GRAPH.md`, `REPORT.md`
 - Intent: Phase 2
   Domain: `operations`
-  Evidence: `skilgen/api/jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
+  Evidence: `skilgen/api/jobs.py`, `tests/test_jobs.py`, `tests/test_api_smoke.py`, `tests/test_cli.py`
   Generated output: `skills/roadmap/SKILL.md`, `skills/GRAPH.md`, `REPORT.md`
 
 ## Domain Evidence

@@ -137,9 +137,9 @@ def start_deliver_job(requirements: str | Path, project_root: str | Path = ".") 
     return create_deliver_job(requirements, project_root)
 
 
-def get_job_status(job_id: str) -> dict[str, object]:
-    return job_status_payload(job_id)
+def get_job_status(job_id: str, project_root: str | Path | None = None) -> dict[str, object]:
+    return job_status_payload(job_id, Path(project_root).resolve() if project_root is not None else None)
 
 
-def list_project_jobs() -> dict[str, object]:
-    return jobs_payload()
+def list_project_jobs(project_root: str | Path | None = None) -> dict[str, object]:
+    return jobs_payload(Path(project_root).resolve() if project_root is not None else None)

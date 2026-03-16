@@ -83,6 +83,14 @@ def validate_project(project_root: str | Path) -> dict[str, object]:
         warnings.append("Frontend route files were detected but skills/frontend/routes/SKILL.md is missing")
     if signals.data_models and not (root / "TRACEABILITY.md").exists():
         warnings.append("Data model files were detected but TRACEABILITY.md is missing")
+    if signals.persistence_layers and not (root / "skills" / "backend" / "services" / "SKILL.md").exists():
+        warnings.append("Persistence files were detected but backend service guidance is missing")
+    if signals.auth_files and not (root / "skills" / "backend" / "SKILL.md").exists():
+        warnings.append("Auth files were detected but backend guidance is missing")
+    if signals.state_files and not (root / "skills" / "frontend" / "SKILL.md").exists():
+        warnings.append("State files were detected but frontend guidance is missing")
+    if signals.design_system_files and not (root / "skills" / "frontend" / "components" / "SKILL.md").exists():
+        warnings.append("Design system files were detected but frontend component guidance is missing")
 
     coverage = {
         "backend_routes": len(signals.backend_routes),

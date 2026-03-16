@@ -53,12 +53,12 @@ class SdkTests(unittest.TestCase):
             job_id = job["job_id"]
             current = {}
             for _ in range(20):
-                current = get_job_status(job_id)
+                current = get_job_status(job_id, root)
                 if current["status"] in {"completed", "failed"}:
                     break
                 time.sleep(0.05)
             self.assertEqual(current["status"], "completed")
-            self.assertTrue(list_project_jobs()["jobs"])
+            self.assertTrue(list_project_jobs(root)["jobs"])
 
             status = project_status(root)
             self.assertIn("skill_count", status)

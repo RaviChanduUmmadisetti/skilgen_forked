@@ -50,10 +50,10 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 _json_response(self, 200, status_payload(query.get("project_root", ["."])[0]))
                 return
             if parsed.path == "/jobs":
-                _json_response(self, 200, jobs_payload())
+                _json_response(self, 200, jobs_payload(query.get("project_root", [None])[0]))
                 return
             if parsed.path.startswith("/jobs/"):
-                _json_response(self, 200, job_status_payload(parsed.path.split("/")[-1]))
+                _json_response(self, 200, job_status_payload(parsed.path.split("/")[-1], query.get("project_root", [None])[0]))
                 return
             if parsed.path == "/report":
                 _json_response(self, 200, report_payload(query.get("project_root", ["."])[0]))

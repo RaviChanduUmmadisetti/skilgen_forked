@@ -76,18 +76,20 @@ class ApiSmokeTests(unittest.TestCase):
                 deliver_job = post_json(f"{base}/jobs/deliver", {"requirements": str(requirements), "project_root": str(root)})
                 self.assertIn(deliver_job["status"], {"queued", "running", "completed"})
                 self.assertEqual(deliver_job["job_type"], "deliver")
+                self.assertIn("progress", deliver_job)
 
                 job_id = deliver_job["job_id"]
                 polled: dict[str, object] = {}
                 for _ in range(20):
-                    polled = get_json(f"{base}/jobs/{job_id}")
+                    polled = get_json(f"{base}/jobs/{job_id}?{urlencode({'project_root': str(root)})}")
                     if polled["status"] in {"completed", "failed"}:
                         break
                     time.sleep(0.05)
                 self.assertEqual(polled["status"], "completed")
+                self.assertEqual(polled["progress"], 100)
                 self.assertIn("generated_files", polled["result"])
 
-                jobs = get_json(f"{base}/jobs")
+                jobs = get_json(f"{base}/jobs?{urlencode({'project_root': str(root)})}")
                 self.assertTrue(jobs["jobs"])
 
                 status = get_json(f"{base}/status?{urlencode({'project_root': str(root)})}")

@@ -48,6 +48,7 @@
       "tests/test_delivery.py",
       "tests/test_feature_extractor.py",
       "tests/test_framework_fingerprint.py",
+      "tests/test_jobs.py",
       "tests/test_maintainer_loop.py",
       "tests/test_model_registry.py",
       "tests/test_packaging.py",
@@ -63,7 +64,8 @@
     "data_models": [],
     "persistence_layers": [],
     "background_jobs": [
-      "skilgen/api/jobs.py"
+      "skilgen/api/jobs.py",
+      "tests/test_jobs.py"
     ],
     "auth_files": [],
     "state_files": [],
@@ -308,6 +310,13 @@
       "tempfile",
       "unittest"
     ],
+    "tests/test_jobs.py": [
+      "pathlib",
+      "skilgen.api.service",
+      "tempfile",
+      "time",
+      "unittest"
+    ],
     "tests/test_context.py": [
       "pathlib",
       "skilgen.core.context",
@@ -409,7 +418,8 @@
     ],
     "build/lib/skilgen/core/validation.py": [
       "__future__",
-      "pathlib"
+      "pathlib",
+      "skilgen.agents.codebase_signals"
     ],
     "build/lib/skilgen/agents/roadmap_planner.py": [
       "__future__",
@@ -482,7 +492,8 @@
       "skilgen.core.context",
       "skilgen.core.requirements",
       "skilgen.core.validation",
-      "skilgen.delivery"
+      "skilgen.delivery",
+      "typing"
     ],
     "build/lib/skilgen/api/server.py": [
       "__future__",
@@ -498,7 +509,10 @@
       "__future__",
       "concurrent.futures",
       "dataclasses",
+      "datetime",
       "itertools",
+      "json",
+      "pathlib",
       "threading",
       "typing"
     ],
@@ -626,7 +640,8 @@
       "skilgen.core.context",
       "skilgen.core.requirements",
       "skilgen.core.validation",
-      "skilgen.delivery"
+      "skilgen.delivery",
+      "typing"
     ],
     "skilgen/api/server.py": [
       "__future__",
@@ -642,7 +657,10 @@
       "__future__",
       "concurrent.futures",
       "dataclasses",
+      "datetime",
       "itertools",
+      "json",
+      "pathlib",
       "threading",
       "typing"
     ],
