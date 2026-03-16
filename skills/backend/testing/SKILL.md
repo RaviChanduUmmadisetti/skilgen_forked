@@ -1,47 +1,43 @@
+```markdown
 ---
 name: backend-testing
-version: 0.1.0
 domain: backend
 sub_domain: testing
-last_updated: 2026-03-16
-triggered_by: requirements_pipeline
-source_hash: 9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff
-references:
-  - ../SKILL.md
-  - ../api/SKILL.md
-  - ../routes/SKILL.md
-  - ../services/SKILL.md
-status: active
+overview: Verification rules for backend work, especially endpoint coverage.
 ---
 
-# Backend Testing Skill
+## Skill Guidance for Backend Testing
 
-## Overview
-Verification rules for backend work, especially endpoint coverage.
+### Overview
+This document outlines the verification rules and methodologies essential for backend work, focusing particularly on ensuring endpoint coverage. Proper adherence to these guidelines will enhance the robustness of the backend systems and improve overall application reliability.
 
-## Check These Paths First
-- {{project_root}}/tests/
-- {{project_root}}/backend/tests/
-- {{project_root}}/server/tests/
+### Key Principles
 
-## Patterns
-### Endpoint-first verification
-- Build a checklist from changed routes, not only changed files.
-- Test happy paths and failure modes for each impacted endpoint.
+1. **Endpoint-first Verification**  
+   - Build a checklist from changed routes, not only changed files.  
+   - Test both happy paths and failure modes for each impacted endpoint.
 
-## How-To
-1. Enumerate every endpoint touched by the feature.
-2. Add or update tests for success and failure cases.
-3. Run the relevant test suite before closing the work.
+### How to Implement Testing
 
-## Traceability
-- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
-- Domain path: `backend/testing`
-- Read `../../../TRACEABILITY.md` for full requirement-to-output mapping.
-- Use the detected file patterns in this skill before creating new structure.
+- **Enumerate Every Endpoint**  
+  Identify and document every endpoint touched by the feature. This ensures that no endpoint is overlooked in the testing process.
 
-## References
-- ../SKILL.md
-- ../api/SKILL.md
-- ../routes/SKILL.md
-- ../services/SKILL.md
+- **Add or Update Tests**  
+  For each endpoint, either create new tests or update existing ones to cover both success and failure cases. This promotes thorough testing of all scenarios.
+
+- **Run Relevant Test Suites**  
+  Execute the relevant test suite before closing the work. This final check helps catch any issues that may have been missed during initial testing.
+
+### Check Locations
+Ensure that relevant tests are located in the following paths:
+
+- `{{project_root}}/tests/`
+- `{{project_root}}/backend/tests/`
+- `{{project_root}}/server/tests/`
+
+### References
+- [General Skill Guidance](../SKILL.md)
+- [API Testing Guide](../api/SKILL.md)
+- [Routing Standards](../routes/SKILL.md)
+- [Service Testing Protocols](../services/SKILL.md)
+```

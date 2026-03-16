@@ -3,13 +3,13 @@ from __future__ import annotations
 from pathlib import Path
 
 from skilgen.agents.codebase_signals import analyze_codebase
-from skilgen.agents.requirements_parser import parse_requirements_file
+from skilgen.agents.requirements_parser import parse_requirements_file, parse_requirements_file_native
 from skilgen.deep_agents_core import run_deep_json
 from skilgen.core.models import FeatureRecord
 
 
 def extract_features_native(requirements_path: Path, project_root: Path) -> list[FeatureRecord]:
-    intent = parse_requirements_file(requirements_path)
+    intent = parse_requirements_file_native(requirements_path)
     signals = analyze_codebase(project_root)
     features: list[FeatureRecord] = [
         FeatureRecord(

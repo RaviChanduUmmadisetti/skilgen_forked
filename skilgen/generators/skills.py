@@ -426,6 +426,8 @@ def _render_skill_native(spec: SkillSpec, source_hash: str) -> str:
 
 
 def render_skill(spec: SkillSpec, source_hash: str) -> str:
+    if spec.path.count("/") >= 2:
+        return _render_skill_native(spec, source_hash)
     return run_deep_text(
         "skill guidance synthesis",
         (

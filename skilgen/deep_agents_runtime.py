@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import Any, Callable
 
 from skilgen.agents.codebase_signals import analyze_codebase
-from skilgen.agents.feature_extractor import extract_features
+from skilgen.agents.feature_extractor import extract_features, extract_features_native
 from skilgen.agents.framework_fingerprint import fingerprint_project
 from skilgen.agents.model_registry import resolve_model_settings
 from skilgen.agents.relationship_mapper import build_import_graph
-from skilgen.agents.requirements_parser import parse_requirements_file
-from skilgen.agents.roadmap_planner import build_roadmap_plan
+from skilgen.agents.requirements_parser import parse_requirements_file, parse_requirements_file_native
+from skilgen.agents.roadmap_planner import build_roadmap_plan, build_roadmap_plan_native
 from skilgen.core.config import load_config
 from skilgen.core.context import build_codebase_context
 from skilgen.core.requirements import load_requirements
@@ -26,6 +26,7 @@ from skilgen.generators.package import (
     write_project_docs,
 )
 from skilgen.generators.skills import planned_skill_paths, write_skills
+from skilgen.deep_agents_core import _close_model, _normalize_json_with_model
 
 try:
     from deepagents import create_deep_agent
@@ -60,6 +61,16 @@ def _extract_json_block(text: str) -> dict[str, Any]:
     raise ValueError("Agent response did not contain a JSON object")
 
 
+def _message_text(message: object) -> str:
+    if isinstance(message, dict):
+        content = message.get("content", "")
+    else:
+        content = getattr(message, "content", "")
+    if isinstance(content, list):
+        return "".join(part.get("text", "") if isinstance(part, dict) else str(part) for part in content).strip()
+    return str(content).strip()
+
+
 class DeepAgentsRuntime:
     def __init__(self, project_root: str | Path = ".") -> None:
         self.project_root = Path(project_root).resolve()
@@ -85,7 +96,7 @@ class DeepAgentsRuntime:
         @tool
         def read_requirements(requirements_path: str) -> dict[str, Any]:
             """Read and structure the project requirements file."""
-            return _serialize(parse_requirements_file(Path(requirements_path).resolve()))
+            return _serialize(parse_requirements_file_native(Path(requirements_path).resolve()))
 
         @tool
         def scan_project(project_root: str) -> dict[str, Any]:
@@ -107,12 +118,14 @@ class DeepAgentsRuntime:
         @tool
         def feature_inventory(requirements_path: str, project_root: str) -> dict[str, Any]:
             """Extract the current feature inventory."""
-            return {"features": _serialize(extract_features(Path(requirements_path).resolve(), Path(project_root).resolve()))}
+            return {"features": _serialize(extract_features_native(Path(requirements_path).resolve(), Path(project_root).resolve()))}
 
         @tool
         def roadmap_plan(requirements_path: str, project_root: str) -> dict[str, Any]:
             """Build a roadmap plan from the requirements and config."""
-            plan = build_roadmap_plan(load_config(Path(project_root).resolve()), parse_requirements_file(Path(requirements_path).resolve()))
+            config = load_config(Path(project_root).resolve())
+            intent = parse_requirements_file_native(Path(requirements_path).resolve())
+            plan = build_roadmap_plan_native(config, intent)
             return _serialize(plan)
 
         @tool
@@ -179,30 +192,49 @@ class DeepAgentsRuntime:
                 raise RuntimeError("Deep Agents runtime is required but dependencies or model credentials are unavailable")
             return fallback()
 
+        model = self._build_model()
         agent = create_deep_agent(
-            model=self._build_model(),
+            model=model,
             tools=self._make_tools(),
             system_prompt=(
-                "You are Skilgen's internal Deep Agents runtime. "
-                "Use the provided tools to inspect the codebase and requirements, then return only valid JSON."
+                "You are Skilgen's internal Deep Agents runtime for analyzing software projects and generating "
+                "agent-ready skills, plans, and project reports.\n"
+                "You have tool access for requirements interpretation, codebase scanning, roadmap planning, "
+                "status inspection, validation, and delivery execution.\n"
+                "Operating rules:\n"
+                "1. Use tools before making claims about the repository.\n"
+                "2. Prefer grounded evidence from requirements files, code signals, and generated artifacts.\n"
+                "3. Preserve complete technical detail when summarizing findings.\n"
+                "4. Return exactly one valid JSON object with no markdown fences or extra prose.\n"
+                "5. If a task requests outputs or planned files, include paths explicitly.\n"
+                "6. Avoid speculative architecture claims that are not supported by tool results."
             ),
         )
         result = agent.invoke({"messages": [{"role": "user", "content": f"Task: {task}\n\n{prompt}"}]})
         messages = result.get("messages", []) if isinstance(result, dict) else []
         if not messages:
             return fallback()
-        last = messages[-1]
-        content = getattr(last, "content", last.get("content", ""))
-        if isinstance(content, list):
-            text = "".join(part.get("text", "") if isinstance(part, dict) else str(part) for part in content)
-        else:
-            text = str(content)
         try:
-            return _extract_json_block(text)
+            collected = []
+            for message in reversed(messages):
+                text = _message_text(message)
+                if not text:
+                    continue
+                collected.append(text)
+                try:
+                    return _extract_json_block(text)
+                except Exception:
+                    continue
+            normalized_source = "\n\n".join(reversed(collected))
+            if normalized_source:
+                return _normalize_json_with_model(task, normalized_source)
+            raise ValueError("Agent response did not contain a usable JSON object")
         except Exception:
             if require_agent:
                 raise
             return fallback()
+        finally:
+            _close_model(model)
 
 
 def native_fingerprint_payload(project_root: str | Path) -> dict[str, Any]:
