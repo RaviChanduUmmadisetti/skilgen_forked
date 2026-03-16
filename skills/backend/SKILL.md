@@ -40,6 +40,12 @@ Parent skill for server-side work, with an emphasis on scalable service boundari
 3. Implement the smallest backend slice that satisfies the requirement.
 4. Add endpoint coverage before marking the feature complete.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `backend/platform`
+- Read `../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../requirements/SKILL.md
 - ./api/SKILL.md

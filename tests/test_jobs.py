@@ -3,7 +3,8 @@ from tempfile import TemporaryDirectory
 import time
 import unittest
 
-from skilgen.api.service import create_deliver_job, job_status_payload, jobs_payload
+from skilgen.api.jobs import get_job, request_cancel, submit_job
+from skilgen.api.service import create_deliver_job, job_status_payload, jobs_payload, resume_job_payload
 
 
 class JobPersistenceTests(unittest.TestCase):
@@ -32,6 +33,41 @@ class JobPersistenceTests(unittest.TestCase):
             listed = jobs_payload(root)
             self.assertTrue(listed["jobs"])
             self.assertEqual(listed["jobs"][0]["payload"]["project_root"], str(root.resolve()))
+            self.assertEqual(current["api_version"], "1.0")
+
+    def test_job_can_be_cancelled_and_deliver_job_can_be_resumed(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            requirements = root / "requirements.md"
+            requirements.write_text("Backend endpoint\n", encoding="utf-8")
+            cancelled = submit_job(
+                "deliver",
+                {"project_root": str(root.resolve()), "requirements": str(requirements.resolve())},
+                lambda report: (time.sleep(0.2), report(50, "halfway"), {"ok": True})[-1],
+            )
+            request_cancel(cancelled.job_id, root)
+
+            current = {}
+            for _ in range(20):
+                job = get_job(cancelled.job_id, root)
+                current = {} if job is None else {"status": job.status, "progress": job.progress}
+                if current.get("status") in {"cancelled", "completed", "failed"}:
+                    break
+                time.sleep(0.05)
+
+            self.assertEqual(current["status"], "cancelled")
+
+            resumed = resume_job_payload(cancelled.job_id, root)
+            self.assertEqual(resumed["api_version"], "1.0")
+            self.assertEqual(resumed["job_type"], "deliver")
+            resumed_id = resumed["job_id"]
+            current_resumed = resumed
+            for _ in range(40):
+                current_resumed = job_status_payload(resumed_id, root)
+                if current_resumed["status"] in {"completed", "failed", "cancelled"}:
+                    break
+                time.sleep(0.05)
+            self.assertIn(current_resumed["status"], {"completed", "failed"})
 
 
 if __name__ == "__main__":

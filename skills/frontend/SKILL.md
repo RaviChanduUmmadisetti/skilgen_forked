@@ -35,6 +35,12 @@ Parent skill for user-facing work, routes, flows, and scalable UI structure.
 2. Identify the route, page, components, and data dependencies.
 3. Update child skills when a reusable UI pattern appears.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `frontend/platform`
+- Read `../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../requirements/SKILL.md
 - ./components/SKILL.md

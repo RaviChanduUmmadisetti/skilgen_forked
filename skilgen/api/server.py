@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlparse
 
 from skilgen.api.service import (
     analyze_payload,
+    cancel_job_payload,
     create_deliver_job,
     deliver_payload,
     features_payload,
@@ -17,6 +18,7 @@ from skilgen.api.service import (
     map_payload,
     plan_payload,
     preview_payload,
+    resume_job_payload,
     report_payload,
     status_payload,
     validate_payload,
@@ -106,6 +108,14 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 return
             if self.path == "/jobs/deliver":
                 _json_response(self, 202, create_deliver_job(str(data["requirements"]), str(data.get("project_root", "."))))
+                return
+            if self.path.startswith("/jobs/") and self.path.endswith("/cancel"):
+                parts = self.path.strip("/").split("/")
+                _json_response(self, 200, cancel_job_payload(parts[1], str(data.get("project_root", "."))))
+                return
+            if self.path.startswith("/jobs/") and self.path.endswith("/resume"):
+                parts = self.path.strip("/").split("/")
+                _json_response(self, 202, resume_job_payload(parts[1], str(data.get("project_root", "."))))
                 return
             _json_response(self, 404, {"error": "not_found"})
 

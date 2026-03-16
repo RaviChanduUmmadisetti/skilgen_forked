@@ -375,6 +375,8 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
 
 
 def render_skill(spec: SkillSpec, source_hash: str) -> str:
+    depth = len(Path(spec.path).parts)
+    traceability_ref = "/".join([".."] * depth + ["TRACEABILITY.md"])
     pattern_sections = []
     for title, bullets in spec.patterns:
         block = [f"### {title}"]
@@ -408,6 +410,12 @@ def render_skill(spec: SkillSpec, source_hash: str) -> str:
         "",
         "## How-To",
         *[f"{index}. {step}" for index, step in enumerate(spec.how_to, start=1)],
+        "",
+        "## Traceability",
+        f"- Generated from requirements source hash: `{source_hash}`",
+        f"- Domain path: `{spec.domain}/{spec.sub_domain}`",
+        f"- Read `{traceability_ref}` for full requirement-to-output mapping.",
+        "- Use the detected file patterns in this skill before creating new structure.",
         "",
         "## References",
         *[f"- {item}" for item in spec.references],

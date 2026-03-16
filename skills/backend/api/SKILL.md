@@ -36,6 +36,12 @@ Focused guidance for defining or changing API endpoints.
 3. Implement the route or controller layer.
 4. Add tests for every impacted endpoint.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `backend/api`
+- Read `../../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../SKILL.md
 - ../testing/SKILL.md

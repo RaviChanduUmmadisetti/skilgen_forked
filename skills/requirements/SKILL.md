@@ -38,6 +38,12 @@ Start here when the repo is being shaped from a PRD, spec, or feature brief.
 3. Create or update parent and child skills.
 4. Refresh the manifest so agents can discover the tree.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `requirements/planning`
+- Read `../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../backend/SKILL.md
 - ../frontend/SKILL.md

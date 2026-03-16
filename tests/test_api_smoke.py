@@ -47,6 +47,7 @@ class ApiSmokeTests(unittest.TestCase):
 
                 health = get_json(f"{base}/health")
                 self.assertEqual(health["status"], "ok")
+                self.assertEqual(health["api_version"], "1.0")
 
                 fingerprint = post_json(f"{base}/fingerprint", {"project_root": str(root)})
                 self.assertIn("build_tool", fingerprint)
@@ -56,6 +57,7 @@ class ApiSmokeTests(unittest.TestCase):
 
                 analysis = post_json(f"{base}/analyze", {"project_root": str(root), "requirements": str(requirements)})
                 self.assertIn("signals", analysis)
+                self.assertEqual(analysis["api_version"], "1.0")
 
                 intent = post_json(f"{base}/intent", {"requirements": str(requirements)})
                 self.assertTrue(intent["features"])
@@ -109,6 +111,7 @@ class ApiSmokeTests(unittest.TestCase):
                 self.assertIn("valid", validate)
                 self.assertIn("warnings", validate)
                 self.assertIn("coverage", validate)
+                self.assertIn("completeness_score", validate)
             finally:
                 server.shutdown()
                 server.server_close()

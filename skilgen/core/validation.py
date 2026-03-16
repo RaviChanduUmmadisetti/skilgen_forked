@@ -105,5 +105,24 @@ def validate_project(project_root: str | Path) -> dict[str, object]:
         "state_files": len(signals.state_files),
         "design_system_files": len(signals.design_system_files),
     }
+    expected_checks = [
+        (bool(signals.backend_routes), (root / "skills" / "backend" / "routes" / "SKILL.md").exists()),
+        (bool(signals.services), (root / "skills" / "backend" / "services" / "SKILL.md").exists()),
+        (bool(signals.frontend_routes), (root / "skills" / "frontend" / "routes" / "SKILL.md").exists()),
+        (bool(signals.components), (root / "skills" / "frontend" / "components" / "SKILL.md").exists()),
+        (True, (root / "TRACEABILITY.md").exists()),
+        (True, manifest.exists()),
+        (True, (root / "skills" / "GRAPH.md").exists()),
+    ]
+    applicable = [matched for required, matched in expected_checks if required]
+    satisfied = sum(1 for matched in applicable if matched)
+    base_score = int((satisfied / len(applicable)) * 100) if applicable else 100
+    completeness_score = max(0, base_score - (len(warnings) * 5) - (len(errors) * 20))
 
-    return {"valid": not errors, "errors": errors, "warnings": warnings, "coverage": coverage}
+    return {
+        "valid": not errors,
+        "errors": errors,
+        "warnings": warnings,
+        "coverage": coverage,
+        "completeness_score": completeness_score,
+    }

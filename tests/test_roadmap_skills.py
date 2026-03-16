@@ -19,6 +19,8 @@ class RoadmapSkillsTests(unittest.TestCase):
             self.assertTrue((root / "skills" / "GRAPH.md").exists())
             manifest = (root / "skills" / "MANIFEST.md").read_text(encoding="utf-8")
             self.assertIn("roadmap/SKILL.md", manifest)
+            skill_text = (root / "skills" / "roadmap" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("## Traceability", skill_text)
 
 
 if __name__ == "__main__":

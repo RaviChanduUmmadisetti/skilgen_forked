@@ -34,6 +34,12 @@ Guidance for reusable components and UI composition.
 2. Match naming and export conventions for that area.
 3. Add tests or story coverage if the project uses them.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `frontend/components`
+- Read `../../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../SKILL.md
 - ../../requirements/SKILL.md

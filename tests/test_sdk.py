@@ -4,6 +4,7 @@ import unittest
 
 from skilgen.sdk import (
     analyze_project,
+    cancel_job,
     deliver_project,
     get_job_status,
     init_project,
@@ -11,6 +12,7 @@ from skilgen.sdk import (
     project_report,
     project_status,
     preview_project,
+    resume_job,
     start_deliver_job,
     update_project,
     validate_project_outputs,
@@ -33,6 +35,7 @@ class SdkTests(unittest.TestCase):
 
             analysis = analyze_project(root, requirements)
             self.assertIn("signals", analysis)
+            self.assertEqual(analysis["api_version"], "1.0")
 
             preview = preview_project(requirements, root, targets=("docs",))
             self.assertTrue(preview["planned_files"])
@@ -50,6 +53,7 @@ class SdkTests(unittest.TestCase):
 
             job = start_deliver_job(requirements, root)
             self.assertEqual(job["job_type"], "deliver")
+            self.assertIn("progress", job)
             job_id = job["job_id"]
             current = {}
             for _ in range(20):
@@ -71,6 +75,12 @@ class SdkTests(unittest.TestCase):
             validation = validate_project_outputs(root)
             self.assertIn("valid", validation)
             self.assertIn("warnings", validation)
+            self.assertIn("completeness_score", validation)
+
+            cancelled = cancel_job(job_id, root)
+            self.assertIn(cancelled["status"], {"completed", "cancelled"})
+            resumed = resume_job(job_id, root)
+            self.assertIn(resumed.get("error", "ok"), {"resume_not_allowed", "ok"})
 
 
 if __name__ == "__main__":

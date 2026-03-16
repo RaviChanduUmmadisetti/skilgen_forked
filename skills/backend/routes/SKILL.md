@@ -40,6 +40,12 @@ Code-aware guidance for backend routes and handlers already present in the scann
 2. Trace the handler to the service or use-case layer before making changes.
 3. Add endpoint tests for every touched success and failure path.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `backend/routes`
+- Read `../../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../SKILL.md
 - ../api/SKILL.md

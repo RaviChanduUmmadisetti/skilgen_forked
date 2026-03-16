@@ -142,13 +142,15 @@ When running `skilgen serve`, the following endpoints are available:
 - `POST /preview`
 - `POST /deliver`
 - `POST /jobs/deliver`
+- `POST /jobs/{job_id}/cancel`
+- `POST /jobs/{job_id}/resume`
 - `GET /jobs`
 - `GET /jobs/{job_id}`
 - `GET /status`
 - `GET /report`
 - `GET /validate`
 
-`/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, tests, models, persistence, jobs, auth, state, and design-system files. `/preview` returns the files Skilgen would write without mutating the project. `validate` now returns structural errors plus quality warnings and coverage counts. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable, and `TRACEABILITY.md` explains how requirements and code evidence map to the generated outputs. The job endpoints let callers start a background deliver run, persist job state under `.skilgen/jobs/`, and poll for lifecycle state and results.
+Every API response includes `api_version`. `/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, tests, models, persistence, jobs, auth, state, and design-system files. `/preview` returns the files Skilgen would write without mutating the project. `validate` now returns structural errors, quality warnings, coverage counts, and a `completeness_score`. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable, and `TRACEABILITY.md` explains how requirements and code evidence map to the generated outputs. The job endpoints let callers start a background deliver run, persist job state under `.skilgen/jobs/`, cancel queued or running work, and resume cancelled or failed deliver jobs.
 
 ## Model Configuration
 
@@ -191,3 +193,4 @@ python3 maintainers/autoresearch_delivery_loop.py \
 - CLI entrypoint exposed as `skilgen`
 - CI workflow for tests and packaging checks
 - tag-driven release workflow for PyPI publishing
+- version bump helper at `scripts/bump_version.py`

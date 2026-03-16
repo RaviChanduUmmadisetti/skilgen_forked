@@ -23,6 +23,11 @@ class JobRecord:
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     started_at: str | None = None
     finished_at: str | None = None
+    cancel_requested: bool = False
+
+
+class JobCancelledError(RuntimeError):
+    pass
 
 
 _executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="skilgen-job")
@@ -64,6 +69,7 @@ def _load_job_from_disk(job_id: str, project_root: str | Path) -> JobRecord | No
         created_at=payload.get("created_at"),
         started_at=payload.get("started_at"),
         finished_at=payload.get("finished_at"),
+        cancel_requested=bool(payload.get("cancel_requested", False)),
     )
 
 
@@ -86,6 +92,25 @@ def update_job(job: JobRecord, *, status: str | None = None, progress: int | Non
         _persist_job(job)
 
 
+def request_cancel(job_id: str, project_root: str | Path | None = None) -> JobRecord | None:
+    job = get_job(job_id, project_root)
+    if job is None:
+        return None
+    with _job_lock:
+        if job.status in {"completed", "failed", "cancelled"}:
+            return job
+        job.cancel_requested = True
+        if job.status == "queued":
+            job.status = "cancelled"
+            job.progress = 100
+            job.message = "cancelled"
+            job.finished_at = datetime.now(timezone.utc).isoformat()
+        else:
+            job.message = "cancel requested"
+        _persist_job(job)
+    return job
+
+
 def submit_job(
     job_type: str,
     payload: dict[str, object],
@@ -97,13 +122,27 @@ def submit_job(
         _persist_job(job)
 
     def runner() -> dict[str, object]:
+        if job.cancel_requested:
+            update_job(job, status="cancelled", progress=100, message="cancelled")
+            raise JobCancelledError("job cancelled before start")
         update_job(job, status="running", progress=10, message="running")
         try:
-            result = fn(lambda progress, message: update_job(job, progress=progress, message=message))
+            def report(progress: int, message: str) -> None:
+                if job.cancel_requested:
+                    update_job(job, status="cancelled", progress=100, message="cancelled")
+                    raise JobCancelledError("job cancelled")
+                update_job(job, progress=progress, message=message)
+
+            result = fn(report)
             job.result = result
             update_job(job, status="completed", progress=100, message="completed")
             _persist_job(job)
             return result
+        except JobCancelledError:
+            job.error = "job cancelled"
+            update_job(job, status="cancelled", progress=100, message="cancelled")
+            _persist_job(job)
+            raise
         except Exception as exc:  # noqa: BLE001
             job.error = str(exc)
             update_job(job, status="failed", progress=100, message="failed")
@@ -151,6 +190,7 @@ def job_payload(job: JobRecord) -> dict[str, object]:
         "created_at": job.created_at,
         "started_at": job.started_at,
         "finished_at": job.finished_at,
+        "cancel_requested": job.cancel_requested,
         "payload": job.payload,
         "result": job.result,
         "error": job.error,

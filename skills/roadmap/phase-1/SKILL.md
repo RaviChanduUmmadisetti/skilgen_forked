@@ -33,6 +33,12 @@ Roadmap guidance for Strengthen analysis agents.
 2. Use the phase status to decide whether the work is in progress or pending.
 3. Reflect completed work back into the roadmap tree.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `roadmap/phase-1`
+- Read `../../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../SKILL.md
 - ../../requirements/SKILL.md

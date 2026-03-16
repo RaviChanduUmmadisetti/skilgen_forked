@@ -37,6 +37,12 @@ Code-aware guidance for service and use-case modules already present in the scan
 2. Reuse the current service naming and return-shape conventions.
 3. Add endpoint or unit coverage for the service path you change.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `backend/services`
+- Read `../../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../SKILL.md
 - ../api/SKILL.md

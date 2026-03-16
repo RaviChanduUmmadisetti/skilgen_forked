@@ -36,6 +36,12 @@ Parent roadmap skill for the product phases and implementation sequence.
 2. Open the child phase skills for current and upcoming work.
 3. Update statuses as the roadmap advances.
 
+## Traceability
+- Generated from requirements source hash: `9f6255dc343ec8d1396bd98b1ec55429af9cceb46426660297632540d216afff`
+- Domain path: `roadmap/plan`
+- Read `../../TRACEABILITY.md` for full requirement-to-output mapping.
+- Use the detected file patterns in this skill before creating new structure.
+
 ## References
 - ../requirements/SKILL.md
 - ./phase-0/SKILL.md

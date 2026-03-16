@@ -6,10 +6,12 @@ from skilgen.agents import build_import_graph, build_roadmap_plan, extract_featu
 from skilgen.agents.requirements_parser import parse_requirements_file
 from skilgen.api.service import (
     analyze_payload,
+    cancel_job_payload,
     create_deliver_job,
     job_status_payload,
     jobs_payload,
     preview_payload,
+    resume_job_payload,
     report_payload,
     status_payload,
     validate_payload,
@@ -135,6 +137,14 @@ def validate_project_outputs(project_root: str | Path = ".") -> dict[str, object
 
 def start_deliver_job(requirements: str | Path, project_root: str | Path = ".") -> dict[str, object]:
     return create_deliver_job(requirements, project_root)
+
+
+def cancel_job(job_id: str, project_root: str | Path | None = None) -> dict[str, object]:
+    return cancel_job_payload(job_id, Path(project_root).resolve() if project_root is not None else None)
+
+
+def resume_job(job_id: str, project_root: str | Path | None = None) -> dict[str, object]:
+    return resume_job_payload(job_id, Path(project_root).resolve() if project_root is not None else None)
 
 
 def get_job_status(job_id: str, project_root: str | Path | None = None) -> dict[str, object]:

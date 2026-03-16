@@ -312,6 +312,7 @@
     ],
     "tests/test_jobs.py": [
       "pathlib",
+      "skilgen.api.jobs",
       "skilgen.api.service",
       "tempfile",
       "time",
@@ -355,6 +356,12 @@
       "skilgen.delivery",
       "subprocess",
       "sys"
+    ],
+    "scripts/bump_version.py": [
+      "__future__",
+      "argparse",
+      "pathlib",
+      "re"
     ],
     "scripts/run_requirements_pipeline.py": [
       "__future__",

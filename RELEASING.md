@@ -3,8 +3,7 @@
 ## Local Release Checklist
 
 1. Update version strings if needed:
-   - `pyproject.toml`
-   - `skilgen/__init__.py`
+   - `python3 scripts/bump_version.py 0.1.1`
 2. Run the full test suite:
    - `python3 -m unittest discover -s tests`
 3. Build distributions:

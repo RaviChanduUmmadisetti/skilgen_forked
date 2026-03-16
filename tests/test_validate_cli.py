@@ -14,6 +14,7 @@ class ValidateCliTests(unittest.TestCase):
         )
         payload = json.loads(result.stdout)
         self.assertIn("valid", payload)
+        self.assertIn("completeness_score", payload)
 
 
 if __name__ == "__main__":
