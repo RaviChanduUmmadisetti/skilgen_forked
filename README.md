@@ -32,10 +32,12 @@ skilgen init --project-root .
 
 ```bash
 skilgen init --project-root .
-skilgen scan --requirements docs/Skilgen_PRD_v2.docx --project-root .
-skilgen update --requirements docs/Skilgen_PRD_v2.docx --project-root . --target skills --domain backend
-skilgen watch --requirements docs/Skilgen_PRD_v2.docx --project-root . --once
+skilgen scan --requirements docs/product-requirements.docx --project-root .
+skilgen update --requirements docs/product-requirements.docx --project-root . --target skills --domain backend
+skilgen watch --requirements docs/product-requirements.docx --project-root . --once
 ```
+
+Replace `docs/product-requirements.docx` with your own requirements file path.
 
 Input:
 - a project folder passed with `--project-root`
@@ -62,13 +64,13 @@ skilgen --version
 skilgen init --project-root .
 skilgen fingerprint --project-root .
 skilgen map --project-root .
-skilgen analyze --project-root . --requirements docs/Skilgen_PRD_v2.docx
-skilgen intent --requirements docs/Skilgen_PRD_v2.docx
-skilgen features --requirements docs/Skilgen_PRD_v2.docx --project-root .
-skilgen plan --requirements docs/Skilgen_PRD_v2.docx --project-root .
-skilgen deliver --requirements docs/Skilgen_PRD_v2.docx --project-root .
-skilgen update --requirements docs/Skilgen_PRD_v2.docx --project-root .
-skilgen watch --requirements docs/Skilgen_PRD_v2.docx --project-root .
+skilgen analyze --project-root . --requirements docs/product-requirements.docx
+skilgen intent --requirements docs/product-requirements.docx
+skilgen features --requirements docs/product-requirements.docx --project-root .
+skilgen plan --requirements docs/product-requirements.docx --project-root .
+skilgen deliver --requirements docs/product-requirements.docx --project-root .
+skilgen update --requirements docs/product-requirements.docx --project-root .
+skilgen watch --requirements docs/product-requirements.docx --project-root .
 skilgen status --project-root .
 skilgen report --project-root .
 skilgen validate --project-root .
@@ -99,9 +101,9 @@ Skilgen also exposes a programmatic Python API for embedding in other tools:
 from skilgen.sdk import analyze_project, deliver_project, init_project
 
 init_project(".")
-analysis = analyze_project(".", "docs/Skilgen_PRD_v2.docx")
+analysis = analyze_project(".", "docs/product-requirements.docx")
 generated = deliver_project(
-    "docs/Skilgen_PRD_v2.docx",
+    "docs/product-requirements.docx",
     ".",
     targets=("skills",),
     domains=("backend",),

@@ -11,9 +11,11 @@ This script is the public compatibility entrypoint for the requirements runner:
 ### Usage
 ```bash
 python3 scripts/run_requirements_pipeline.py \
-  --requirements docs/Skilgen_PRD_v2.docx \
+  --requirements docs/product-requirements.docx \
   --project-root .
 ```
+
+Replace `docs/product-requirements.docx` with your own requirements file path.
 
 ### Notes
 - The script supports `.docx`, `.md`, and `.txt` inputs.
@@ -30,9 +32,9 @@ The forever-running autoresearch-style builder loop is intentionally kept outsid
 python3 -m skilgen.cli.main --version
 python3 -m skilgen.cli.main init --project-root .
 python3 -m skilgen.cli.main fingerprint --project-root .
-python3 -m skilgen.cli.main intent --requirements docs/Skilgen_PRD_v2.docx
-python3 -m skilgen.cli.main features --requirements docs/Skilgen_PRD_v2.docx --project-root .
-python3 -m skilgen.cli.main plan --requirements docs/Skilgen_PRD_v2.docx --project-root .
+python3 -m skilgen.cli.main intent --requirements docs/product-requirements.docx
+python3 -m skilgen.cli.main features --requirements docs/product-requirements.docx --project-root .
+python3 -m skilgen.cli.main plan --requirements docs/product-requirements.docx --project-root .
 python3 -m skilgen.cli.main status --project-root .
 python3 -m skilgen.cli.main report --project-root .
 python3 -m skilgen.cli.main validate --project-root .
