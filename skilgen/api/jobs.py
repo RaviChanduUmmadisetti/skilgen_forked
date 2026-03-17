@@ -24,6 +24,7 @@ class JobRecord:
     started_at: str | None = None
     finished_at: str | None = None
     cancel_requested: bool = False
+    events: list[dict[str, object]] = field(default_factory=list)
 
 
 class JobCancelledError(RuntimeError):
@@ -70,6 +71,7 @@ def _load_job_from_disk(job_id: str, project_root: str | Path) -> JobRecord | No
         started_at=payload.get("started_at"),
         finished_at=payload.get("finished_at"),
         cancel_requested=bool(payload.get("cancel_requested", False)),
+        events=list(payload.get("events", [])),
     )
 
 
@@ -89,6 +91,18 @@ def update_job(job: JobRecord, *, status: str | None = None, progress: int | Non
             job.progress = max(0, min(100, progress))
         if message is not None:
             job.message = message
+        _persist_job(job)
+
+
+def append_job_event(job: JobRecord, message: str, progress: int | None = None) -> None:
+    event = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "message": message,
+    }
+    if progress is not None:
+        event["progress"] = max(0, min(100, progress))
+    with _job_lock:
+        job.events.append(event)
         _persist_job(job)
 
 
@@ -132,20 +146,24 @@ def submit_job(
                     update_job(job, status="cancelled", progress=100, message="cancelled")
                     raise JobCancelledError("job cancelled")
                 update_job(job, progress=progress, message=message)
+                append_job_event(job, message, progress)
 
             result = fn(report)
             job.result = result
             update_job(job, status="completed", progress=100, message="completed")
+            append_job_event(job, "Finished delivery.", 100)
             _persist_job(job)
             return result
         except JobCancelledError:
             job.error = "job cancelled"
             update_job(job, status="cancelled", progress=100, message="cancelled")
+            append_job_event(job, "Job cancelled.", 100)
             _persist_job(job)
             raise
         except Exception as exc:  # noqa: BLE001
             job.error = str(exc)
             update_job(job, status="failed", progress=100, message="failed")
+            append_job_event(job, f"Job failed: {exc}", 100)
             _persist_job(job)
             raise
 
@@ -191,6 +209,7 @@ def job_payload(job: JobRecord) -> dict[str, object]:
         "started_at": job.started_at,
         "finished_at": job.finished_at,
         "cancel_requested": job.cancel_requested,
+        "events": job.events,
         "payload": job.payload,
         "result": job.result,
         "error": job.error,

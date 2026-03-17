@@ -54,6 +54,10 @@ def deep_agents_available() -> bool:
     return deep_agents_unavailable_reason() is None
 
 
+def current_runtime_mode() -> str:
+    return "deep_agents" if deep_agents_available() else "native_fallback"
+
+
 def _build_chat_model():
     if init_chat_model is None:
         raise RuntimeError("Chat model initialization is unavailable")

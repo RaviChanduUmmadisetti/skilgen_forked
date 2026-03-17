@@ -20,6 +20,7 @@ def ensure_file(path: Path, content: str) -> Path:
 
 def project_doc_paths(project_root: Path) -> list[Path]:
     return [
+        project_root / "AGENTS.md",
         project_root / "ANALYSIS.md",
         project_root / "FEATURES.md",
         project_root / "REPORT.md",
@@ -561,12 +562,61 @@ def render_init_files() -> dict[str, str]:
     }
 
 
+def render_agents_contract(context: RequirementsContext, project_root: Path) -> str:
+    input_mode = "requirements + codebase" if context.requirements_path.exists() else "codebase only"
+    skill_refs = ["- `skills/MANIFEST.md`: Start here to discover the generated skill tree."]
+    if context.domains.get("requirements") or context.requirements_path.exists():
+        skill_refs.append("- `skills/requirements/SKILL.md`: Use for intent extraction, planning, and scope alignment.")
+    if context.domains.get("backend"):
+        skill_refs.append("- `skills/backend/SKILL.md`: Use for API, services, and backend implementation patterns.")
+    if context.domains.get("frontend"):
+        skill_refs.append("- `skills/frontend/SKILL.md`: Use for routes, components, and UI implementation patterns.")
+    skill_refs.append("- `skills/roadmap/SKILL.md`: Use for phase-based delivery planning and sequencing.")
+
+    return "\n".join(
+        [
+            "# Skilgen Agent Contract",
+            "",
+            "## Project Overview",
+            "This repository was generated or refreshed by Skilgen to help coding agents work from project-specific context instead of generic prompts.",
+            f"The current input mode was: `{input_mode}`.",
+            "",
+            "## How To Work In This Repo",
+            "1. Open `skills/MANIFEST.md` first.",
+            "2. Follow the most specific domain skill before changing code.",
+            "3. Use the generated docs to understand project intent, detected features, and traceability.",
+            "4. Keep generated references relative so the skill tree stays portable across repos.",
+            "",
+            "## Skill Entry Points",
+            *skill_refs,
+            "",
+            "## Generated Docs",
+            "- `ANALYSIS.md`: Machine-readable project analysis.",
+            "- `FEATURES.md`: Feature inventory from codebase and optional requirements.",
+            "- `REPORT.md`: Human-readable summary and suggested starting points.",
+            "- `TRACEABILITY.md`: Why outputs were generated and what evidence they came from.",
+            "",
+            "## Execution Rules",
+            "- Prefer the generated skill guidance over ad-hoc prompting.",
+            "- If backend behavior changes, test all affected endpoints before closing the task.",
+            "- When adding new reusable patterns, update the relevant skill file and manifest references.",
+            "- Treat `AGENTS.md` as the top-level contract and the `skills/` tree as the operating system for coding agents.",
+            "",
+            "## Project Root",
+            f"- `{project_root}`",
+            "",
+        ]
+    )
+
+
 def write_project_docs(context: RequirementsContext, project_root: Path) -> list[Path]:
     written = []
+    agents = render_agents_contract(context, project_root)
     analysis = render_analysis_report(context, project_root)
     features = render_feature_inventory(context)
     report = render_project_report(context, project_root)
     traceability = render_traceability_report(context, project_root)
+    written.append(ensure_file(project_root / "AGENTS.md", agents))
     written.append(ensure_file(project_root / "ANALYSIS.md", analysis))
     written.append(ensure_file(project_root / "FEATURES.md", features))
     written.append(ensure_file(project_root / "REPORT.md", report))

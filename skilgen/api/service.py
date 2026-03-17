@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Callable
 
 from skilgen.api.jobs import get_job, job_payload, list_jobs, request_cancel, submit_job
+from skilgen.deep_agents_core import current_runtime_mode
 from skilgen.deep_agents_runtime import (
     DeepAgentsRuntime,
     native_analyze_payload,
@@ -82,8 +83,23 @@ def analyze_payload(project_root: str | Path, requirements: str | Path | None = 
 
 
 def deliver_payload(requirements: str | Path | None, project_root: str | Path) -> dict[str, object]:
-    generated = run_delivery(Path(requirements).resolve() if requirements is not None else None, Path(project_root).resolve())
-    return _with_api_meta({"generated_files": [str(path) for path in generated]})
+    events: list[dict[str, object]] = []
+
+    def report(message: str) -> None:
+        events.append({"message": message})
+
+    generated = run_delivery(
+        Path(requirements).resolve() if requirements is not None else None,
+        Path(project_root).resolve(),
+        progress_callback=report,
+    )
+    return _with_api_meta(
+        {
+            "runtime": current_runtime_mode(),
+            "events": events,
+            "generated_files": [str(path) for path in generated],
+        }
+    )
 
 
 def preview_payload(
@@ -110,10 +126,12 @@ def create_deliver_job(requirements: str | Path | None, project_root: str | Path
     resolved_root = str(Path(project_root).resolve())
 
     def run_with_progress(report: Callable[[int, str], None]) -> dict[str, object]:
-        report(25, "loading requirements")
-        report(60, "generating outputs")
+        report(10, "Starting delivery and loading project inputs.")
+        report(25, "Reading the codebase and optional requirements.")
+        report(45, "Building project context and identifying implementation patterns.")
+        report(70, "Generating docs and skills for coding agents.")
         result = deliver_payload(resolved_requirements, resolved_root)
-        report(90, "finalizing")
+        report(90, "Finalizing generated outputs.")
         return result
 
     job = submit_job(

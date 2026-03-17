@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from skilgen.api.server import run_server
@@ -9,8 +10,13 @@ from skilgen.api.service import analyze_payload, preview_payload, report_payload
 from skilgen import __version__
 from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
 from skilgen.agents.requirements_parser import parse_project_intent, parse_requirements_file
+from skilgen.deep_agents_core import current_runtime_mode
 from skilgen.delivery import run_delivery, watch_delivery
 from skilgen.core.config import load_config, render_default_config
+
+
+def emit_progress(message: str) -> None:
+    print(f"[skilgen] {message}", file=sys.stderr)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -189,6 +195,9 @@ def main() -> None:
         return
 
     if args.command == "watch":
+        emit_progress(
+            f"Starting watch mode with the {current_runtime_mode()} runtime. Skilgen will explain each refresh as changes are detected."
+        )
         runs = watch_delivery(
             Path(args.requirements).resolve() if args.requirements else None,
             Path(args.project_root),
@@ -197,18 +206,23 @@ def main() -> None:
             interval_seconds=args.interval,
             cycles=args.cycles,
             once=args.once,
+            progress_callback=emit_progress,
         )
-        print(json.dumps({"runs": [[str(path) for path in generated] for generated in runs]}, indent=2))
+        print(json.dumps({"runtime": current_runtime_mode(), "runs": [[str(path) for path in generated] for generated in runs]}, indent=2))
         return
 
+    emit_progress(
+        f"Starting delivery with the {current_runtime_mode()} runtime. This may take a bit while Skilgen builds project context and generates the final skill tree."
+    )
     generated = run_delivery(
         Path(args.requirements).resolve() if args.requirements else None,
         Path(args.project_root),
         targets=targets,
         domains=domains,
         dry_run=args.dry_run,
+        progress_callback=emit_progress,
     )
-    print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
+    print(json.dumps({"runtime": current_runtime_mode(), "generated_files": [str(path) for path in generated]}, indent=2))
 
 
 def console_main() -> None:

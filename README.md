@@ -73,15 +73,26 @@ This gives your agents:
 
 ## Quick Start
 
-Install Skilgen:
+Install Skilgen from source:
 
 ```bash
-python3 -m pip install skilgen
+python -m pip install .
+```
+
+Install Skilgen from PyPI:
+
+```bash
+python -m pip install skilgen
 ```
 
 Requirements:
 - Python 3.11+
 - Deep Agents is part of the core runtime, so Python 3.10 is not supported
+
+Runtime behavior:
+- If you configure a supported model provider and API key, Skilgen uses the full LLM-backed Deep Agents path.
+- If you do not provide an API key, Skilgen falls back to local deterministic analysis.
+- The fallback mode still works, but it is less intelligent and less complete than the full Deep Agents runtime.
 
 Initialize config in your repo:
 
@@ -124,6 +135,46 @@ Generate the full skills system from codebase + requirements:
 ```bash
 skilgen deliver --requirements docs/product-requirements.docx --project-root .
 ```
+
+## Progress Feedback
+
+Skilgen explains long-running work in plain English while it runs.
+
+CLI example:
+
+```text
+[skilgen] Starting delivery with the deep_agents runtime. This may take a bit while Skilgen builds project context and generates the final skill tree.
+[skilgen] Reading your codebase and requirements and loading the Skilgen project configuration.
+[skilgen] Building project context so agents can understand the repo structure and delivery scope.
+[skilgen] Inspecting the codebase to identify frameworks, domains, and implementation patterns.
+[skilgen] Generating project docs so coding agents have clear context, traceability, and operating guidance.
+[skilgen] Materializing backend, frontend, requirements, and roadmap skills for coding agents.
+[skilgen] Finished delivery. Generated or refreshed 24 files.
+```
+
+API example:
+
+```json
+{
+  "api_version": "1.0",
+  "runtime": "deep_agents",
+  "events": [
+    {"message": "Reading your codebase and requirements and loading the Skilgen project configuration."},
+    {"message": "Building project context so agents can understand the repo structure and delivery scope."},
+    {"message": "Generating project docs so coding agents have clear context, traceability, and operating guidance."}
+  ],
+  "generated_files": [
+    "AGENTS.md",
+    "FEATURES.md",
+    "skills/MANIFEST.md"
+  ]
+}
+```
+
+Background jobs expose the same style of progress through job status:
+- `progress` for a simple numeric indicator
+- `message` for the current step
+- `events` for the history of user-facing updates
 
 ## Core Commands
 
@@ -202,6 +253,11 @@ Default API key environment mapping:
 - `gemini` / `google_genai` -> `GOOGLE_API_KEY`
 - `huggingface` -> `HUGGINGFACEHUB_API_TOKEN`
 
+Important:
+- Without a valid provider API key, Skilgen will not use LLMs.
+- In that case, it runs in native fallback mode for analysis and generation.
+- Native fallback mode is faster, but it does not have the same reasoning depth or synthesis quality as the full Deep Agents path.
+
 Example Anthropic config:
 
 ```yaml
@@ -257,3 +313,4 @@ That means the same repo can become:
 - use `--project-root` to point Skilgen at any codebase
 - `--requirements` is optional for `features`, `plan`, `scan`, and `deliver`
 - replace `docs/product-requirements.docx` with your own requirements path when you want requirements-aware generation
+- for full Deep Agents quality, set a supported provider API key before running Skilgen
