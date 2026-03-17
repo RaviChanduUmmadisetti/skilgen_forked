@@ -1,198 +1,238 @@
-# skilgen
+<p align="center">
+  <img src="docs/assets/skilgen-logo.svg" alt="Skilgen logo" width="560" />
+</p>
 
-Turn any codebase or requirements document into agent-ready skills.
+<h1 align="center">Skilgen</h1>
 
-`skilgen` is the installable product. You give it a codebase folder or a requirements document, and it writes back reusable outputs such as `AGENTS.md`, `FEATURES.md`, `MANIFEST.md`, and a structured `skills/` tree.
+<p align="center">
+  Turn a codebase, a requirements document, or both into a living skills system for AI coding agents.
+</p>
 
-Requires Python `3.11+`.
+<p align="center">
+  Skilgen analyzes how your product is built, what it is supposed to do, and what agents need next, then materializes a reusable <code>skills/</code> tree plus project docs that stay with the repo.
+</p>
 
-## Install
+## Why Skilgen
 
-```bash
-pip install skilgen
-```
+Most AI workflows start from scratch.
 
-If you are developing locally from source:
+Skilgen starts from your project.
 
-```bash
-python3 -m pip install .
-```
+Instead of re-explaining architecture, features, constraints, and domain rules to every new agent, Skilgen generates a reusable operating system for the repo:
+- `FEATURES.md` for product behavior
+- `REPORT.md` for project-level understanding
+- `TRACEABILITY.md` for source-to-output reasoning
+- `skills/MANIFEST.md` for entry-point discovery
+- `skills/**/SKILL.md` for domain-specific guidance agents can execute immediately
 
-Quick install verification:
+The result is simple:
+- point Skilgen at a codebase
+- point it at a requirements doc
+- or combine both for the highest-fidelity output
 
-```bash
-skilgen --version
-skilgen init --project-root .
-```
+## What Skilgen Understands
 
-For maintainers preparing a release, see `RELEASING.md`.
+Skilgen can work from:
+- an existing codebase
+- a requirements document such as a PRD
+- both together when you want implementation-aware planning
 
-## Quick Start
+From those inputs, Skilgen synthesizes:
+- feature intent
+- entities and domain boundaries
+- backend endpoints and service areas
+- frontend flows and component zones
+- roadmap phases
+- reusable skill guidance for agents
 
-1. Move into the target repository.
-2. Initialize Skilgen config in that folder.
-3. Run a scan or delivery pass using the project folder and a requirements file.
-4. Inspect the generated output files in the same folder.
+## What You Get
 
-```bash
-skilgen init --project-root .
-skilgen scan --requirements docs/product-requirements.docx --project-root .
-skilgen update --requirements docs/product-requirements.docx --project-root . --target skills --domain backend
-skilgen watch --requirements docs/product-requirements.docx --project-root . --once
-```
-
-Replace `docs/product-requirements.docx` with your own requirements file path.
-
-Input:
-- a project folder passed with `--project-root`
-- optionally a requirements file passed with `--requirements`
-
-Output:
-- `ANALYSIS.md`
-- `AGENTS.md`
+Generated outputs can include:
 - `FEATURES.md`
 - `REPORT.md`
 - `TRACEABILITY.md`
 - `skills/MANIFEST.md`
-- `skills/GRAPH.md`
-- `skills/<domain>/SKILL.md`
-- route, service, and component-specific skill files when matching code patterns are detected
-- data, persistence, auth, job, state, and design-system signal coverage in analysis and reporting
-- domain summary files such as `skills/backend/SUMMARY.md` and `skills/frontend/components/SUMMARY.md`
-- selective generation for docs-only, skills-only, or specific domains
-- watch/update flows for repeated regeneration
-- config and analysis metadata in the same project folder
+- `skills/requirements/SKILL.md`
+- `skills/backend/**`
+- `skills/frontend/**`
+- `skills/roadmap/**`
+
+This gives your agents:
+- a stable memory layer
+- reusable execution guidance
+- project-specific context instead of generic prompting
+
+## Quick Start
+
+Install Skilgen:
+
+```bash
+python3 -m pip install skilgen
+```
+
+Initialize config in your repo:
+
+```bash
+skilgen init --project-root .
+```
+
+Analyze a codebase:
+
+```bash
+skilgen fingerprint --project-root .
+```
+
+Interpret a requirements document:
+
+```bash
+skilgen intent --requirements docs/product-requirements.docx
+```
+
+Build a feature model from the repo and requirements:
+
+```bash
+skilgen features --requirements docs/product-requirements.docx --project-root .
+```
+
+Build a roadmap:
+
+```bash
+skilgen plan --requirements docs/product-requirements.docx --project-root .
+```
+
+Generate the full skills system:
+
+```bash
+skilgen deliver --requirements docs/product-requirements.docx --project-root .
+```
 
 ## Core Commands
 
-```bash
-skilgen --version
-skilgen init --project-root .
-skilgen fingerprint --project-root .
-skilgen map --project-root .
-skilgen analyze --project-root . --requirements docs/product-requirements.docx
-skilgen intent --requirements docs/product-requirements.docx
-skilgen features --requirements docs/product-requirements.docx --project-root .
-skilgen plan --requirements docs/product-requirements.docx --project-root .
-skilgen preview --requirements docs/product-requirements.docx --project-root .
-skilgen deliver --requirements docs/product-requirements.docx --project-root .
-skilgen update --requirements docs/product-requirements.docx --project-root .
-skilgen watch --requirements docs/product-requirements.docx --project-root .
-skilgen status --project-root .
-skilgen report --project-root .
-skilgen validate --project-root .
-skilgen serve --host 127.0.0.1 --port 8000
+- `skilgen init` writes a default `skilgen.yml`
+- `skilgen fingerprint` detects the likely stack of the current codebase
+- `skilgen intent` interprets a requirements document into structured intent
+- `skilgen features` builds a feature inventory from requirements and repo signals
+- `skilgen plan` generates a roadmap view
+- `skilgen scan` generates docs and skills from a requirements file
+- `skilgen deliver` runs the main generation flow
+
+## Example Output
+
+```text
+.
+├── FEATURES.md
+├── REPORT.md
+├── TRACEABILITY.md
+├── skilgen.yml
+└── skills
+    ├── MANIFEST.md
+    ├── requirements
+    │   ├── SKILL.md
+    │   └── SUMMARY.md
+    ├── backend
+    │   ├── SKILL.md
+    │   ├── api
+    │   │   └── SKILL.md
+    │   └── testing
+    │       └── SKILL.md
+    ├── frontend
+    │   ├── SKILL.md
+    │   └── components
+    │       └── SKILL.md
+    └── roadmap
+        ├── SKILL.md
+        └── phase-*/
 ```
-
-Selective generation options for `scan`, `deliver`, and `update`:
-
-```bash
---target all|docs|skills
---domain requirements --domain backend --domain frontend --domain roadmap
---dry-run
-```
-
-`watch` also supports:
-
-```bash
---interval 2.0
---cycles 5
---once
-```
-
-## Python SDK
-
-Skilgen also exposes a programmatic Python API for embedding in other tools:
-
-```python
-from skilgen.sdk import analyze_project, deliver_project, init_project
-
-init_project(".")
-analysis = analyze_project(".", "docs/product-requirements.docx")
-generated = deliver_project(
-    "docs/product-requirements.docx",
-    ".",
-    targets=("skills",),
-    domains=("backend",),
-)
-```
-
-Useful SDK entrypoints:
-- `init_project`
-- `analyze_project`
-- `deliver_project`
-- `update_project`
-- `watch_project`
-- `start_deliver_job`
-- `get_job_status`
-- `list_project_jobs`
-- `project_status`
-- `project_report`
-- `validate_project_outputs`
-
-## API Endpoints
-
-When running `skilgen serve`, the following endpoints are available:
-
-- `GET /health`
-- `POST /fingerprint`
-- `POST /map`
-- `POST /analyze`
-- `POST /intent`
-- `POST /features`
-- `POST /plan`
-- `POST /preview`
-- `POST /deliver`
-- `POST /jobs/deliver`
-- `POST /jobs/{job_id}/cancel`
-- `POST /jobs/{job_id}/resume`
-- `GET /jobs`
-- `GET /jobs/{job_id}`
-- `GET /status`
-- `GET /report`
-- `GET /validate`
-
-Every API response includes `api_version`. `/status` returns generated artifact presence and counts. `/report` returns a compact summary plus detected signal counts for routes, components, services, tests, models, persistence, jobs, auth, state, and design-system files. `/preview` returns the files Skilgen would write without mutating the project. `validate` now returns structural errors, quality warnings, coverage counts, and a `completeness_score`. Generated skill trees also include `skills/GRAPH.md` so the cross references are inspectable, and `TRACEABILITY.md` explains how requirements and code evidence map to the generated outputs. The job endpoints let callers start a background deliver run, persist job state under `.skilgen/jobs/`, cancel queued or running work, and resume cancelled or failed deliver jobs.
 
 ## Model Configuration
 
-Skilgen keeps model choice provider-agnostic. Configure the model in `skilgen.yml` and supply the matching API key environment variable.
-
-Example:
+Skilgen reads runtime settings from `skilgen.yml`.
 
 ```yaml
+include_paths:
+  - .
+exclude_paths:
+  - .git
+  - __pycache__
+  - .venv
+  - node_modules
+domains_override:
+skill_depth: 2
+update_trigger: manual
+langsmith_project:
 model_provider: openai
-model: gpt-5
+model: gpt-4.1-mini
 api_key_env: OPENAI_API_KEY
+model_temperature:
+model_max_tokens:
 ```
 
-You can switch providers without changing package code:
+Supported `model_provider` values:
+- `openai`
+- `anthropic`
+- `gemini`
+- `google`
+- `google_genai`
+- `huggingface`
+- `hugging_face`
+- `hf`
+
+Default API key environment mapping:
+- `openai` -> `OPENAI_API_KEY`
+- `anthropic` -> `ANTHROPIC_API_KEY`
+- `gemini` / `google_genai` -> `GOOGLE_API_KEY`
+- `huggingface` -> `HUGGINGFACEHUB_API_TOKEN`
+
+Example Anthropic config:
 
 ```yaml
 model_provider: anthropic
 model: claude-sonnet-4-5
 api_key_env: ANTHROPIC_API_KEY
+model_temperature: 0.1
+model_max_tokens: 4096
 ```
 
-## Maintainer Note
+Example Gemini config:
 
-The forever-running builder loop is not part of the installable deliverable. It is kept separately under `maintainers/` so the public package stays focused on Skilgen itself.
-
-You can smoke test that maintainer loop locally with:
-
-```bash
-python3 maintainers/autoresearch_delivery_loop.py \
-  --requirements docs/product-requirements.docx \
-  --project-root . \
-  --test-command "python3 -m unittest discover -s tests"
+```yaml
+model_provider: gemini
+model: gemini-2.5-pro
+api_key_env: GOOGLE_API_KEY
 ```
 
-## OSS Readiness
+Example Hugging Face config:
 
-- MIT licensed
-- installable through `pip install skilgen`
-- local source install supported through `python3 -m pip install .`
-- CLI entrypoint exposed as `skilgen`
-- CI workflow for tests and packaging checks
-- tag-driven release workflow for PyPI publishing
-- version bump helper at `scripts/bump_version.py`
+```yaml
+model_provider: huggingface
+model: meta-llama/Llama-3.1-70B-Instruct
+api_key_env: HUGGINGFACEHUB_API_TOKEN
+```
+
+## How It Works
+
+1. Read the codebase, the requirements source, or both.
+2. Interpret product intent and implementation shape.
+3. Build feature, roadmap, and domain guidance.
+4. Generate project docs.
+5. Materialize a reusable `skills/` tree agents can use immediately.
+
+That means the same repo can become:
+- planning context for humans
+- execution guidance for agents
+- a project memory layer that evolves with the codebase
+
+## Best For
+
+- AI-first developer tools
+- fast-moving startup repos
+- greenfield products starting from a PRD
+- existing codebases that need better agent context
+- teams that want reusable backend, frontend, and roadmap guidance in one place
+
+## Status
+
+- OpenAI has been tested live in this repo
+- Anthropic, Gemini, and Hugging Face are wired through config and dependencies
+- replace `docs/product-requirements.docx` with your own requirements path
+- use `--project-root` to point Skilgen at any codebase
