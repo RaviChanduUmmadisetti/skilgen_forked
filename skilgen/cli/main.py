@@ -207,5 +207,9 @@ def main() -> None:
     print(json.dumps({"generated_files": [str(path) for path in generated]}, indent=2))
 
 
-if __name__ == "__main__":
+def console_main() -> None:
     main()
+
+
+if __name__ == "__main__":
+    console_main()

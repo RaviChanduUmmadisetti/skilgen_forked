@@ -13,17 +13,28 @@ DEFAULT_CONFIG = SkilgenConfig(
     update_trigger="manual",
     langsmith_project=None,
     model_provider="openai",
-    model=None,
-    api_key_env=None,
+    model="gpt-4.1-mini",
+    api_key_env="OPENAI_API_KEY",
+    model_temperature=None,
+    model_max_tokens=None,
 )
 
 
-def _parse_scalar(raw: str) -> str | int | None:
+def _parse_scalar(raw: str) -> str | int | float | bool | None:
     value = raw.strip()
     if value in {"", "null", "None"}:
         return None
+    if value in {"true", "True"}:
+        return True
+    if value in {"false", "False"}:
+        return False
     if value.isdigit():
         return int(value)
+    try:
+        if "." in value:
+            return float(value)
+    except ValueError:
+        pass
     if value.startswith(("'", '"')) and value.endswith(("'", '"')):
         return value[1:-1]
     return value
@@ -44,6 +55,8 @@ def load_config(project_root: Path) -> SkilgenConfig:
         "model_provider": DEFAULT_CONFIG.model_provider,
         "model": DEFAULT_CONFIG.model,
         "api_key_env": DEFAULT_CONFIG.api_key_env,
+        "model_temperature": DEFAULT_CONFIG.model_temperature,
+        "model_max_tokens": DEFAULT_CONFIG.model_max_tokens,
     }
     current_list: str | None = None
 
@@ -80,6 +93,8 @@ def load_config(project_root: Path) -> SkilgenConfig:
         model_provider=data.get("model_provider") if isinstance(data.get("model_provider"), str) or data.get("model_provider") is None else None,
         model=data.get("model") if isinstance(data.get("model"), str) or data.get("model") is None else None,
         api_key_env=data.get("api_key_env") if isinstance(data.get("api_key_env"), str) or data.get("api_key_env") is None else None,
+        model_temperature=float(data.get("model_temperature")) if isinstance(data.get("model_temperature"), (float, int)) else None,
+        model_max_tokens=int(data.get("model_max_tokens")) if isinstance(data.get("model_max_tokens"), int) else None,
     )
 
 
@@ -97,6 +112,8 @@ skill_depth: 2
 update_trigger: manual
 langsmith_project:
 model_provider: openai
-model:
-api_key_env:
+model: gpt-4.1-mini
+api_key_env: OPENAI_API_KEY
+model_temperature:
+model_max_tokens:
 """

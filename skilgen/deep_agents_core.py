@@ -5,8 +5,10 @@ import json
 import os
 from typing import Callable
 
+from pathlib import Path
+
 from skilgen.agents.model_registry import resolve_model_settings
-from skilgen.core.config import DEFAULT_CONFIG
+from skilgen.core.config import DEFAULT_CONFIG, load_config
 
 try:
     from deepagents import create_deep_agent
@@ -29,16 +31,29 @@ def _close_model(model: object) -> None:
 
 
 def _model_name() -> str:
-    settings = resolve_model_settings(DEFAULT_CONFIG)
+    settings = resolve_model_settings(load_config(Path.cwd()))
     provider = settings.provider or "openai"
-    model = settings.model or "gpt-4o-mini"
+    model = settings.model or DEFAULT_CONFIG.model or os.getenv("SKILGEN_MODEL", "gpt-4.1-mini")
     return f"{provider}:{model}"
 
 
 def deep_agents_available() -> bool:
-    settings = resolve_model_settings(DEFAULT_CONFIG)
+    settings = resolve_model_settings(load_config(Path.cwd()))
     key_env = settings.api_key_env or "OPENAI_API_KEY"
     return bool(create_deep_agent and init_chat_model and os.getenv(key_env))
+
+
+def _build_chat_model():
+    if init_chat_model is None:
+        raise RuntimeError("Chat model initialization is unavailable")
+    settings = resolve_model_settings(load_config(Path.cwd()))
+    model_name = _model_name()
+    kwargs: dict[str, object] = {}
+    if settings.temperature is not None:
+        kwargs["temperature"] = settings.temperature
+    if settings.max_tokens is not None:
+        kwargs["max_tokens"] = settings.max_tokens
+    return init_chat_model(model_name, **kwargs)
 
 
 def _extract_json(text: str) -> dict[str, object]:
@@ -55,7 +70,7 @@ def _extract_json(text: str) -> dict[str, object]:
 def _normalize_json_with_model(task: str, raw_text: str) -> dict[str, object]:
     if init_chat_model is None:
         raise RuntimeError("Chat model is unavailable for JSON normalization")
-    model = init_chat_model(_model_name())
+    model = _build_chat_model()
     try:
         response = model.invoke(
             [
@@ -99,7 +114,7 @@ def run_deep_json(task: str, prompt: str, fallback: Callable[[], dict[str, objec
             raise RuntimeError("Deep Agents runtime is required but unavailable")
         return fallback()
 
-    model = init_chat_model(_model_name())
+    model = _build_chat_model()
     agent = create_deep_agent(
         model=model,
         system_prompt=(
@@ -156,7 +171,7 @@ def run_deep_text(task: str, prompt: str, fallback: Callable[[], str]) -> str:
             raise RuntimeError("Deep Agents runtime is required but unavailable")
         return fallback()
 
-    model = init_chat_model(_model_name())
+    model = _build_chat_model()
     agent = create_deep_agent(
         model=model,
         system_prompt=(

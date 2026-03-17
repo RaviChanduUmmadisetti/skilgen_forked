@@ -21,7 +21,11 @@ class ConfigTests(unittest.TestCase):
                         "skill_depth: 3",
                         "update_trigger: watch",
                         "langsmith_project: skilgen-dev",
+                        "model_provider: gemini",
                         "model: gpt-5",
+                        "api_key_env: CUSTOM_OPENAI_KEY",
+                        "model_temperature: 0.2",
+                        "model_max_tokens: 2048",
                     ]
                 ),
                 encoding="utf-8",
@@ -33,7 +37,11 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(config.skill_depth, 3)
             self.assertEqual(config.update_trigger, "watch")
             self.assertEqual(config.langsmith_project, "skilgen-dev")
+            self.assertEqual(config.model_provider, "gemini")
             self.assertEqual(config.model, "gpt-5")
+            self.assertEqual(config.api_key_env, "CUSTOM_OPENAI_KEY")
+            self.assertEqual(config.model_temperature, 0.2)
+            self.assertEqual(config.model_max_tokens, 2048)
 
 
 if __name__ == "__main__":

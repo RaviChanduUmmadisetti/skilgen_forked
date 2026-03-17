@@ -25,6 +25,9 @@ classifiers = [
 dependencies = [
   "deepagents>=0.4.11",
   "langchain>=1.0.0",
+  "langchain-anthropic>=1.0.0",
+  "langchain-google-genai>=4.2.0",
+  "langchain-huggingface>=0.3.1",
   "langchain-openai>=1.0.0",
 ]
 
