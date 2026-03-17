@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Skilgen analyzes how your product is built, what it is supposed to do, and what agents need next, then materializes a reusable <code>skills/</code> tree plus project docs that stay with the repo.
+  Let AI work for you: Skilgen uncovers the deep nuances of your codebase, identifies the strongest implementation patterns, and materializes the right <code>skills/</code> so coding agents can make better decisions from the start.
 </p>
 
 ## Why Skilgen
@@ -24,6 +24,14 @@ Instead of re-explaining architecture, features, constraints, and domain rules t
 - `TRACEABILITY.md` for source-to-output reasoning
 - `skills/MANIFEST.md` for entry-point discovery
 - `skills/**/SKILL.md` for domain-specific guidance agents can execute immediately
+
+That means agents do not just write code faster. They write with better judgment.
+
+Skilgen helps agents:
+- discover hidden implementation nuances before they make changes
+- pick the right skill for the exact backend, frontend, or roadmap context
+- follow stronger engineering patterns instead of improvising with generic prompts
+- produce more consistent, more enterprise-ready code across the repo
 
 The result is simple:
 - point Skilgen at a codebase
@@ -61,6 +69,7 @@ This gives your agents:
 - a stable memory layer
 - reusable execution guidance
 - project-specific context instead of generic prompting
+- a better path toward consistent, high-quality, engineering-standard delivery
 
 ## Quick Start
 
@@ -221,6 +230,7 @@ That means the same repo can become:
 - planning context for humans
 - execution guidance for agents
 - a project memory layer that evolves with the codebase
+- a quality layer that helps agents choose stronger patterns and produce better code
 
 ## Best For
 
