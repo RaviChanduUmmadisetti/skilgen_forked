@@ -176,6 +176,22 @@ Background jobs expose the same style of progress through job status:
 - `message` for the current step
 - `events` for the history of user-facing updates
 
+Feature synthesis example:
+
+```text
+[skilgen] Starting feature synthesis with the deep_agents runtime. Skilgen is reading the project context to identify the capabilities that matter.
+[skilgen] Reading the codebase and optional requirements to identify product capabilities.
+[skilgen] Grouping detected backend, frontend, and planning signals into a reusable feature inventory.
+```
+
+Roadmap planning example:
+
+```text
+[skilgen] Starting roadmap planning with the deep_agents runtime. Skilgen is turning project context into a staged implementation plan.
+[skilgen] Reading project scope and available inputs for roadmap planning.
+[skilgen] Synthesizing implementation phases and sequencing the next delivery steps.
+```
+
 ## Core Commands
 
 - `skilgen init` writes a default `skilgen.yml`
