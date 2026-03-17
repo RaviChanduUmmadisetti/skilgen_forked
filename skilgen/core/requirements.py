@@ -101,3 +101,49 @@ def load_requirements(path: Path) -> RequirementsContext:
         source_hash=hashlib.sha256(text.encode("utf-8")).hexdigest(),
         summary=summarize_requirements(lines),
     )
+
+
+def synthesize_requirements_context(project_root: Path) -> RequirementsContext:
+    root = project_root.resolve()
+    file_tree = sorted(
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*")
+        if path.is_file() and ".git/" not in path.as_posix()
+    )
+    backend_detected = any(
+        marker in path.lower()
+        for path in file_tree
+        for marker in ["api/", "server/", "services/", "route", "controller", "handler"]
+    )
+    frontend_detected = any(
+        marker in path.lower()
+        for path in file_tree
+        for marker in ["src/", "app/", "frontend/", "components/", "pages/", ".tsx", ".jsx", ".vue", ".svelte"]
+    )
+    summary = ["Codebase-only mode: no requirements file supplied."]
+    if backend_detected:
+        summary.append("Detected backend-oriented structure from routes, services, or server files.")
+    if frontend_detected:
+        summary.append("Detected frontend-oriented structure from routes, pages, or component files.")
+    if file_tree:
+        summary.append(f"Scanned {len(file_tree)} files from the project root.")
+        summary.extend(f"Observed: {path}" for path in file_tree[:6])
+    raw_text = "\n".join(summary)
+    return RequirementsContext(
+        requirements_path=root / "CODEBASE_ONLY",
+        raw_text=raw_text,
+        lines=summary,
+        domains={
+            "requirements": False,
+            "backend": backend_detected,
+            "frontend": frontend_detected,
+        },
+        source_hash=hashlib.sha256(raw_text.encode("utf-8")).hexdigest(),
+        summary=summary[:12],
+    )
+
+
+def load_project_context(project_root: Path, requirements_path: Path | None = None) -> RequirementsContext:
+    if requirements_path is not None:
+        return load_requirements(requirements_path.resolve())
+    return synthesize_requirements_context(project_root.resolve())

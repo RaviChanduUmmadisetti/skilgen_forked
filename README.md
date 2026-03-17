@@ -91,6 +91,12 @@ Analyze a codebase:
 skilgen fingerprint --project-root .
 ```
 
+Generate docs and skills from just the codebase:
+
+```bash
+skilgen deliver --project-root .
+```
+
 Interpret a requirements document:
 
 ```bash
@@ -109,7 +115,7 @@ Build a roadmap:
 skilgen plan --requirements docs/product-requirements.docx --project-root .
 ```
 
-Generate the full skills system:
+Generate the full skills system from codebase + requirements:
 
 ```bash
 skilgen deliver --requirements docs/product-requirements.docx --project-root .
@@ -120,10 +126,10 @@ skilgen deliver --requirements docs/product-requirements.docx --project-root .
 - `skilgen init` writes a default `skilgen.yml`
 - `skilgen fingerprint` detects the likely stack of the current codebase
 - `skilgen intent` interprets a requirements document into structured intent
-- `skilgen features` builds a feature inventory from requirements and repo signals
-- `skilgen plan` generates a roadmap view
-- `skilgen scan` generates docs and skills from a requirements file
-- `skilgen deliver` runs the main generation flow
+- `skilgen features` builds a feature inventory from a codebase, requirements, or both
+- `skilgen plan` generates a roadmap view from a codebase, requirements, or both
+- `skilgen scan` generates docs and skills from the codebase and optionally a requirements file
+- `skilgen deliver` runs the main generation flow with or without a requirements file
 
 ## Example Output
 
@@ -244,5 +250,6 @@ That means the same repo can become:
 
 - OpenAI has been tested live in this repo
 - Anthropic, Gemini, and Hugging Face are wired through config and dependencies
-- replace `docs/product-requirements.docx` with your own requirements path
 - use `--project-root` to point Skilgen at any codebase
+- `--requirements` is optional for `features`, `plan`, `scan`, and `deliver`
+- replace `docs/product-requirements.docx` with your own requirements path when you want requirements-aware generation

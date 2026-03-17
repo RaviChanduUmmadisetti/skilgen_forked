@@ -3,8 +3,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from skilgen.agents import analyze_codebase, build_import_graph, fingerprint_project, parse_requirements_file
+from skilgen.agents import analyze_codebase, build_import_graph, fingerprint_project
 from skilgen.agents.feature_extractor import extract_features
+from skilgen.agents.requirements_parser import parse_project_intent
 from skilgen.deep_agents_core import run_deep_text
 from skilgen.core.config import render_default_config
 from skilgen.core.context import build_codebase_context
@@ -35,8 +36,9 @@ def project_doc_paths(project_root: Path) -> list[Path]:
 
 
 def _render_feature_inventory_native(context: RequirementsContext) -> str:
-    project_root = context.requirements_path.parent.parent if context.requirements_path.parent.name == "docs" else context.requirements_path.parent
-    features = extract_features(context.requirements_path, project_root)
+    project_root = context.requirements_path.parent.parent if context.requirements_path.exists() and context.requirements_path.parent.name == "docs" else context.requirements_path.parent
+    requirements_path = context.requirements_path if context.requirements_path.exists() else None
+    features = extract_features(requirements_path, project_root)
     lines = [
         "# Features",
         "",
@@ -56,8 +58,9 @@ def _render_feature_inventory_native(context: RequirementsContext) -> str:
 
 
 def render_feature_inventory(context: RequirementsContext) -> str:
-    project_root = context.requirements_path.parent.parent if context.requirements_path.parent.name == "docs" else context.requirements_path.parent
-    features = extract_features(context.requirements_path, project_root)
+    project_root = context.requirements_path.parent.parent if context.requirements_path.exists() and context.requirements_path.parent.name == "docs" else context.requirements_path.parent
+    requirements_path = context.requirements_path if context.requirements_path.exists() else None
+    features = extract_features(requirements_path, project_root)
     return run_deep_text(
         "feature inventory markdown",
         (
@@ -90,7 +93,8 @@ def render_analysis_report(context: RequirementsContext, project_root: Path) -> 
 
 
 def _render_traceability_report_native(context: RequirementsContext, project_root: Path) -> str:
-    intent = parse_requirements_file(context.requirements_path)
+    requirements_path = context.requirements_path if context.requirements_path.exists() else None
+    intent = parse_project_intent(project_root, requirements_path)
     signals = analyze_codebase(project_root)
     codebase_context = build_codebase_context(project_root, context)
     evidence_map = {
@@ -106,7 +110,7 @@ def _render_traceability_report_native(context: RequirementsContext, project_roo
         "This file maps requirements and detected code evidence to the generated Skilgen outputs.",
         "",
         "## Requirements Source",
-        f"- Source file: `{context.requirements_path.name}`",
+        f"- Source file: `{context.requirements_path.name if requirements_path is not None else 'codebase-only input'}`",
         f"- Source hash: `{context.source_hash[:12]}`",
         "",
         "## Intent To Output Mapping",
@@ -163,7 +167,8 @@ def _render_traceability_report_native(context: RequirementsContext, project_roo
 
 
 def render_traceability_report(context: RequirementsContext, project_root: Path) -> str:
-    intent = parse_requirements_file(context.requirements_path)
+    requirements_path = context.requirements_path if context.requirements_path.exists() else None
+    intent = parse_project_intent(project_root, requirements_path)
     signals = analyze_codebase(project_root)
     codebase_context = build_codebase_context(project_root, context)
     return run_deep_text(
@@ -181,7 +186,8 @@ def render_traceability_report(context: RequirementsContext, project_root: Path)
 
 def _render_project_report_native(context: RequirementsContext, project_root: Path) -> str:
     signals = analyze_codebase(project_root)
-    features = extract_features(context.requirements_path, project_root)
+    requirements_path = context.requirements_path if context.requirements_path.exists() else None
+    features = extract_features(requirements_path, project_root)
     codebase_context = build_codebase_context(project_root, context)
     domain_names = ", ".join(record.name for record in codebase_context.detected_domains)
     lines = [
@@ -230,7 +236,8 @@ def _render_project_report_native(context: RequirementsContext, project_root: Pa
 
 def render_project_report(context: RequirementsContext, project_root: Path) -> str:
     signals = analyze_codebase(project_root)
-    features = extract_features(context.requirements_path, project_root)
+    requirements_path = context.requirements_path if context.requirements_path.exists() else None
+    features = extract_features(requirements_path, project_root)
     codebase_context = build_codebase_context(project_root, context)
     return run_deep_text(
         "project report synthesis",

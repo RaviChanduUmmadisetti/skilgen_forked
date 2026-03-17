@@ -4,7 +4,7 @@ from datetime import date
 from pathlib import Path
 
 from skilgen.agents.codebase_signals import analyze_codebase
-from skilgen.agents.requirements_parser import parse_requirements_file
+from skilgen.agents.requirements_parser import parse_project_intent
 from skilgen.agents.roadmap_planner import build_roadmap_plan
 from skilgen.deep_agents_core import run_deep_text
 from skilgen.core.config import load_config
@@ -23,7 +23,7 @@ def _signal_bullets(items: list[str], fallback: str, limit: int = 5) -> list[str
     return bullets
 
 
-def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_path: Path) -> list[SkillSpec]:
+def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_path: Path | None) -> list[SkillSpec]:
     project_root = output_dir.parent
     signals = analyze_codebase(project_root)
     specs = [
@@ -322,7 +322,7 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                 )
             )
 
-    plan = build_roadmap_plan(load_config(project_root), parse_requirements_file(requirements_path))
+    plan = build_roadmap_plan(load_config(project_root), parse_project_intent(project_root, requirements_path))
     phase_paths: list[str] = []
     seen_phases: set[str] = set()
     for step in plan.steps:
@@ -522,7 +522,8 @@ def _select_specs(specs: list[SkillSpec], selected_domains: set[str]) -> list[Sk
 
 def planned_skill_paths(context: RequirementsContext, output_dir: Path, selected_domains: set[str] | None = None) -> list[Path]:
     selected = selected_domains or set()
-    specs = _select_specs(build_skill_specs(context.domains, output_dir, context.requirements_path), selected)
+    requirements_path = context.requirements_path if context.requirements_path.exists() else None
+    specs = _select_specs(build_skill_specs(context.domains, output_dir, requirements_path), selected)
     planned = [output_dir / spec.path for spec in specs]
     planned.append(output_dir / "MANIFEST.md")
     planned.append(output_dir / "GRAPH.md")
@@ -546,7 +547,8 @@ def planned_skill_paths(context: RequirementsContext, output_dir: Path, selected
 
 def write_skills(context: RequirementsContext, output_dir: Path, selected_domains: set[str] | None = None) -> list[Path]:
     selected = selected_domains or set()
-    specs = _select_specs(build_skill_specs(context.domains, output_dir, context.requirements_path), selected)
+    requirements_path = context.requirements_path if context.requirements_path.exists() else None
+    specs = _select_specs(build_skill_specs(context.domains, output_dir, requirements_path), selected)
     signals = analyze_codebase(output_dir.parent)
     written: list[Path] = []
     for spec in specs:

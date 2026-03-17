@@ -55,9 +55,9 @@ def intent_payload(requirements: str | Path) -> dict[str, object]:
     )
 
 
-def plan_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
+def plan_payload(requirements: str | Path | None, project_root: str | Path) -> dict[str, object]:
     root = Path(project_root).resolve()
-    req = Path(requirements).resolve()
+    req = Path(requirements).resolve() if requirements is not None else None
     runtime = DeepAgentsRuntime(root)
     return _with_api_meta(
         runtime.run(
@@ -81,20 +81,20 @@ def analyze_payload(project_root: str | Path, requirements: str | Path | None = 
     )
 
 
-def deliver_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
-    generated = run_delivery(Path(requirements).resolve(), Path(project_root).resolve())
+def deliver_payload(requirements: str | Path | None, project_root: str | Path) -> dict[str, object]:
+    generated = run_delivery(Path(requirements).resolve() if requirements is not None else None, Path(project_root).resolve())
     return _with_api_meta({"generated_files": [str(path) for path in generated]})
 
 
 def preview_payload(
-    requirements: str | Path,
+    requirements: str | Path | None,
     project_root: str | Path,
     *,
     targets: tuple[str, ...] = ("docs", "skills"),
     domains: tuple[str, ...] = (),
 ) -> dict[str, object]:
     root = Path(project_root).resolve()
-    req = Path(requirements).resolve()
+    req = Path(requirements).resolve() if requirements is not None else None
     runtime = DeepAgentsRuntime(root)
     return _with_api_meta(
         runtime.run(
@@ -105,8 +105,8 @@ def preview_payload(
     )
 
 
-def create_deliver_job(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
-    resolved_requirements = str(Path(requirements).resolve())
+def create_deliver_job(requirements: str | Path | None, project_root: str | Path) -> dict[str, object]:
+    resolved_requirements = str(Path(requirements).resolve()) if requirements is not None else None
     resolved_root = str(Path(project_root).resolve())
 
     def run_with_progress(report: Callable[[int, str], None]) -> dict[str, object]:
@@ -155,9 +155,9 @@ def jobs_payload(project_root: str | Path | None = None) -> dict[str, object]:
     return _with_api_meta({"jobs": [job_payload(job) for job in list_jobs(project_root)]})
 
 
-def features_payload(requirements: str | Path, project_root: str | Path) -> dict[str, object]:
+def features_payload(requirements: str | Path | None, project_root: str | Path) -> dict[str, object]:
     root = Path(project_root).resolve()
-    req = Path(requirements).resolve()
+    req = Path(requirements).resolve() if requirements is not None else None
     runtime = DeepAgentsRuntime(root)
     return _with_api_meta(
         runtime.run(

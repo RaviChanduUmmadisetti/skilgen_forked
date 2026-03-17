@@ -11,11 +11,11 @@ from skilgen.agents.feature_extractor import extract_features, extract_features_
 from skilgen.agents.framework_fingerprint import fingerprint_project
 from skilgen.agents.model_registry import resolve_model_settings
 from skilgen.agents.relationship_mapper import build_import_graph
-from skilgen.agents.requirements_parser import parse_requirements_file, parse_requirements_file_native
+from skilgen.agents.requirements_parser import parse_project_intent, parse_project_intent_native, parse_requirements_file, parse_requirements_file_native
 from skilgen.agents.roadmap_planner import build_roadmap_plan, build_roadmap_plan_native
 from skilgen.core.config import load_config
 from skilgen.core.context import build_codebase_context
-from skilgen.core.requirements import load_requirements
+from skilgen.core.requirements import load_project_context, load_requirements
 from skilgen.core.validation import validate_project
 from skilgen.generators.package import (
     project_doc_paths,
@@ -109,22 +109,22 @@ class DeepAgentsRuntime:
             }
 
         @tool
-        def build_project_context(project_root: str, requirements_path: str) -> dict[str, Any]:
+        def build_project_context(project_root: str, requirements_path: str | None = None) -> dict[str, Any]:
             """Build the combined codebase context for the given project and requirements."""
             root = Path(project_root).resolve()
-            requirements = load_requirements(Path(requirements_path).resolve())
+            requirements = load_project_context(root, Path(requirements_path).resolve() if requirements_path else None)
             return _serialize(build_codebase_context(root, requirements))
 
         @tool
-        def feature_inventory(requirements_path: str, project_root: str) -> dict[str, Any]:
+        def feature_inventory(requirements_path: str | None, project_root: str) -> dict[str, Any]:
             """Extract the current feature inventory."""
-            return {"features": _serialize(extract_features_native(Path(requirements_path).resolve(), Path(project_root).resolve()))}
+            return {"features": _serialize(extract_features_native(Path(requirements_path).resolve() if requirements_path else None, Path(project_root).resolve()))}
 
         @tool
-        def roadmap_plan(requirements_path: str, project_root: str) -> dict[str, Any]:
+        def roadmap_plan(requirements_path: str | None, project_root: str) -> dict[str, Any]:
             """Build a roadmap plan from the requirements and config."""
             config = load_config(Path(project_root).resolve())
-            intent = parse_requirements_file_native(Path(requirements_path).resolve())
+            intent = parse_project_intent_native(Path(project_root).resolve(), Path(requirements_path).resolve() if requirements_path else None)
             plan = build_roadmap_plan_native(config, intent)
             return _serialize(plan)
 
@@ -158,7 +158,7 @@ class DeepAgentsRuntime:
 
         @tool
         def execute_delivery(
-            requirements_path: str,
+            requirements_path: str | None,
             project_root: str,
             targets: list[str] | None = None,
             domains: list[str] | None = None,
@@ -269,23 +269,25 @@ def native_intent_payload(requirements: str | Path) -> dict[str, Any]:
 
 
 def native_plan_payload(requirements: str | Path, project_root: str | Path) -> dict[str, Any]:
-    plan = build_roadmap_plan(load_config(Path(project_root).resolve()), parse_requirements_file(Path(requirements).resolve()))
+    root = Path(project_root).resolve()
+    req = Path(requirements).resolve() if requirements is not None else None
+    plan = build_roadmap_plan(load_config(root), parse_project_intent(root, req))
     return _serialize(plan)
 
 
 def native_features_payload(requirements: str | Path, project_root: str | Path) -> dict[str, Any]:
-    return {"features": _serialize(extract_features(Path(requirements).resolve(), Path(project_root).resolve()))}
+    return {"features": _serialize(extract_features(Path(requirements).resolve() if requirements is not None else None, Path(project_root).resolve()))}
 
 
 def native_preview_payload(
-    requirements: str | Path,
+    requirements: str | Path | None,
     project_root: str | Path,
     *,
     targets: tuple[str, ...] = ("docs", "skills"),
     domains: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     root = Path(project_root).resolve()
-    context = load_requirements(Path(requirements).resolve())
+    context = load_project_context(root, Path(requirements).resolve() if requirements is not None else None)
     planned: list[Path] = []
     if "docs" in targets:
         planned.extend(
@@ -367,8 +369,8 @@ def native_report_payload(project_root: str | Path) -> dict[str, Any]:
     }
 
 
-def native_doc_payloads(requirements: str | Path, project_root: str | Path) -> dict[str, str]:
-    context = load_requirements(Path(requirements).resolve())
+def native_doc_payloads(requirements: str | Path | None, project_root: str | Path) -> dict[str, str]:
+    context = load_project_context(Path(project_root).resolve(), Path(requirements).resolve() if requirements is not None else None)
     root = Path(project_root).resolve()
     return {
         "analysis": render_analysis_report(context, root),
@@ -379,7 +381,7 @@ def native_doc_payloads(requirements: str | Path, project_root: str | Path) -> d
 
 
 def native_run_delivery(
-    requirements_path: str | Path,
+    requirements_path: str | Path | None = None,
     project_root: str | Path = ".",
     *,
     targets: tuple[str, ...] = ("docs", "skills"),
@@ -388,7 +390,7 @@ def native_run_delivery(
 ) -> list[Path]:
     root = Path(project_root).resolve()
     load_config(root)
-    context = load_requirements(Path(requirements_path).resolve())
+    context = load_project_context(root, Path(requirements_path).resolve() if requirements_path is not None else None)
     fingerprint_project(root)
     build_codebase_context(root, context)
     generated: list[Path] = []

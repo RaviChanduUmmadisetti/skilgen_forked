@@ -3,23 +3,27 @@ from __future__ import annotations
 from pathlib import Path
 
 from skilgen.agents.codebase_signals import analyze_codebase
-from skilgen.agents.requirements_parser import parse_requirements_file, parse_requirements_file_native
+from skilgen.agents.requirements_parser import parse_project_intent, parse_project_intent_native
 from skilgen.deep_agents_core import run_deep_json
 from skilgen.core.models import FeatureRecord
 
 
-def extract_features_native(requirements_path: Path, project_root: Path) -> list[FeatureRecord]:
-    intent = parse_requirements_file_native(requirements_path)
+def extract_features_native(requirements_path: Path | None, project_root: Path) -> list[FeatureRecord]:
+    intent = parse_project_intent_native(project_root, requirements_path)
     signals = analyze_codebase(project_root)
-    features: list[FeatureRecord] = [
-        FeatureRecord(
-            name="Requirements-driven scan",
-            domain="requirements",
-            location=requirements_path.name,
-            description="Parse the requirements input and generate skills and project docs.",
-            status="active",
-            last_modified="current",
-        ),
+    features: list[FeatureRecord] = []
+    if requirements_path is not None:
+        features.append(
+            FeatureRecord(
+                name="Requirements-driven scan",
+                domain="requirements",
+                location=requirements_path.name,
+                description="Parse the requirements input and generate skills and project docs.",
+                status="active",
+                last_modified="current",
+            )
+        )
+    features.append(
         FeatureRecord(
             name="Project folder analysis",
             domain="analysis",
@@ -27,8 +31,8 @@ def extract_features_native(requirements_path: Path, project_root: Path) -> list
             description="Analyze the input folder and generate outputs into that same folder.",
             status="active",
             last_modified="current",
-        ),
-    ]
+        )
+    )
 
     for route in signals.backend_routes[:4]:
         features.append(
@@ -71,8 +75,12 @@ def extract_features_native(requirements_path: Path, project_root: Path) -> list
             FeatureRecord(
                 name=endpoint[:80],
                 domain="backend",
-                location="requirements",
-                description="Endpoint or route intent extracted from the requirements source.",
+                location="requirements" if requirements_path is not None else "codebase",
+                description=(
+                    "Endpoint or route intent extracted from the requirements source."
+                    if requirements_path is not None
+                    else "Endpoint or route intent synthesized from the scanned codebase."
+                ),
                 status="planned",
                 last_modified="current",
             )
@@ -83,8 +91,12 @@ def extract_features_native(requirements_path: Path, project_root: Path) -> list
             FeatureRecord(
                 name=flow[:80],
                 domain="frontend",
-                location="requirements",
-                description="User-facing flow extracted from the requirements source.",
+                location="requirements" if requirements_path is not None else "codebase",
+                description=(
+                    "User-facing flow extracted from the requirements source."
+                    if requirements_path is not None
+                    else "User-facing flow synthesized from the scanned codebase."
+                ),
                 status="planned",
                 last_modified="current",
             )
@@ -93,12 +105,12 @@ def extract_features_native(requirements_path: Path, project_root: Path) -> list
     return features
 
 
-def extract_features(requirements_path: Path, project_root: Path) -> list[FeatureRecord]:
-    resolved_requirements = requirements_path.resolve()
+def extract_features(requirements_path: Path | None, project_root: Path) -> list[FeatureRecord]:
+    resolved_requirements = requirements_path.resolve() if requirements_path is not None else None
     resolved_root = project_root.resolve()
     native_features = extract_features_native(resolved_requirements, resolved_root)
     signals = analyze_codebase(resolved_root)
-    intent = parse_requirements_file(resolved_requirements)
+    intent = parse_project_intent(resolved_root, resolved_requirements)
     payload = run_deep_json(
         "feature model synthesis",
         (

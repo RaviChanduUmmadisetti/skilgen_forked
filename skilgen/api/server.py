@@ -84,13 +84,13 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 _json_response(self, 200, intent_payload(str(data["requirements"])))
                 return
             if self.path == "/plan":
-                _json_response(self, 200, plan_payload(str(data["requirements"]), str(data.get("project_root", "."))))
+                _json_response(self, 200, plan_payload(str(data["requirements"]) if "requirements" in data else None, str(data.get("project_root", "."))))
                 return
             if self.path == "/features":
-                _json_response(self, 200, features_payload(str(data["requirements"]), str(data.get("project_root", "."))))
+                _json_response(self, 200, features_payload(str(data["requirements"]) if "requirements" in data else None, str(data.get("project_root", "."))))
                 return
             if self.path == "/deliver":
-                _json_response(self, 200, deliver_payload(str(data["requirements"]), str(data.get("project_root", "."))))
+                _json_response(self, 200, deliver_payload(str(data["requirements"]) if "requirements" in data else None, str(data.get("project_root", "."))))
                 return
             if self.path == "/preview":
                 targets = tuple(data.get("targets", ("docs", "skills")))
@@ -99,7 +99,7 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                     self,
                     200,
                     preview_payload(
-                        str(data["requirements"]),
+                        str(data["requirements"]) if "requirements" in data else None,
                         str(data.get("project_root", ".")),
                         targets=targets,
                         domains=domains,
@@ -107,7 +107,7 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 )
                 return
             if self.path == "/jobs/deliver":
-                _json_response(self, 202, create_deliver_job(str(data["requirements"]), str(data.get("project_root", "."))))
+                _json_response(self, 202, create_deliver_job(str(data["requirements"]) if "requirements" in data else None, str(data.get("project_root", "."))))
                 return
             if self.path.startswith("/jobs/") and self.path.endswith("/cancel"):
                 parts = self.path.strip("/").split("/")

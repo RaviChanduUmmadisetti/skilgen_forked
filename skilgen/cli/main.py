@@ -8,7 +8,7 @@ from skilgen.api.server import run_server
 from skilgen.api.service import analyze_payload, preview_payload, report_payload, status_payload, validate_payload
 from skilgen import __version__
 from skilgen.agents import build_import_graph, build_roadmap_plan, extract_features, fingerprint_project
-from skilgen.agents.requirements_parser import parse_requirements_file
+from skilgen.agents.requirements_parser import parse_project_intent, parse_requirements_file
 from skilgen.delivery import run_delivery, watch_delivery
 from skilgen.core.config import load_config, render_default_config
 
@@ -22,28 +22,28 @@ def build_parser() -> argparse.ArgumentParser:
     init.add_argument("--project-root", default=".")
 
     scan = subparsers.add_parser("scan", help="Generate docs and skills from a requirements file.")
-    scan.add_argument("--requirements", required=True)
+    scan.add_argument("--requirements")
     scan.add_argument("--project-root", default=".")
     scan.add_argument("--target", choices=["all", "docs", "skills"], default="all")
     scan.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
     scan.add_argument("--dry-run", action="store_true")
 
     deliver = subparsers.add_parser("deliver", help="Alias for scan for now; intended to grow into full delivery automation.")
-    deliver.add_argument("--requirements", required=True)
+    deliver.add_argument("--requirements")
     deliver.add_argument("--project-root", default=".")
     deliver.add_argument("--target", choices=["all", "docs", "skills"], default="all")
     deliver.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
     deliver.add_argument("--dry-run", action="store_true")
 
     update = subparsers.add_parser("update", help="Refresh generated outputs for all or selected domains.")
-    update.add_argument("--requirements", required=True)
+    update.add_argument("--requirements")
     update.add_argument("--project-root", default=".")
     update.add_argument("--target", choices=["all", "docs", "skills"], default="all")
     update.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
     update.add_argument("--dry-run", action="store_true")
 
     watch = subparsers.add_parser("watch", help="Watch the project and rerun generation when files change.")
-    watch.add_argument("--requirements", required=True)
+    watch.add_argument("--requirements")
     watch.add_argument("--project-root", default=".")
     watch.add_argument("--target", choices=["all", "docs", "skills"], default="all")
     watch.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
@@ -52,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     watch.add_argument("--once", action="store_true")
 
     preview = subparsers.add_parser("preview", help="Preview which generated files would be written without changing the project.")
-    preview.add_argument("--requirements", required=True)
+    preview.add_argument("--requirements")
     preview.add_argument("--project-root", default=".")
     preview.add_argument("--target", choices=["all", "docs", "skills"], default="all")
     preview.add_argument("--domain", action="append", choices=["requirements", "backend", "frontend", "roadmap"])
@@ -70,10 +70,10 @@ def build_parser() -> argparse.ArgumentParser:
     intent = subparsers.add_parser("intent", help="Parse a requirements file into a structured project intent.")
     intent.add_argument("--requirements", required=True)
     features = subparsers.add_parser("features", help="Extract a feature inventory from requirements and project context.")
-    features.add_argument("--requirements", required=True)
+    features.add_argument("--requirements")
     features.add_argument("--project-root", default=".")
     plan = subparsers.add_parser("plan", help="Build a roadmap plan from requirements and model config.")
-    plan.add_argument("--requirements", required=True)
+    plan.add_argument("--requirements")
     plan.add_argument("--project-root", default=".")
 
     status = subparsers.add_parser("status", help="Show the current generated output status for a project root.")
@@ -138,12 +138,16 @@ def main() -> None:
         )
         return
     if args.command == "features":
-        features = extract_features(Path(args.requirements).resolve(), Path(args.project_root).resolve())
+        requirements = Path(args.requirements).resolve() if args.requirements else None
+        features = extract_features(requirements, Path(args.project_root).resolve())
         print(json.dumps({"features": [feature.__dict__ for feature in features]}, indent=2))
         return
     if args.command == "plan":
         config = load_config(Path(args.project_root).resolve())
-        plan = build_roadmap_plan(config, parse_requirements_file(Path(args.requirements).resolve()))
+        plan = build_roadmap_plan(
+            config,
+            parse_project_intent(Path(args.project_root).resolve(), Path(args.requirements).resolve() if args.requirements else None),
+        )
         print(
             json.dumps(
                 {
@@ -174,7 +178,7 @@ def main() -> None:
         print(
             json.dumps(
                 preview_payload(
-                    args.requirements,
+                    Path(args.requirements).resolve() if args.requirements else None,
                     Path(args.project_root),
                     targets=targets,
                     domains=domains,
@@ -186,7 +190,7 @@ def main() -> None:
 
     if args.command == "watch":
         runs = watch_delivery(
-            args.requirements,
+            Path(args.requirements).resolve() if args.requirements else None,
             Path(args.project_root),
             targets=targets,
             domains=domains,
@@ -198,7 +202,7 @@ def main() -> None:
         return
 
     generated = run_delivery(
-        args.requirements,
+        Path(args.requirements).resolve() if args.requirements else None,
         Path(args.project_root),
         targets=targets,
         domains=domains,

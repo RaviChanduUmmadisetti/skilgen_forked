@@ -6,13 +6,13 @@ from pathlib import Path
 from skilgen.agents import fingerprint_project
 from skilgen.core.config import load_config
 from skilgen.core.context import build_codebase_context
-from skilgen.core.requirements import load_requirements
+from skilgen.core.requirements import load_project_context
 from skilgen.generators.package import project_doc_paths, write_project_docs
 from skilgen.generators.skills import planned_skill_paths, write_skills
 
 
 def run_delivery(
-    requirements_path: str | Path,
+    requirements_path: str | Path | None = None,
     project_root: str | Path = ".",
     *,
     targets: tuple[str, ...] = ("docs", "skills"),
@@ -21,7 +21,7 @@ def run_delivery(
 ) -> list[Path]:
     root = Path(project_root).resolve()
     load_config(root)
-    context = load_requirements(Path(requirements_path).resolve())
+    context = load_project_context(root, Path(requirements_path).resolve() if requirements_path is not None else None)
     fingerprint_project(root)
     build_codebase_context(root, context)
     generated = []
@@ -39,7 +39,7 @@ def run_delivery(
 
 
 def watch_delivery(
-    requirements_path: str | Path,
+    requirements_path: str | Path | None = None,
     project_root: str | Path = ".",
     *,
     targets: tuple[str, ...] = ("docs", "skills"),
