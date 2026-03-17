@@ -60,12 +60,21 @@ def plan_payload(requirements: str | Path | None, project_root: str | Path) -> d
     root = Path(project_root).resolve()
     req = Path(requirements).resolve() if requirements is not None else None
     runtime = DeepAgentsRuntime(root)
-    return _with_api_meta(
-        runtime.run(
+    events = [
+        {"message": "Reading project scope and available inputs for roadmap planning."},
+        {"message": "Synthesizing implementation phases and sequencing the next delivery steps."},
+    ]
+    result = runtime.run(
             "plan",
             f"Build a roadmap plan for project_root={root} using requirements={req}. Return JSON with model and steps.",
             lambda: native_plan_payload(req, root),
         )
+    return _with_api_meta(
+        {
+            "runtime": current_runtime_mode(),
+            "events": events,
+            **result,
+        }
     )
 
 
@@ -177,12 +186,21 @@ def features_payload(requirements: str | Path | None, project_root: str | Path) 
     root = Path(project_root).resolve()
     req = Path(requirements).resolve() if requirements is not None else None
     runtime = DeepAgentsRuntime(root)
-    return _with_api_meta(
-        runtime.run(
+    events = [
+        {"message": "Reading the codebase and optional requirements to identify product capabilities."},
+        {"message": "Grouping detected backend, frontend, and planning signals into a feature inventory."},
+    ]
+    result = runtime.run(
             "features",
             f"Build the feature inventory for project_root={root} requirements={req}. Return JSON with features.",
             lambda: native_features_payload(req, root),
         )
+    return _with_api_meta(
+        {
+            "runtime": current_runtime_mode(),
+            "events": events,
+            **result,
+        }
     )
 
 

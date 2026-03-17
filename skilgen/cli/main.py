@@ -144,16 +144,26 @@ def main() -> None:
         )
         return
     if args.command == "features":
+        emit_progress(
+            f"Starting feature synthesis with the {current_runtime_mode()} runtime. Skilgen is reading the project context to identify the capabilities that matter."
+        )
+        emit_progress("Reading the codebase and optional requirements to identify product capabilities.")
         requirements = Path(args.requirements).resolve() if args.requirements else None
         features = extract_features(requirements, Path(args.project_root).resolve())
+        emit_progress("Grouping detected backend, frontend, and planning signals into a reusable feature inventory.")
         print(json.dumps({"features": [feature.__dict__ for feature in features]}, indent=2))
         return
     if args.command == "plan":
+        emit_progress(
+            f"Starting roadmap planning with the {current_runtime_mode()} runtime. Skilgen is turning project context into a staged implementation plan."
+        )
+        emit_progress("Reading project scope and available inputs for roadmap planning.")
         config = load_config(Path(args.project_root).resolve())
         plan = build_roadmap_plan(
             config,
             parse_project_intent(Path(args.project_root).resolve(), Path(args.requirements).resolve() if args.requirements else None),
         )
+        emit_progress("Synthesizing implementation phases and sequencing the next delivery steps.")
         print(
             json.dumps(
                 {
