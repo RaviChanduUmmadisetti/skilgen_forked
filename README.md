@@ -79,6 +79,10 @@ Install Skilgen:
 python3 -m pip install skilgen
 ```
 
+Requirements:
+- Python 3.11+
+- Deep Agents is part of the core runtime, so Python 3.10 is not supported
+
 Initialize config in your repo:
 
 ```bash

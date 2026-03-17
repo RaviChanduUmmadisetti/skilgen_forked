@@ -18,6 +18,19 @@ except ImportError:  # pragma: no cover
     init_chat_model = None
 
 
+def deep_agents_unavailable_reason() -> str | None:
+    settings = resolve_model_settings(load_config(Path.cwd()))
+    if create_deep_agent is None or init_chat_model is None:
+        return (
+            "Deep Agents dependencies are not installed in this Python environment. "
+            "Use Python 3.11+ for Deep Agents support, or reinstall after upgrading Python."
+        )
+    key_env = settings.api_key_env or "OPENAI_API_KEY"
+    if not os.getenv(key_env):
+        return f"Missing model credential environment variable: {key_env}"
+    return None
+
+
 def _close_model(model: object) -> None:
     close = getattr(model, "close", None)
     if not callable(close):
@@ -38,9 +51,7 @@ def _model_name() -> str:
 
 
 def deep_agents_available() -> bool:
-    settings = resolve_model_settings(load_config(Path.cwd()))
-    key_env = settings.api_key_env or "OPENAI_API_KEY"
-    return bool(create_deep_agent and init_chat_model and os.getenv(key_env))
+    return deep_agents_unavailable_reason() is None
 
 
 def _build_chat_model():
@@ -111,7 +122,7 @@ def run_deep_json(task: str, prompt: str, fallback: Callable[[], dict[str, objec
     required = os.getenv("SKILGEN_DEEPAGENTS_REQUIRED") == "1"
     if not deep_agents_available():
         if required:
-            raise RuntimeError("Deep Agents runtime is required but unavailable")
+            raise RuntimeError(deep_agents_unavailable_reason() or "Deep Agents runtime is required but unavailable")
         return fallback()
 
     model = _build_chat_model()
@@ -168,7 +179,7 @@ def run_deep_text(task: str, prompt: str, fallback: Callable[[], str]) -> str:
     required = os.getenv("SKILGEN_DEEPAGENTS_REQUIRED") == "1"
     if not deep_agents_available():
         if required:
-            raise RuntimeError("Deep Agents runtime is required but unavailable")
+            raise RuntimeError(deep_agents_unavailable_reason() or "Deep Agents runtime is required but unavailable")
         return fallback()
 
     model = _build_chat_model()

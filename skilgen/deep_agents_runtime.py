@@ -26,7 +26,7 @@ from skilgen.generators.package import (
     write_project_docs,
 )
 from skilgen.generators.skills import planned_skill_paths, write_skills
-from skilgen.deep_agents_core import _close_model, _normalize_json_with_model
+from skilgen.deep_agents_core import _close_model, _normalize_json_with_model, deep_agents_unavailable_reason
 
 try:
     from deepagents import create_deep_agent
@@ -189,7 +189,10 @@ class DeepAgentsRuntime:
         require_agent = os.getenv("SKILGEN_DEEPAGENTS_REQUIRED") == "1"
         if not self.enabled:
             if require_agent:
-                raise RuntimeError("Deep Agents runtime is required but dependencies or model credentials are unavailable")
+                raise RuntimeError(
+                    deep_agents_unavailable_reason()
+                    or "Deep Agents runtime is required but dependencies or model credentials are unavailable"
+                )
             return fallback()
 
         model = self._build_model()
