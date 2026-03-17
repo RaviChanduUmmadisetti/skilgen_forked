@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/skilgen-logo.svg" alt="Skilgen logo" width="560" />
+  <img src="docs/assets/skilgen.svg" alt="Skilgen logo" width="560" />
 </p>
 
 <h1 align="center">Skilgen</h1>
