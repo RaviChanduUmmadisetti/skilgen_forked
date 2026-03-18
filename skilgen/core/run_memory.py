@@ -29,6 +29,21 @@ def create_run_memory(
     selected_skill_paths: list[str],
 ) -> RunMemory:
     objective_mode = "codebase and requirements" if requirements_path is not None else "codebase only"
+    active_file_focus = freshness.changed_files[:8]
+    pending_validations: list[str] = []
+    if "backend" in selected_domains:
+        pending_validations.append("Validate all touched backend endpoints for both happy and failure paths.")
+    if "frontend" in selected_domains:
+        pending_validations.append("Check affected UI flows, routes, and reusable component paths.")
+    unresolved_questions = []
+    if not selected_domains:
+        unresolved_questions.append("No impacted domains were selected yet; confirm whether the current skill tree should be reused.")
+    resumable_steps = [
+        "Load AGENTS.md and MANIFEST.md.",
+        "Load prioritized parent skills and the freshest run memory.",
+        "Refresh stale skills if the planner recommends it.",
+        "Validate changed backend/frontend flows before finishing.",
+    ]
     return RunMemory(
         run_id=f"run-{uuid.uuid4().hex[:12]}",
         status="running",
@@ -41,6 +56,10 @@ def create_run_memory(
         selected_skill_paths=selected_skill_paths,
         changed_files=freshness.changed_files,
         generated_files=[],
+        active_file_focus=active_file_focus,
+        unresolved_questions=unresolved_questions,
+        pending_validations=pending_validations,
+        resumable_steps=resumable_steps,
         recent_events=[],
     )
 
@@ -69,6 +88,10 @@ def append_run_event(project_root: Path, memory: RunMemory, message: str) -> Run
         selected_skill_paths=memory.selected_skill_paths,
         changed_files=memory.changed_files,
         generated_files=memory.generated_files,
+        active_file_focus=memory.active_file_focus,
+        unresolved_questions=memory.unresolved_questions,
+        pending_validations=memory.pending_validations,
+        resumable_steps=memory.resumable_steps,
         recent_events=events,
     )
     save_run_memory(Path(memory.project_root), updated)
@@ -88,6 +111,10 @@ def finalize_run_memory(project_root: Path, memory: RunMemory, generated_files: 
         selected_skill_paths=memory.selected_skill_paths,
         changed_files=memory.changed_files,
         generated_files=[str(path.resolve()) for path in generated_files],
+        active_file_focus=memory.active_file_focus,
+        unresolved_questions=memory.unresolved_questions,
+        pending_validations=memory.pending_validations,
+        resumable_steps=memory.resumable_steps,
         recent_events=memory.recent_events,
     )
     save_run_memory(project_root, updated)
@@ -111,5 +138,9 @@ def load_current_run_memory(project_root: Path) -> RunMemory | None:
         selected_skill_paths=[str(item) for item in payload.get("selected_skill_paths", [])],
         changed_files=[str(item) for item in payload.get("changed_files", [])],
         generated_files=[str(item) for item in payload.get("generated_files", [])],
+        active_file_focus=[str(item) for item in payload.get("active_file_focus", [])],
+        unresolved_questions=[str(item) for item in payload.get("unresolved_questions", [])],
+        pending_validations=[str(item) for item in payload.get("pending_validations", [])],
+        resumable_steps=[str(item) for item in payload.get("resumable_steps", [])],
         recent_events=[str(item) for item in payload.get("recent_events", [])],
     )

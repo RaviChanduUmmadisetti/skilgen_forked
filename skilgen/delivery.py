@@ -8,6 +8,7 @@ from skilgen.agents import build_agent_decision, fingerprint_project
 from skilgen.core.config import load_config
 from skilgen.core.context import build_codebase_context
 from skilgen.core.freshness import compute_freshness_report, load_freshness_state, save_freshness_state, snapshot_freshness_state
+from skilgen.core.models import RunMemory
 from skilgen.core.run_memory import append_run_event, create_run_memory, finalize_run_memory
 from skilgen.deep_agents_core import current_runtime_mode
 from skilgen.core.requirements import load_project_context
@@ -57,6 +58,48 @@ def run_delivery(
         sorted(selected_domains),
         selected_skill_paths,
     )
+    if not decision.should_refresh and not explicit_domains:
+        run_memory = RunMemory(
+            run_id=run_memory.run_id,
+            status=run_memory.status,
+            project_root=run_memory.project_root,
+            requirements_path=run_memory.requirements_path,
+            objective=run_memory.objective,
+            runtime=run_memory.runtime,
+            impacted_domains=run_memory.impacted_domains,
+            selected_domains=run_memory.selected_domains,
+            selected_skill_paths=run_memory.selected_skill_paths,
+            changed_files=run_memory.changed_files,
+            generated_files=run_memory.generated_files,
+            active_file_focus=run_memory.active_file_focus,
+            unresolved_questions=run_memory.unresolved_questions,
+            pending_validations=run_memory.pending_validations,
+            resumable_steps=[
+                "Reuse the current skill tree and start from the prioritized parent skills.",
+                "Load the current run memory before making implementation changes.",
+                "Only rerun skill refresh if new source changes appear.",
+            ],
+            recent_events=run_memory.recent_events,
+        )
+    elif decision.next_actions:
+        run_memory = RunMemory(
+            run_id=run_memory.run_id,
+            status=run_memory.status,
+            project_root=run_memory.project_root,
+            requirements_path=run_memory.requirements_path,
+            objective=run_memory.objective,
+            runtime=run_memory.runtime,
+            impacted_domains=run_memory.impacted_domains,
+            selected_domains=run_memory.selected_domains,
+            selected_skill_paths=run_memory.selected_skill_paths,
+            changed_files=run_memory.changed_files,
+            generated_files=run_memory.generated_files,
+            active_file_focus=run_memory.active_file_focus,
+            unresolved_questions=run_memory.unresolved_questions,
+            pending_validations=run_memory.pending_validations,
+            resumable_steps=decision.next_actions,
+            recent_events=run_memory.recent_events,
+        )
     if freshness.reason == "no_source_changes":
         message = "No source changes were detected since the last skill snapshot. Skilgen will keep the existing skill tree stable."
         run_memory = append_run_event(root, run_memory, message)

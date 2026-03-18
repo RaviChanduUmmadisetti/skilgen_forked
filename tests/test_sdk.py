@@ -75,6 +75,8 @@ class SdkTests(unittest.TestCase):
             self.assertIn("current_run_memory", status)
             self.assertIsNotNone(status["current_run_memory"])
             self.assertIn("agent_decision", status)
+            self.assertIn("pending_validations", status["current_run_memory"])
+            self.assertIn("resumable_steps", status["current_run_memory"])
 
             report = project_report(root)
             self.assertIn("summary", report)

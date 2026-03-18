@@ -110,6 +110,10 @@ class DeliveryTests(unittest.TestCase):
             self.assertTrue((root / ".skilgen" / "memory" / "current_run.json").exists())
             self.assertIn(root / "skills" / "backend" / "SKILL.md", first_generated)
             self.assertIn(root / "skills" / "frontend" / "SKILL.md", first_generated)
+            memory_text = (root / ".skilgen" / "memory" / "current_run.json").read_text(encoding="utf-8")
+            self.assertIn("pending_validations", memory_text)
+            self.assertIn("resumable_steps", memory_text)
+            self.assertIn("active_file_focus", memory_text)
 
             (root / "api" / "routes" / "users.py").write_text("def handler():\n    return {'ok': True}\n", encoding="utf-8")
 
@@ -131,6 +135,8 @@ class DeliveryTests(unittest.TestCase):
             self.assertIn(root / "AGENTS.md", second_generated)
             self.assertNotIn(root / "skills" / "backend" / "SKILL.md", second_generated)
             self.assertNotIn(root / "skills" / "roadmap" / "SKILL.md", second_generated)
+            memory_text = (root / ".skilgen" / "memory" / "current_run.json").read_text(encoding="utf-8")
+            self.assertIn("Reuse the current skill tree", memory_text)
 
     def test_agents_contract_reflects_inferred_domains_and_prioritized_skills(self) -> None:
         with TemporaryDirectory() as tmp:

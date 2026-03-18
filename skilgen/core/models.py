@@ -201,6 +201,10 @@ class RunMemory:
     selected_skill_paths: list[str]
     changed_files: list[str]
     generated_files: list[str]
+    active_file_focus: list[str]
+    unresolved_questions: list[str]
+    pending_validations: list[str]
+    resumable_steps: list[str]
     recent_events: list[str]
 
 
