@@ -4,7 +4,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from skilgen.agents import fingerprint_project
+from skilgen.agents import build_agent_decision, fingerprint_project
 from skilgen.core.config import load_config
 from skilgen.core.context import build_codebase_context
 from skilgen.core.freshness import compute_freshness_report, load_freshness_state, save_freshness_state, snapshot_freshness_state
@@ -43,9 +43,9 @@ def run_delivery(
     codebase_context = build_codebase_context(root, context)
     previous_state = load_freshness_state(root)
     freshness = compute_freshness_report(root, context, codebase_context.domain_graph, previous_state)
-    selected_domains = set(domains)
-    if not selected_domains:
-        selected_domains = set(freshness.impacted_domains)
+    decision = build_agent_decision(root, context, codebase_context.domain_graph, codebase_context.skill_tree)
+    explicit_domains = set(domains)
+    selected_domains = set(explicit_domains or decision.prioritized_domains)
     selected_skill_paths = sorted(
         node.path for node in codebase_context.skill_tree if not selected_domains or node.domain in selected_domains
     )
@@ -67,6 +67,12 @@ def run_delivery(
         message = f"Detected changes in {changed_preview}. Refreshing the impacted skill domains: {impacted_preview}."
         run_memory = append_run_event(root, run_memory, message)
         _emit(progress_callback, message)
+    decision_message = (
+        f"Decision planner selected domains: {', '.join(decision.prioritized_domains) or 'none'}; "
+        f"prioritized skills: {', '.join(decision.prioritized_skill_paths[:4]) or 'none'}."
+    )
+    run_memory = append_run_event(root, run_memory, decision_message)
+    _emit(progress_callback, decision_message)
     generated = []
     if "docs" in targets:
         if dry_run:
@@ -80,12 +86,21 @@ def run_delivery(
             _emit(progress_callback, message)
             generated.extend(write_project_docs(context, root))
     if "skills" in targets:
+        if not explicit_domains and not decision.should_refresh:
+            message = "Decision planner recommends reusing the current skills. Skipping skill regeneration for this run."
+            run_memory = append_run_event(root, run_memory, message)
+            _emit(progress_callback, message)
+        elif not selected_domains:
+            message = "Decision planner did not identify any concrete domains to refresh, so the existing skills will be reused."
+            run_memory = append_run_event(root, run_memory, message)
+            _emit(progress_callback, message)
         if dry_run:
             message = "Previewing the skill tree that would be materialized for this repository."
             run_memory = append_run_event(root, run_memory, message)
             _emit(progress_callback, message)
-            generated.extend(planned_skill_paths(context, root / "skills", selected_domains))
-        else:
+            if explicit_domains or decision.should_refresh:
+                generated.extend(planned_skill_paths(context, root / "skills", selected_domains))
+        elif explicit_domains or decision.should_refresh:
             message = "Materializing backend, frontend, requirements, and roadmap skills for coding agents."
             run_memory = append_run_event(root, run_memory, message)
             _emit(progress_callback, message)

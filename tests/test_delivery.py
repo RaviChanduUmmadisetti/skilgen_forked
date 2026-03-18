@@ -119,6 +119,35 @@ class DeliveryTests(unittest.TestCase):
             self.assertNotIn(root / "skills" / "frontend" / "SKILL.md", second_generated)
             self.assertTrue((root / "AGENTS.md").exists())
 
+    def test_run_delivery_skips_skill_regeneration_when_no_changes_are_detected(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "api" / "routes").mkdir(parents=True)
+            (root / "api" / "routes" / "users.py").write_text("def handler():\n    return {}\n", encoding="utf-8")
+
+            run_delivery(None, root)
+            second_generated = run_delivery(None, root)
+
+            self.assertIn(root / "AGENTS.md", second_generated)
+            self.assertNotIn(root / "skills" / "backend" / "SKILL.md", second_generated)
+            self.assertNotIn(root / "skills" / "roadmap" / "SKILL.md", second_generated)
+
+    def test_agents_contract_reflects_inferred_domains_and_prioritized_skills(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "api" / "routes").mkdir(parents=True)
+            (root / "api" / "routes" / "users.py").write_text("def handler():\n    return {}\n", encoding="utf-8")
+            (root / "src" / "components").mkdir(parents=True)
+            (root / "src" / "components" / "SkillCard.tsx").write_text("export function SkillCard() { return null; }\n", encoding="utf-8")
+
+            run_delivery(None, root)
+
+            agents_text = (root / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("## Inferred Domains", agents_text)
+            self.assertIn("Decision planner refresh recommendation", agents_text)
+            self.assertIn("Load these prioritized skills first:", agents_text)
+            self.assertIn("skills/backend/SKILL.md", agents_text)
+
 
 if __name__ == "__main__":
     unittest.main()
