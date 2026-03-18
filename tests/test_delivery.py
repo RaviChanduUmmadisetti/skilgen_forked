@@ -154,6 +154,18 @@ class DeliveryTests(unittest.TestCase):
             self.assertIn("Load these prioritized skills first:", agents_text)
             self.assertIn("skills/backend/SKILL.md", agents_text)
 
+    def test_run_delivery_generates_freeform_top_level_domain_skills(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "src" / "theme").mkdir(parents=True)
+            (root / "src" / "theme" / "tokens.ts").write_text("export const tokens = {};\n", encoding="utf-8")
+
+            generated = run_delivery(None, root)
+
+            self.assertIn(root / "skills" / "design-system" / "SKILL.md", generated)
+            self.assertTrue((root / "skills" / "design-system" / "SUMMARY.md").exists())
+            self.assertIn("skills/design-system/SKILL.md", (root / "AGENTS.md").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

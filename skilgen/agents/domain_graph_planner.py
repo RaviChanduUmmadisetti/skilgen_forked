@@ -80,9 +80,10 @@ def build_domain_graph_native(project_root: Path, requirements: RequirementsCont
             )
         )
 
-    if requirements.domains.get("backend") or any(
+    backend_detected = any(
         [signals.backend_routes, signals.services, signals.data_models, signals.persistence_layers, signals.auth_files]
-    ):
+    )
+    if requirements.domains.get("backend") or backend_detected:
         nodes.append(
             _node(
                 "backend",
@@ -99,9 +100,10 @@ def build_domain_graph_native(project_root: Path, requirements: RequirementsCont
             )
         )
 
-    if requirements.domains.get("frontend") or any(
+    frontend_detected = any(
         [signals.frontend_routes, signals.components, signals.state_files, signals.design_system_files]
-    ):
+    )
+    if requirements.domains.get("frontend") or frontend_detected:
         nodes.append(
             _node(
                 "frontend",
@@ -130,6 +132,58 @@ def build_domain_graph_native(project_root: Path, requirements: RequirementsCont
             skill_path="skills/roadmap/SKILL.md",
         )
     )
+
+    if signals.design_system_files and not (signals.frontend_routes or signals.components):
+        nodes.append(
+            _node(
+                "design-system",
+                summary="Standalone visual system domain inferred from themes, tokens, or shared UI primitives without a broader frontend app structure.",
+                confidence=0.83,
+                key_files=_top_file(signals.design_system_files, ["src/theme/"]),
+                key_patterns=["design tokens", "theme primitives", "shared visual language"],
+                related_domains=["roadmap", "requirements"],
+                skill_path="skills/design-system/SKILL.md",
+            )
+        )
+
+    if signals.auth_files and not (signals.backend_routes or signals.services):
+        nodes.append(
+            _node(
+                "security",
+                summary="Standalone security domain inferred from authentication, authorization, or session management files.",
+                confidence=0.83,
+                key_files=_top_file(signals.auth_files, ["auth/"]),
+                key_patterns=["authentication", "authorization", "session discipline"],
+                related_domains=["roadmap", "requirements"],
+                skill_path="skills/security/SKILL.md",
+            )
+        )
+
+    if signals.background_jobs and not (signals.backend_routes or signals.services):
+        nodes.append(
+            _node(
+                "operations",
+                summary="Standalone operations domain inferred from workers, tasks, queues, or background jobs.",
+                confidence=0.8,
+                key_files=_top_file(signals.background_jobs, ["jobs/"]),
+                key_patterns=["async execution", "scheduled work", "worker reliability"],
+                related_domains=["roadmap", "requirements"],
+                skill_path="skills/operations/SKILL.md",
+            )
+        )
+
+    if (signals.data_models or signals.persistence_layers) and not (signals.backend_routes or signals.services):
+        nodes.append(
+            _node(
+                "data-platform",
+                summary="Standalone data platform domain inferred from data models, schemas, or persistence layers without a stronger application-service boundary.",
+                confidence=0.8,
+                key_files=_top_file([*signals.data_models, *signals.persistence_layers], ["models/", "db/"]),
+                key_patterns=["schema discipline", "repository boundaries", "data contracts"],
+                related_domains=["roadmap", "requirements"],
+                skill_path="skills/data-platform/SKILL.md",
+            )
+        )
 
     for name, summary, key_files, key_patterns, skill_path in [
         (

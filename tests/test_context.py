@@ -42,6 +42,21 @@ class ContextTests(unittest.TestCase):
             self.assertIn("skills/frontend/routes/SKILL.md", frontend_node.child_skills)
             self.assertIn("skills/frontend/design-system/SKILL.md", frontend_node.child_skills)
 
+    def test_build_codebase_context_can_infer_freeform_top_level_domains(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            requirements = root / "requirements.md"
+            requirements.write_text("Shared tokens and design language\n", encoding="utf-8")
+            (root / "src" / "theme").mkdir(parents=True)
+            (root / "src" / "theme" / "tokens.ts").write_text("export const tokens = {};\n", encoding="utf-8")
+
+            context = build_codebase_context(root, load_requirements(requirements))
+
+            domain_names = {record.name for record in context.detected_domains}
+            self.assertIn("design-system", domain_names)
+            design_node = next(node for node in context.skill_tree if node.domain == "design-system")
+            self.assertEqual(design_node.path, "skills/design-system/SKILL.md")
+
 
 if __name__ == "__main__":
     unittest.main()
