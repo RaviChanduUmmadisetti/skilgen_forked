@@ -9,6 +9,13 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/skilgen/"><img src="https://img.shields.io/pypi/v/skilgen" alt="PyPI version" /></a>
+  <a href="https://pypi.org/project/skilgen/"><img src="https://img.shields.io/pypi/pyversions/skilgen" alt="Python versions" /></a>
+  <a href="https://github.com/skilgen/skilgen/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/skilgen/skilgen/ci.yml?branch=main" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license" /></a>
+</p>
+
+<p align="center">
   Let AI work for you: Skilgen uncovers the deep nuances of your codebase, identifies the strongest implementation patterns, and materializes the right <code>skills/</code> so coding agents can make better decisions from the start.
 </p>
 
@@ -354,3 +361,11 @@ That means the same repo can become:
 - replace `docs/product-requirements.docx` with your own requirements path when you want requirements-aware generation
 - run `skilgen doctor --project-root .` when you want to verify provider setup before a model-backed run
 - for full model-backed quality, set a supported provider API key before running Skilgen
+
+## Contributing
+
+- Open a bug report or feature request with the issue templates in `.github/ISSUE_TEMPLATE/`
+- Use pull requests for all changes to `main`
+- Run `python -m unittest discover -s tests` before opening a PR
+- If backend behavior changes, test every affected endpoint on both happy and failure paths
+- See `CHANGELOG.md` for release history and upcoming release notes
