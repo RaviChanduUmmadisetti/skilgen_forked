@@ -19,6 +19,9 @@ from skilgen.deep_agents_runtime import (
     native_validate_payload,
 )
 from skilgen.delivery import run_delivery
+from skilgen.core.freshness import compute_freshness_report, load_freshness_state
+from skilgen.core.context import build_codebase_context
+from skilgen.core.requirements import load_project_context
 
 
 API_VERSION = "1.0"
@@ -226,12 +229,18 @@ def map_payload(project_root: str | Path) -> dict[str, object]:
 def status_payload(project_root: str | Path) -> dict[str, object]:
     root = Path(project_root).resolve()
     runtime = DeepAgentsRuntime(root)
+    requirements_context = load_project_context(root, None)
+    codebase_context = build_codebase_context(root, requirements_context)
+    freshness = compute_freshness_report(root, requirements_context, codebase_context.domain_graph, load_freshness_state(root))
     return _with_api_meta(
-        runtime.run(
-            "status",
-            f"Summarize generated artifact status for project_root={root}.",
-            lambda: native_status_payload(root),
-        )
+        {
+            **runtime.run(
+                "status",
+                f"Summarize generated artifact status for project_root={root}.",
+                lambda: native_status_payload(root),
+            ),
+            "freshness": freshness.__dict__,
+        }
     )
 
 

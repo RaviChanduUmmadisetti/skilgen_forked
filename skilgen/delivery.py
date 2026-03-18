@@ -7,6 +7,7 @@ from typing import Callable
 from skilgen.agents import fingerprint_project
 from skilgen.core.config import load_config
 from skilgen.core.context import build_codebase_context
+from skilgen.core.freshness import compute_freshness_report, load_freshness_state, save_freshness_state, snapshot_freshness_state
 from skilgen.core.requirements import load_project_context
 from skilgen.generators.package import project_doc_paths, write_project_docs
 from skilgen.generators.skills import planned_skill_paths, write_skills
@@ -37,7 +38,18 @@ def run_delivery(
     context = load_project_context(root, Path(requirements_path).resolve() if requirements_path is not None else None)
     _emit(progress_callback, "Inspecting the codebase to identify frameworks, domains, and implementation patterns.")
     fingerprint_project(root)
-    build_codebase_context(root, context)
+    codebase_context = build_codebase_context(root, context)
+    previous_state = load_freshness_state(root)
+    freshness = compute_freshness_report(root, context, codebase_context.domain_graph, previous_state)
+    selected_domains = set(domains)
+    if not selected_domains:
+        selected_domains = set(freshness.impacted_domains)
+    if freshness.reason == "no_source_changes":
+        _emit(progress_callback, "No source changes were detected since the last skill snapshot. Skilgen will keep the existing skill tree stable.")
+    else:
+        changed_preview = ", ".join(freshness.changed_files[:4]) if freshness.changed_files else "the inferred domain graph"
+        impacted_preview = ", ".join(freshness.impacted_domains) if freshness.impacted_domains else "all domains"
+        _emit(progress_callback, f"Detected changes in {changed_preview}. Refreshing the impacted skill domains: {impacted_preview}.")
     generated = []
     if "docs" in targets:
         if dry_run:
@@ -49,10 +61,14 @@ def run_delivery(
     if "skills" in targets:
         if dry_run:
             _emit(progress_callback, "Previewing the skill tree that would be materialized for this repository.")
-            generated.extend(planned_skill_paths(context, root / "skills", set(domains)))
+            generated.extend(planned_skill_paths(context, root / "skills", selected_domains))
         else:
             _emit(progress_callback, "Materializing backend, frontend, requirements, and roadmap skills for coding agents.")
-            generated.extend(write_skills(context, root / "skills", set(domains)))
+            generated.extend(write_skills(context, root / "skills", selected_domains))
+    if not dry_run:
+        saved_context = load_project_context(root, Path(requirements_path).resolve() if requirements_path is not None else None)
+        saved_codebase_context = build_codebase_context(root, saved_context)
+        save_freshness_state(root, snapshot_freshness_state(root, saved_context, saved_codebase_context.domain_graph))
     _emit(progress_callback, f"Finished delivery. Generated or refreshed {len(generated)} files.")
     return generated
 

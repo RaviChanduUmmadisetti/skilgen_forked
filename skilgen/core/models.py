@@ -169,3 +169,20 @@ class DeliveryResult:
     test_command: str | None = None
     tests_passed: bool = False
     branch_name: str | None = None
+
+
+@dataclass(frozen=True)
+class FreshnessState:
+    source_hashes: dict[str, str]
+    requirements_source_hash: str
+    domain_graph_nodes: list[dict[str, object]]
+    top_level_domains: list[str]
+
+
+@dataclass(frozen=True)
+class FreshnessReport:
+    changed_files: list[str]
+    impacted_domains: list[str]
+    stale_skill_paths: list[str]
+    top_level_domains: list[str]
+    reason: str

@@ -8,7 +8,7 @@ from skilgen.delivery import run_delivery
 class DeliveryTests(unittest.TestCase):
     def test_run_delivery_works_with_requirements_only(self) -> None:
         with TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             requirements = root / "requirements.md"
             requirements.write_text("Backend endpoints\nFrontend routes\nRoadmap phases\n", encoding="utf-8")
 
@@ -23,7 +23,7 @@ class DeliveryTests(unittest.TestCase):
 
     def test_run_delivery_generates_docs_and_skills(self) -> None:
         with TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             requirements = root / "requirements.md"
             (root / "api" / "routes").mkdir(parents=True)
             (root / "api" / "routes" / "users.py").write_text("def handler():\n    return {}\n", encoding="utf-8")
@@ -63,7 +63,7 @@ class DeliveryTests(unittest.TestCase):
 
     def test_run_delivery_can_limit_to_backend_skills(self) -> None:
         with TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             requirements = root / "requirements.md"
             (root / "api" / "routes").mkdir(parents=True)
             (root / "api" / "routes" / "users.py").write_text("def handler():\n    return {}\n", encoding="utf-8")
@@ -79,7 +79,7 @@ class DeliveryTests(unittest.TestCase):
 
     def test_run_delivery_works_with_codebase_only(self) -> None:
         with TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             (root / "api" / "routes").mkdir(parents=True)
             (root / "api" / "routes" / "users.py").write_text("def handler():\n    return {}\n", encoding="utf-8")
             (root / "services").mkdir(parents=True)
@@ -94,6 +94,29 @@ class DeliveryTests(unittest.TestCase):
             self.assertTrue((root / "skills" / "MANIFEST.md").exists())
             self.assertTrue((root / "skills" / "backend" / "SKILL.md").exists())
             self.assertGreaterEqual(len(generated), 4)
+
+    def test_run_delivery_persists_freshness_and_regenerates_impacted_domains(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "api" / "routes").mkdir(parents=True)
+            (root / "api" / "routes" / "users.py").write_text("def handler():\n    return {}\n", encoding="utf-8")
+            (root / "services").mkdir(parents=True)
+            (root / "services" / "users_service.py").write_text("def run():\n    return True\n", encoding="utf-8")
+            (root / "src" / "components").mkdir(parents=True)
+            (root / "src" / "components" / "SkillCard.tsx").write_text("export function SkillCard() { return null; }\n", encoding="utf-8")
+
+            first_generated = run_delivery(None, root)
+            self.assertTrue((root / ".skilgen" / "state" / "freshness.json").exists())
+            self.assertIn(root / "skills" / "backend" / "SKILL.md", first_generated)
+            self.assertIn(root / "skills" / "frontend" / "SKILL.md", first_generated)
+
+            (root / "api" / "routes" / "users.py").write_text("def handler():\n    return {'ok': True}\n", encoding="utf-8")
+
+            second_generated = run_delivery(None, root)
+
+            self.assertIn(root / "skills" / "backend" / "SKILL.md", second_generated)
+            self.assertNotIn(root / "skills" / "frontend" / "SKILL.md", second_generated)
+            self.assertTrue((root / "AGENTS.md").exists())
 
 
 if __name__ == "__main__":
