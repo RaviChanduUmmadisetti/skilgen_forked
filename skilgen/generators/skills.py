@@ -61,6 +61,17 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
     ]
 
     if domains.get("backend"):
+        backend_parent_refs = [
+            "../requirements/SKILL.md",
+            "./api/SKILL.md",
+            "./testing/SKILL.md",
+            *(["./routes/SKILL.md"] if signals.backend_routes else []),
+            *(["./services/SKILL.md"] if signals.services else []),
+            *(["./data/SKILL.md"] if signals.data_models or signals.persistence_layers else []),
+            *(["./auth/SKILL.md"] if signals.auth_files else []),
+            *(["./jobs/SKILL.md"] if signals.background_jobs else []),
+            "../roadmap/SKILL.md",
+        ]
         specs.extend(
             [
                 SkillSpec(
@@ -92,14 +103,7 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Implement the smallest backend slice that satisfies the requirement.",
                         "Add endpoint coverage before marking the feature complete.",
                     ],
-                    references=[
-                        "../requirements/SKILL.md",
-                        "./api/SKILL.md",
-                        "./testing/SKILL.md",
-                        *(["./routes/SKILL.md"] if signals.backend_routes else []),
-                        *(["./services/SKILL.md"] if signals.services else []),
-                        "../roadmap/SKILL.md",
-                    ],
+                    references=backend_parent_refs,
                 ),
                 SkillSpec(
                     path="backend/api/SKILL.md",
@@ -227,8 +231,98 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                     ],
                 )
             )
+        if signals.data_models or signals.persistence_layers:
+            specs.append(
+                SkillSpec(
+                    path="backend/data/SKILL.md",
+                    name="backend-data",
+                    domain="backend",
+                    sub_domain="data",
+                    overview="Guidance for models, repositories, persistence layers, and data contracts detected in the project.",
+                    checks=["{{project_root}}/models/", "{{project_root}}/repository/", "{{project_root}}/db/", "{{project_root}}/prisma/"],
+                    patterns=[
+                        ("Detected data model files", _signal_bullets(signals.data_models, "No data model files were detected.")),
+                        ("Detected persistence files", _signal_bullets(signals.persistence_layers, "No persistence-layer files were detected.")),
+                        (
+                            "Data boundary pattern",
+                            [
+                                "Keep transport DTOs, domain models, and persistence concerns separate when the codebase already distinguishes them.",
+                                "Extend the nearest repository or data-access area before introducing another storage abstraction.",
+                            ],
+                        ),
+                    ],
+                    how_to=[
+                        "Start from the nearest model or repository file in the detected list.",
+                        "Confirm how data contracts flow between handlers, services, and persistence.",
+                        "Keep schema or repository changes aligned with the backend route and service guidance.",
+                    ],
+                    references=["../SKILL.md", "../services/SKILL.md", "../api/SKILL.md", "../../requirements/SKILL.md"],
+                )
+            )
+        if signals.auth_files:
+            specs.append(
+                SkillSpec(
+                    path="backend/auth/SKILL.md",
+                    name="backend-auth",
+                    domain="backend",
+                    sub_domain="auth",
+                    overview="Guidance for authentication, authorization, permission checks, and session handling patterns already present in the repo.",
+                    checks=["{{project_root}}/auth/", "{{project_root}}/security/", "{{project_root}}/backend/"],
+                    patterns=[
+                        ("Detected auth files", _signal_bullets(signals.auth_files, "No auth files were detected.")),
+                        (
+                            "Auth safety",
+                            [
+                                "Treat auth and permission code as sensitive paths that need explicit failure-path testing.",
+                                "Reuse the nearest existing auth boundary before creating a new auth mechanism.",
+                            ],
+                        ),
+                    ],
+                    how_to=[
+                        "Trace the current user/session/permission path before making auth changes.",
+                        "Validate both authorized and unauthorized backend responses.",
+                        "Update endpoint and service tests for every changed auth path.",
+                    ],
+                    references=["../SKILL.md", "../api/SKILL.md", "../testing/SKILL.md", "../../requirements/SKILL.md"],
+                )
+            )
+        if signals.background_jobs:
+            specs.append(
+                SkillSpec(
+                    path="backend/jobs/SKILL.md",
+                    name="backend-jobs",
+                    domain="backend",
+                    sub_domain="jobs",
+                    overview="Guidance for background workers, cron tasks, queue processors, and offline execution paths detected in the project.",
+                    checks=["{{project_root}}/jobs/", "{{project_root}}/workers/", "{{project_root}}/tasks/"],
+                    patterns=[
+                        ("Detected background job files", _signal_bullets(signals.background_jobs, "No background job files were detected.")),
+                        (
+                            "Async execution safety",
+                            [
+                                "Keep job entrypoints thin and move reusable logic into shared services when possible.",
+                                "Make retries, idempotency, and failure handling explicit when touching async execution paths.",
+                            ],
+                        ),
+                    ],
+                    how_to=[
+                        "Start from the nearest existing job or worker file.",
+                        "Identify the shared services or persistence paths the job relies on.",
+                        "Add tests or smoke checks for success and failure execution paths.",
+                    ],
+                    references=["../SKILL.md", "../services/SKILL.md", "../testing/SKILL.md", "../../requirements/SKILL.md"],
+                )
+            )
 
     if domains.get("frontend"):
+        frontend_parent_refs = [
+            "../requirements/SKILL.md",
+            "./components/SKILL.md",
+            *(["./routes/SKILL.md"] if signals.frontend_routes else []),
+            *(["./state/SKILL.md"] if signals.state_files else []),
+            *(["./design-system/SKILL.md"] if signals.design_system_files else []),
+            "../roadmap/SKILL.md",
+        ]
         specs.extend(
             [
                 SkillSpec(
@@ -253,12 +347,7 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Identify the route, page, components, and data dependencies.",
                         "Update child skills when a reusable UI pattern appears.",
                     ],
-                    references=[
-                        "../requirements/SKILL.md",
-                        "./components/SKILL.md",
-                        *(["./routes/SKILL.md"] if signals.frontend_routes else []),
-                        "../roadmap/SKILL.md",
-                    ],
+                    references=frontend_parent_refs,
                 ),
                 SkillSpec(
                     path="frontend/components/SKILL.md",
@@ -317,6 +406,60 @@ def build_skill_specs(domains: dict[str, bool], output_dir: Path, requirements_p
                         "Start with the closest existing route or page file from the detected list.",
                         "Reuse nearby components and shared state patterns before introducing new abstractions.",
                         "Update tests or route smoke checks if the project already has them.",
+                    ],
+                    references=["../SKILL.md", "../components/SKILL.md", "../../requirements/SKILL.md"],
+                )
+            )
+        if signals.state_files:
+            specs.append(
+                SkillSpec(
+                    path="frontend/state/SKILL.md",
+                    name="frontend-state",
+                    domain="frontend",
+                    sub_domain="state",
+                    overview="Guidance for client state, stores, contexts, reducers, and data-view synchronization patterns detected in the codebase.",
+                    checks=["{{project_root}}/src/state/", "{{project_root}}/src/store/", "{{project_root}}/src/context/"],
+                    patterns=[
+                        ("Detected state files", _signal_bullets(signals.state_files, "No state files were detected.")),
+                        (
+                            "State management pattern",
+                            [
+                                "Reuse the nearest state boundary before introducing another store, context, or global state abstraction.",
+                                "Keep route-level composition and reusable state helpers separate when the app already distinguishes them.",
+                            ],
+                        ),
+                    ],
+                    how_to=[
+                        "Start from the nearest existing state/store file in the detected list.",
+                        "Trace how routes and components consume that state before changing it.",
+                        "Update route or component tests when state behavior changes user-visible flows.",
+                    ],
+                    references=["../SKILL.md", "../routes/SKILL.md", "../components/SKILL.md", "../../requirements/SKILL.md"],
+                )
+            )
+        if signals.design_system_files:
+            specs.append(
+                SkillSpec(
+                    path="frontend/design-system/SKILL.md",
+                    name="frontend-design-system",
+                    domain="frontend",
+                    sub_domain="design-system",
+                    overview="Guidance for themes, tokens, UI kit modules, and design-system conventions already present in the repo.",
+                    checks=["{{project_root}}/src/theme/", "{{project_root}}/src/tokens/", "{{project_root}}/src/ui/"],
+                    patterns=[
+                        ("Detected design system files", _signal_bullets(signals.design_system_files, "No design-system files were detected.")),
+                        (
+                            "Design system consistency",
+                            [
+                                "Prefer extending the current tokens, theme, or UI kit before introducing one-off styling patterns.",
+                                "Keep shared design primitives stable so agents do not drift from the existing product language.",
+                            ],
+                        ),
+                    ],
+                    how_to=[
+                        "Start from the nearest theme, token, or UI system file in the detected list.",
+                        "Trace which components and routes depend on those primitives.",
+                        "Update components and tests together when shared design primitives change.",
                     ],
                     references=["../SKILL.md", "../components/SKILL.md", "../../requirements/SKILL.md"],
                 )

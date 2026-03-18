@@ -64,10 +64,20 @@ def _skill_tree(project_root: Path) -> list[SkillTreeNode]:
         backend_children.append("skills/backend/routes/SKILL.md")
     if signals.services:
         backend_children.append("skills/backend/services/SKILL.md")
+    if signals.data_models or signals.persistence_layers:
+        backend_children.append("skills/backend/data/SKILL.md")
+    if signals.auth_files:
+        backend_children.append("skills/backend/auth/SKILL.md")
+    if signals.background_jobs:
+        backend_children.append("skills/backend/jobs/SKILL.md")
 
     frontend_children = ["skills/frontend/components/SKILL.md"]
     if signals.frontend_routes:
         frontend_children.append("skills/frontend/routes/SKILL.md")
+    if signals.state_files:
+        frontend_children.append("skills/frontend/state/SKILL.md")
+    if signals.design_system_files:
+        frontend_children.append("skills/frontend/design-system/SKILL.md")
 
     return [
         SkillTreeNode(
