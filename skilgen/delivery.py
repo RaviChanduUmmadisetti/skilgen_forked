@@ -8,6 +8,8 @@ from skilgen.agents import fingerprint_project
 from skilgen.core.config import load_config
 from skilgen.core.context import build_codebase_context
 from skilgen.core.freshness import compute_freshness_report, load_freshness_state, save_freshness_state, snapshot_freshness_state
+from skilgen.core.run_memory import append_run_event, create_run_memory, finalize_run_memory
+from skilgen.deep_agents_core import current_runtime_mode
 from skilgen.core.requirements import load_project_context
 from skilgen.generators.package import project_doc_paths, write_project_docs
 from skilgen.generators.skills import planned_skill_paths, write_skills
@@ -44,32 +46,58 @@ def run_delivery(
     selected_domains = set(domains)
     if not selected_domains:
         selected_domains = set(freshness.impacted_domains)
+    selected_skill_paths = sorted(
+        node.path for node in codebase_context.skill_tree if not selected_domains or node.domain in selected_domains
+    )
+    run_memory = create_run_memory(
+        root,
+        Path(requirements_path).resolve() if requirements_path is not None else None,
+        current_runtime_mode(),
+        freshness,
+        sorted(selected_domains),
+        selected_skill_paths,
+    )
     if freshness.reason == "no_source_changes":
-        _emit(progress_callback, "No source changes were detected since the last skill snapshot. Skilgen will keep the existing skill tree stable.")
+        message = "No source changes were detected since the last skill snapshot. Skilgen will keep the existing skill tree stable."
+        run_memory = append_run_event(root, run_memory, message)
+        _emit(progress_callback, message)
     else:
         changed_preview = ", ".join(freshness.changed_files[:4]) if freshness.changed_files else "the inferred domain graph"
         impacted_preview = ", ".join(freshness.impacted_domains) if freshness.impacted_domains else "all domains"
-        _emit(progress_callback, f"Detected changes in {changed_preview}. Refreshing the impacted skill domains: {impacted_preview}.")
+        message = f"Detected changes in {changed_preview}. Refreshing the impacted skill domains: {impacted_preview}."
+        run_memory = append_run_event(root, run_memory, message)
+        _emit(progress_callback, message)
     generated = []
     if "docs" in targets:
         if dry_run:
-            _emit(progress_callback, "Previewing the generated project docs without writing files.")
+            message = "Previewing the generated project docs without writing files."
+            run_memory = append_run_event(root, run_memory, message)
+            _emit(progress_callback, message)
             generated.extend(project_doc_paths(root))
         else:
-            _emit(progress_callback, "Generating project docs so coding agents have clear context, traceability, and operating guidance.")
+            message = "Generating project docs so coding agents have clear context, traceability, and operating guidance."
+            run_memory = append_run_event(root, run_memory, message)
+            _emit(progress_callback, message)
             generated.extend(write_project_docs(context, root))
     if "skills" in targets:
         if dry_run:
-            _emit(progress_callback, "Previewing the skill tree that would be materialized for this repository.")
+            message = "Previewing the skill tree that would be materialized for this repository."
+            run_memory = append_run_event(root, run_memory, message)
+            _emit(progress_callback, message)
             generated.extend(planned_skill_paths(context, root / "skills", selected_domains))
         else:
-            _emit(progress_callback, "Materializing backend, frontend, requirements, and roadmap skills for coding agents.")
+            message = "Materializing backend, frontend, requirements, and roadmap skills for coding agents."
+            run_memory = append_run_event(root, run_memory, message)
+            _emit(progress_callback, message)
             generated.extend(write_skills(context, root / "skills", selected_domains))
     if not dry_run:
         saved_context = load_project_context(root, Path(requirements_path).resolve() if requirements_path is not None else None)
         saved_codebase_context = build_codebase_context(root, saved_context)
         save_freshness_state(root, snapshot_freshness_state(root, saved_context, saved_codebase_context.domain_graph))
-    _emit(progress_callback, f"Finished delivery. Generated or refreshed {len(generated)} files.")
+    run_memory = finalize_run_memory(root, run_memory, generated, "completed")
+    message = f"Finished delivery. Generated or refreshed {len(generated)} files."
+    run_memory = append_run_event(root, run_memory, message)
+    _emit(progress_callback, message)
     return generated
 
 

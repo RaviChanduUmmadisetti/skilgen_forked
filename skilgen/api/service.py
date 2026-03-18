@@ -22,6 +22,7 @@ from skilgen.delivery import run_delivery
 from skilgen.core.freshness import compute_freshness_report, load_freshness_state
 from skilgen.core.context import build_codebase_context
 from skilgen.core.requirements import load_project_context
+from skilgen.core.run_memory import load_current_run_memory
 
 
 API_VERSION = "1.0"
@@ -232,6 +233,7 @@ def status_payload(project_root: str | Path) -> dict[str, object]:
     requirements_context = load_project_context(root, None)
     codebase_context = build_codebase_context(root, requirements_context)
     freshness = compute_freshness_report(root, requirements_context, codebase_context.domain_graph, load_freshness_state(root))
+    current_run = load_current_run_memory(root)
     return _with_api_meta(
         {
             **runtime.run(
@@ -240,6 +242,7 @@ def status_payload(project_root: str | Path) -> dict[str, object]:
                 lambda: native_status_payload(root),
             ),
             "freshness": freshness.__dict__,
+            "current_run_memory": current_run.__dict__ if current_run is not None else None,
         }
     )
 

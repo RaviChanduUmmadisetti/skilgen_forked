@@ -107,6 +107,7 @@ class DeliveryTests(unittest.TestCase):
 
             first_generated = run_delivery(None, root)
             self.assertTrue((root / ".skilgen" / "state" / "freshness.json").exists())
+            self.assertTrue((root / ".skilgen" / "memory" / "current_run.json").exists())
             self.assertIn(root / "skills" / "backend" / "SKILL.md", first_generated)
             self.assertIn(root / "skills" / "frontend" / "SKILL.md", first_generated)
 

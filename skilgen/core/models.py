@@ -186,3 +186,19 @@ class FreshnessReport:
     stale_skill_paths: list[str]
     top_level_domains: list[str]
     reason: str
+
+
+@dataclass(frozen=True)
+class RunMemory:
+    run_id: str
+    status: str
+    project_root: str
+    requirements_path: str | None
+    objective: str
+    runtime: str
+    impacted_domains: list[str]
+    selected_domains: list[str]
+    selected_skill_paths: list[str]
+    changed_files: list[str]
+    generated_files: list[str]
+    recent_events: list[str]

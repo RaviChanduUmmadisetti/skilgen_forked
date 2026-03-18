@@ -112,6 +112,8 @@ class ApiSmokeTests(unittest.TestCase):
                 self.assertGreaterEqual(status["skill_count"], 1)
                 self.assertIn("runtime_diagnostics", status)
                 self.assertIn("freshness", status)
+                self.assertIn("current_run_memory", status)
+                self.assertIsNotNone(status["current_run_memory"])
 
                 report = get_json(f"{base}/report?{urlencode({'project_root': str(root)})}")
                 self.assertIn("summary", report)

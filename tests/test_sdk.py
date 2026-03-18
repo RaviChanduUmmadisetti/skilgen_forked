@@ -67,6 +67,8 @@ class SdkTests(unittest.TestCase):
             status = project_status(root)
             self.assertIn("skill_count", status)
             self.assertTrue(status["traceability_exists"])
+            self.assertIn("current_run_memory", status)
+            self.assertIsNotNone(status["current_run_memory"])
 
             report = project_report(root)
             self.assertIn("summary", report)
