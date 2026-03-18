@@ -328,11 +328,14 @@ def build_domain_graph(project_root: Path, requirements: RequirementsContext) ->
     payload = run_deep_json(
         "dynamic domain graph planning",
         (
-            "Infer the domain graph for Skilgen from the repository evidence and requirements. "
-            "Return JSON with keys nodes and recommendations.\n"
-            "Each node must contain: name, summary, confidence, key_files, key_patterns, parent_domain, child_domains, related_domains, skill_path.\n"
-            "Use the code evidence to decide which parent domains, subdomains, and skill paths should exist. "
-            "Prefer stable, implementation-relevant names and keep skill_path values under skills/.\n\n"
+            "Infer the domain graph for Skilgen from repository evidence and requirements. Return JSON with keys "
+            "nodes and recommendations. Each node must contain: name, summary, confidence, key_files, key_patterns, "
+            "parent_domain, child_domains, related_domains, skill_path. Treat this as dynamic skill-topology planning, "
+            "not a fixed taxonomy exercise. Use the code evidence to decide which parent domains, subdomains, and "
+            "skill paths should exist. You may preserve common families like backend or frontend when they clearly "
+            "exist, but introduce more precise domain families when the repo structure deserves them. Prefer stable, "
+            "implementation-relevant names, realistic parent-child relationships, and skill_path values under skills/ "
+            "that a coding agent could actually use to navigate the repository.\n\n"
             f"Project root: {root}\n"
             f"Requirements summary: {requirements.summary}\n"
             f"Requirements domains: {requirements.domains}\n"

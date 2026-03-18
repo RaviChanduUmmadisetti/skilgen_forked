@@ -57,8 +57,10 @@ def render_feature_inventory(context: RequirementsContext) -> str:
     return run_deep_text(
         "feature inventory markdown",
         (
-            "Write a markdown feature inventory document for Skilgen. "
-            "Keep the existing table format with columns Feature Name, Domain, Location, Description, Status, Last Modified.\n\n"
+            "Write a markdown feature inventory document for Skilgen. Keep the existing table format with columns "
+            "Feature Name, Domain, Location, Description, Status, Last Modified. Preserve grounded engineering detail, "
+            "favor concise but specific descriptions, and make the document useful to coding agents that need to decide "
+            "what already exists before implementing more changes.\n\n"
             f"Features JSON:\n{json.dumps([feature.__dict__ for feature in features], indent=2)}"
         ),
         lambda: _render_feature_inventory_native(context),
@@ -185,7 +187,9 @@ def render_traceability_report(context: RequirementsContext, project_root: Path)
         "traceability explanation",
         (
             "Write a markdown traceability report for Skilgen that explains how requirements and code evidence map to generated outputs. "
-            "Include sections for requirements source, intent to output mapping, domain evidence, and generated outputs.\n\n"
+            "Include sections for requirements source, intent to output mapping, domain evidence, generated outputs, and "
+            "clear next actions or gaps. Keep the output grounded in the provided intent, signals, and detected domains. "
+            "Optimize for a coding agent or maintainer who needs to understand why a skill exists and what evidence justifies it.\n\n"
             f"Intent JSON:\n{json.dumps(intent.__dict__, indent=2)}\n\n"
             f"Signals JSON:\n{json.dumps(signals.__dict__, indent=2)}\n\n"
             f"Detected domains JSON:\n{json.dumps([record.__dict__ for record in codebase_context.detected_domains], indent=2)}\n"

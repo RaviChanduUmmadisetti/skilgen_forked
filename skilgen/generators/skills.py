@@ -400,7 +400,10 @@ def render_skill(spec: SkillSpec, source_hash: str) -> str:
         "skill guidance synthesis",
         (
             "Write a markdown SKILL.md file with YAML frontmatter for Skilgen. "
-            "Use the provided skill spec to generate higher-level reusable guidance while preserving references and traceability.\n\n"
+            "Use the provided skill spec to generate higher-level reusable guidance while preserving references and "
+            "traceability. Optimize for coding agents that need actionable, reusable execution guidance rather than "
+            "generic prose. Preserve the intent of the domain, keep the path references stable, and make the How-To "
+            "section operational enough that an agent can decide what to inspect, change, and validate next.\n\n"
             f"Skill spec JSON:\n{spec}\nSource hash: {source_hash}"
         ),
         lambda: _render_skill_native(spec, source_hash),

@@ -62,8 +62,10 @@ def build_agent_decision(
         "agent decision planning",
         (
             "Decide whether Skilgen should refresh skills now, which domains and skills an agent should prioritize, "
-            "and which memory files the agent should load first. Return JSON with keys "
-            "should_refresh, reason, prioritized_domains, prioritized_skill_paths, memory_to_load, next_actions.\n\n"
+            "and which memory files an agent should load first. Return JSON with keys should_refresh, reason, "
+            "prioritized_domains, prioritized_skill_paths, memory_to_load, next_actions. Optimize for agent usefulness: "
+            "favor the smallest refresh that preserves correctness, choose skills that match the currently impacted "
+            "domains, and keep memory recommendations focused on the files most likely to help the next coding step.\n\n"
             f"Project root: {root}\n"
             f"Freshness JSON: {freshness.__dict__}\n"
             f"Current run memory: {current_run_memory.__dict__ if current_run_memory is not None else None}\n"
