@@ -30,6 +30,9 @@ class ContextTests(unittest.TestCase):
             self.assertIn("backend", domain_names)
             self.assertIn("frontend", domain_names)
             self.assertIn("roadmap", domain_names)
+            graph_names = {node.name for node in context.domain_graph.nodes}
+            self.assertIn("backend-data", graph_names)
+            self.assertIn("frontend-design-system", graph_names)
             self.assertTrue(context.skill_tree)
             backend_node = next(node for node in context.skill_tree if node.domain == "backend")
             frontend_node = next(node for node in context.skill_tree if node.domain == "frontend")

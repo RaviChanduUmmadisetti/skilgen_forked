@@ -78,6 +78,10 @@ def render_analysis_report(context: RequirementsContext, project_root: Path) -> 
             "build_tool": fingerprint.build_tool.__dict__ if fingerprint.build_tool else None,
         },
         "signals": signals.__dict__,
+        "domain_graph": {
+            "nodes": [node.__dict__ for node in codebase_context.domain_graph.nodes],
+            "recommendations": codebase_context.domain_graph.recommendations,
+        },
         "detected_domains": [record.__dict__ for record in codebase_context.detected_domains],
         "skill_tree": [node.__dict__ for node in codebase_context.skill_tree],
         "import_graph": import_graph,

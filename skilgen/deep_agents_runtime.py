@@ -270,6 +270,7 @@ def native_analyze_payload(project_root: str | Path, requirements: str | Path | 
     if requirements is not None:
         context = load_requirements(Path(requirements).resolve())
         codebase_context = build_codebase_context(root, context)
+        payload["domain_graph"] = _serialize(codebase_context.domain_graph)
         payload["detected_domains"] = _serialize(codebase_context.detected_domains)
         payload["skill_tree"] = _serialize(codebase_context.skill_tree)
     return payload

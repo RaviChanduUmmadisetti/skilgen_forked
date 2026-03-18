@@ -62,6 +62,7 @@ class ApiSmokeTests(unittest.TestCase):
 
                 analysis = post_json(f"{base}/analyze", {"project_root": str(root), "requirements": str(requirements)})
                 self.assertIn("signals", analysis)
+                self.assertIn("domain_graph", analysis)
                 self.assertEqual(analysis["api_version"], "1.0")
 
                 intent = post_json(f"{base}/intent", {"requirements": str(requirements)})

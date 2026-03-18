@@ -110,6 +110,25 @@ class DomainRecord:
 
 
 @dataclass(frozen=True)
+class DomainGraphNode:
+    name: str
+    summary: str
+    confidence: float
+    key_files: list[str]
+    key_patterns: list[str]
+    parent_domain: str | None
+    child_domains: list[str]
+    related_domains: list[str]
+    skill_path: str | None = None
+
+
+@dataclass(frozen=True)
+class DomainGraph:
+    nodes: list[DomainGraphNode]
+    recommendations: list[str]
+
+
+@dataclass(frozen=True)
 class SkillTreeNode:
     path: str
     domain: str
@@ -122,6 +141,7 @@ class SkillTreeNode:
 class CodebaseContext:
     project_root: Path
     file_tree: list[str]
+    domain_graph: DomainGraph
     detected_domains: list[DomainRecord]
     dependency_map: dict[str, list[str]]
     framework_fingerprint: FrameworkFingerprint
