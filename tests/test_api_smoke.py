@@ -53,6 +53,8 @@ class ApiSmokeTests(unittest.TestCase):
                 doctor = get_json(f"{base}/doctor?{urlencode({'project_root': str(root)})}")
                 self.assertIn("runtime", doctor)
                 self.assertIn("recommendations", doctor)
+                self.assertIn("retry_attempts", doctor)
+                self.assertIn("retry_base_delay_seconds", doctor)
 
                 decision = get_json(f"{base}/decide?{urlencode({'project_root': str(root), 'requirements': str(requirements)})}")
                 self.assertIn("should_refresh", decision)

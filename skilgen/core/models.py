@@ -74,6 +74,8 @@ class SkilgenConfig:
     api_key_env: str | None
     model_temperature: float | None = None
     model_max_tokens: int | None = None
+    model_retry_attempts: int = 3
+    model_retry_base_delay_seconds: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,8 @@ class ModelSettings:
     api_key_present: bool
     temperature: float | None
     max_tokens: int | None
+    retry_attempts: int
+    retry_base_delay_seconds: float
 
 
 @dataclass(frozen=True)

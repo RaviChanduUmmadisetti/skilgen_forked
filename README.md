@@ -269,6 +269,8 @@ model: gpt-4.1-mini
 api_key_env: OPENAI_API_KEY
 model_temperature:
 model_max_tokens:
+model_retry_attempts: 3
+model_retry_base_delay_seconds: 1.0
 ```
 
 Supported `model_provider` values:
@@ -291,6 +293,8 @@ Important:
 - Without a valid provider API key, Skilgen will not use LLMs.
 - In that case, it runs in local fallback mode for analysis and generation.
 - Local fallback mode is faster, but it does not have the same reasoning depth or synthesis quality as the full model-backed path.
+- Skilgen retries transient provider failures such as rate limits, timeouts, and temporary upstream outages.
+- Use `model_retry_attempts` and `model_retry_base_delay_seconds` when you want to tune model-backed resilience.
 
 Example Anthropic config:
 
@@ -344,6 +348,7 @@ That means the same repo can become:
 
 - OpenAI has been tested live in this repo
 - Anthropic, Gemini, and Hugging Face are wired through config and dependencies
+- provider-aware error handling is built in for auth failures, rate limits, missing models, and transient upstream issues
 - use `--project-root` to point Skilgen at any codebase
 - `--requirements` is optional for `features`, `plan`, `scan`, and `deliver`
 - replace `docs/product-requirements.docx` with your own requirements path when you want requirements-aware generation

@@ -231,6 +231,8 @@ class CliTests(unittest.TestCase):
             self.assertIn("runtime", payload)
             self.assertIn("recommendations", payload)
             self.assertIn("api_key_env", payload)
+            self.assertIn("retry_attempts", payload)
+            self.assertIn("retry_base_delay_seconds", payload)
 
 
 if __name__ == "__main__":

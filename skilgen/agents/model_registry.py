@@ -46,6 +46,8 @@ def resolve_model_settings(config: SkilgenConfig) -> ModelSettings:
         api_key_present=bool(os.getenv(api_key_env)),
         temperature=config.model_temperature,
         max_tokens=config.model_max_tokens,
+        retry_attempts=config.model_retry_attempts,
+        retry_base_delay_seconds=config.model_retry_base_delay_seconds,
     )
 
 
