@@ -5,6 +5,7 @@ import unittest
 from skilgen.sdk import (
     analyze_project,
     cancel_job,
+    decide_project,
     deliver_project,
     get_job_status,
     init_project,
@@ -36,6 +37,10 @@ class SdkTests(unittest.TestCase):
             analysis = analyze_project(root, requirements)
             self.assertIn("signals", analysis)
             self.assertEqual(analysis["api_version"], "1.0")
+
+            decision = decide_project(root, requirements)
+            self.assertIn("should_refresh", decision)
+            self.assertTrue(decision["prioritized_skill_paths"])
 
             preview = preview_project(requirements, root, targets=("docs",))
             self.assertTrue(preview["planned_files"])
@@ -69,6 +74,7 @@ class SdkTests(unittest.TestCase):
             self.assertTrue(status["traceability_exists"])
             self.assertIn("current_run_memory", status)
             self.assertIsNotNone(status["current_run_memory"])
+            self.assertIn("agent_decision", status)
 
             report = project_report(root)
             self.assertIn("summary", report)

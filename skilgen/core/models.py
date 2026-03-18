@@ -202,3 +202,13 @@ class RunMemory:
     changed_files: list[str]
     generated_files: list[str]
     recent_events: list[str]
+
+
+@dataclass(frozen=True)
+class AgentDecision:
+    should_refresh: bool
+    reason: str
+    prioritized_domains: list[str]
+    prioritized_skill_paths: list[str]
+    memory_to_load: list[str]
+    next_actions: list[str]

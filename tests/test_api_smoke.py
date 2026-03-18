@@ -54,6 +54,10 @@ class ApiSmokeTests(unittest.TestCase):
                 self.assertIn("runtime", doctor)
                 self.assertIn("recommendations", doctor)
 
+                decision = get_json(f"{base}/decide?{urlencode({'project_root': str(root), 'requirements': str(requirements)})}")
+                self.assertIn("should_refresh", decision)
+                self.assertIn("prioritized_skill_paths", decision)
+
                 fingerprint = post_json(f"{base}/fingerprint", {"project_root": str(root)})
                 self.assertIn("build_tool", fingerprint)
 
@@ -114,6 +118,7 @@ class ApiSmokeTests(unittest.TestCase):
                 self.assertIn("freshness", status)
                 self.assertIn("current_run_memory", status)
                 self.assertIsNotNone(status["current_run_memory"])
+                self.assertIn("agent_decision", status)
 
                 report = get_json(f"{base}/report?{urlencode({'project_root': str(root)})}")
                 self.assertIn("summary", report)
