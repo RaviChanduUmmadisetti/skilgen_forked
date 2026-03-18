@@ -26,13 +26,6 @@ def project_doc_paths(project_root: Path) -> list[Path]:
         project_root / "REPORT.md",
         project_root / "TRACEABILITY.md",
         project_root / "skilgen.yml",
-        project_root / "skilgen" / "delivery.py",
-        project_root / "skilgen" / "cli" / "main.py",
-        project_root / "skilgen" / "core" / "__init__.py",
-        project_root / "skilgen" / "generators" / "__init__.py",
-        project_root / "skilgen" / "cli" / "__init__.py",
-        project_root / "skilgen" / "api" / "__init__.py",
-        project_root / "skilgen" / "agents" / "__init__.py",
     ]
 
 
@@ -53,7 +46,6 @@ def _render_feature_inventory_native(context: RequirementsContext) -> str:
             f"| {feature.name} | {feature.domain} | `{feature.location}` | {feature.description} | {feature.status} | {feature.last_modified} |"
         )
     lines.append("| HTTP API surface | api | `skilgen/api/server.py` | Exposes health, fingerprint, map, intent, features, plan, deliver, status, report, and validate endpoints. | active | current |")
-    lines.append("| Maintainer delivery loop | backend | `maintainers/autoresearch_delivery_loop.py` | Separate maintainer workflow for long-running build and delivery automation. | active | current |")
     lines.append("")
     return "\n".join(lines)
 
@@ -164,6 +156,19 @@ def _render_traceability_report_native(context: RequirementsContext, project_roo
             "",
         ]
     )
+    gaps: list[str] = []
+    if signals.backend_routes and not signals.tests:
+        gaps.append("Backend routes exist but no tests were detected for endpoint validation.")
+    if signals.frontend_routes and not signals.components:
+        gaps.append("Frontend routes exist but reusable components were not strongly detected yet.")
+    if not context.requirements_path.exists():
+        gaps.append("This run was codebase-only, so roadmap and intent guidance came from implementation signals rather than a product spec.")
+    lines.extend(["## Gaps And Next Actions"])
+    if gaps:
+        lines.extend(f"- {gap}" for gap in gaps)
+    else:
+        lines.append("- No major delivery gaps were inferred from the current codebase and requirement inputs.")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -564,6 +569,7 @@ def render_init_files() -> dict[str, str]:
 
 def render_agents_contract(context: RequirementsContext, project_root: Path) -> str:
     input_mode = "requirements + codebase" if context.requirements_path.exists() else "codebase only"
+    codebase_context = build_codebase_context(project_root, context)
     skill_refs = ["- `skills/MANIFEST.md`: Start here to discover the generated skill tree."]
     if context.domains.get("requirements") or context.requirements_path.exists():
         skill_refs.append("- `skills/requirements/SKILL.md`: Use for intent extraction, planning, and scope alignment.")
@@ -583,12 +589,20 @@ def render_agents_contract(context: RequirementsContext, project_root: Path) -> 
             "",
             "## How To Work In This Repo",
             "1. Open `skills/MANIFEST.md` first.",
-            "2. Follow the most specific domain skill before changing code.",
-            "3. Use the generated docs to understand project intent, detected features, and traceability.",
+            "2. Open the most specific backend, frontend, or roadmap child skill before changing code.",
+            "3. Use `FEATURES.md`, `REPORT.md`, and `TRACEABILITY.md` to understand intent, current shape, and evidence.",
             "4. Keep generated references relative so the skill tree stays portable across repos.",
+            "5. When backend behavior changes, test every touched endpoint before closing the task.",
             "",
             "## Skill Entry Points",
             *skill_refs,
+            "",
+            "## Recommended Start Order",
+            f"- Input mode: `{input_mode}`",
+            f"- Detected domains: {', '.join(record.name for record in codebase_context.detected_domains) or 'none'}",
+            "- For planning-heavy work, start at `skills/requirements/SKILL.md` and then `skills/roadmap/SKILL.md`.",
+            "- For backend work, move from `skills/backend/SKILL.md` into the most specific child skill such as routes, api, services, or testing.",
+            "- For frontend work, move from `skills/frontend/SKILL.md` into routes or components before editing code.",
             "",
             "## Generated Docs",
             "- `ANALYSIS.md`: Machine-readable project analysis.",
@@ -601,6 +615,7 @@ def render_agents_contract(context: RequirementsContext, project_root: Path) -> 
             "- If backend behavior changes, test all affected endpoints before closing the task.",
             "- When adding new reusable patterns, update the relevant skill file and manifest references.",
             "- Treat `AGENTS.md` as the top-level contract and the `skills/` tree as the operating system for coding agents.",
+            "- Use `TRACEABILITY.md` whenever you need to explain why a generated skill or document exists.",
             "",
             "## Project Root",
             f"- `{project_root}`",
@@ -622,8 +637,4 @@ def write_project_docs(context: RequirementsContext, project_root: Path) -> list
     written.append(ensure_file(project_root / "REPORT.md", report))
     written.append(ensure_file(project_root / "TRACEABILITY.md", traceability))
     written.append(ensure_file(project_root / "skilgen.yml", render_default_config()))
-    written.append(ensure_file(project_root / "skilgen" / "delivery.py", render_delivery_module()))
-    written.append(ensure_file(project_root / "skilgen" / "cli" / "main.py", render_cli_main()))
-    for relative, content in render_init_files().items():
-        written.append(ensure_file(project_root / relative, content))
     return written

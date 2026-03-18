@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/skilgen-logo.svg" alt="Skilgen logo" width="560" />
+  <img src="docs/assets/skilgen.svg" alt="Skilgen logo" width="560" />
 </p>
 
 <h1 align="center">Skilgen</h1>
@@ -87,12 +87,12 @@ python -m pip install skilgen
 
 Requirements:
 - Python 3.11+
-- Deep Agents is part of the core runtime, so Python 3.10 is not supported
+- The model-backed runtime requires Python 3.11+
 
 Runtime behavior:
-- If you configure a supported model provider and API key, Skilgen uses the full LLM-backed Deep Agents path.
+- If you configure a supported model provider and API key, Skilgen uses the full model-backed runtime.
 - If you do not provide an API key, Skilgen falls back to local deterministic analysis.
-- The fallback mode still works, but it is less intelligent and less complete than the full Deep Agents runtime.
+- The fallback mode still works, but it is less intelligent and less complete than the full model-backed runtime.
 
 Initialize config in your repo:
 
@@ -104,6 +104,12 @@ Analyze a codebase:
 
 ```bash
 skilgen fingerprint --project-root .
+```
+
+Diagnose runtime readiness:
+
+```bash
+skilgen doctor --project-root .
 ```
 
 Generate docs and skills from just the codebase:
@@ -143,7 +149,7 @@ Skilgen explains long-running work in plain English while it runs.
 CLI example:
 
 ```text
-[skilgen] Starting delivery with the deep_agents runtime. This may take a bit while Skilgen builds project context and generates the final skill tree.
+[skilgen] Starting delivery with the model_backed runtime. This may take a bit while Skilgen builds project context and generates the final skill tree.
 [skilgen] Reading your codebase and requirements and loading the Skilgen project configuration.
 [skilgen] Building project context so agents can understand the repo structure and delivery scope.
 [skilgen] Inspecting the codebase to identify frameworks, domains, and implementation patterns.
@@ -157,7 +163,12 @@ API example:
 ```json
 {
   "api_version": "1.0",
-  "runtime": "deep_agents",
+  "runtime": "model_backed",
+  "runtime_diagnostics": {
+    "provider": "openai",
+    "model": "gpt-4.1-mini",
+    "api_key_present": true
+  },
   "events": [
     {"message": "Reading your codebase and requirements and loading the Skilgen project configuration."},
     {"message": "Building project context so agents can understand the repo structure and delivery scope."},
@@ -179,7 +190,7 @@ Background jobs expose the same style of progress through job status:
 Feature synthesis example:
 
 ```text
-[skilgen] Starting feature synthesis with the deep_agents runtime. Skilgen is reading the project context to identify the capabilities that matter.
+[skilgen] Starting feature synthesis with the model_backed runtime. Skilgen is reading the project context to identify the capabilities that matter.
 [skilgen] Reading the codebase and optional requirements to identify product capabilities.
 [skilgen] Grouping detected backend, frontend, and planning signals into a reusable feature inventory.
 ```
@@ -187,7 +198,7 @@ Feature synthesis example:
 Roadmap planning example:
 
 ```text
-[skilgen] Starting roadmap planning with the deep_agents runtime. Skilgen is turning project context into a staged implementation plan.
+[skilgen] Starting roadmap planning with the model_backed runtime. Skilgen is turning project context into a staged implementation plan.
 [skilgen] Reading project scope and available inputs for roadmap planning.
 [skilgen] Synthesizing implementation phases and sequencing the next delivery steps.
 ```
@@ -195,6 +206,7 @@ Roadmap planning example:
 ## Core Commands
 
 - `skilgen init` writes a default `skilgen.yml`
+- `skilgen doctor` explains runtime readiness, provider setup, and missing credentials
 - `skilgen fingerprint` detects the likely stack of the current codebase
 - `skilgen intent` interprets a requirements document into structured intent
 - `skilgen features` builds a feature inventory from a codebase, requirements, or both
@@ -229,6 +241,12 @@ Roadmap planning example:
         ├── SKILL.md
         └── phase-*/
 ```
+
+## First-Class Examples
+
+- `examples/codebase-only/README.md`: minimal repo scan without a requirements document
+- `examples/requirements-only/README.md`: requirements-driven generation from a spec alone
+- `examples/codebase-and-requirements/README.md`: combined high-fidelity generation flow
 
 ## Model Configuration
 
@@ -271,8 +289,8 @@ Default API key environment mapping:
 
 Important:
 - Without a valid provider API key, Skilgen will not use LLMs.
-- In that case, it runs in native fallback mode for analysis and generation.
-- Native fallback mode is faster, but it does not have the same reasoning depth or synthesis quality as the full Deep Agents path.
+- In that case, it runs in local fallback mode for analysis and generation.
+- Local fallback mode is faster, but it does not have the same reasoning depth or synthesis quality as the full model-backed path.
 
 Example Anthropic config:
 
@@ -329,4 +347,5 @@ That means the same repo can become:
 - use `--project-root` to point Skilgen at any codebase
 - `--requirements` is optional for `features`, `plan`, `scan`, and `deliver`
 - replace `docs/product-requirements.docx` with your own requirements path when you want requirements-aware generation
-- for full Deep Agents quality, set a supported provider API key before running Skilgen
+- run `skilgen doctor --project-root .` when you want to verify provider setup before a model-backed run
+- for full model-backed quality, set a supported provider API key before running Skilgen

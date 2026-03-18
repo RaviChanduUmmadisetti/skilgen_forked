@@ -27,6 +27,7 @@ from skilgen.generators.package import (
 )
 from skilgen.generators.skills import planned_skill_paths, write_skills
 from skilgen.deep_agents_core import _close_model, _normalize_json_with_model, deep_agents_unavailable_reason
+from skilgen.deep_agents_core import _invoke_with_retry, runtime_diagnostics
 
 try:
     from deepagents import create_deep_agent
@@ -85,9 +86,14 @@ class DeepAgentsRuntime:
         return bool(key_env and os.getenv(key_env))
 
     def _build_model(self) -> Any:
-        model_name = self.model_settings.model or "gpt-4o-mini"
+        model_name = self.model_settings.model or "gpt-4.1-mini"
         provider = self.model_settings.provider or "openai"
-        return init_chat_model(f"{provider}:{model_name}")
+        kwargs: dict[str, object] = {}
+        if self.model_settings.temperature is not None:
+            kwargs["temperature"] = self.model_settings.temperature
+        if self.model_settings.max_tokens is not None:
+            kwargs["max_tokens"] = self.model_settings.max_tokens
+        return init_chat_model(f"{provider}:{model_name}", **kwargs)
 
     def _make_tools(self) -> list[Any]:
         if tool is None:
@@ -191,7 +197,7 @@ class DeepAgentsRuntime:
             if require_agent:
                 raise RuntimeError(
                     deep_agents_unavailable_reason()
-                    or "Deep Agents runtime is required but dependencies or model credentials are unavailable"
+                    or "Model-backed runtime is required but dependencies or model credentials are unavailable"
                 )
             return fallback()
 
@@ -200,7 +206,7 @@ class DeepAgentsRuntime:
             model=model,
             tools=self._make_tools(),
             system_prompt=(
-                "You are Skilgen's internal Deep Agents runtime for analyzing software projects and generating "
+                "You are Skilgen's internal model-backed runtime for analyzing software projects and generating "
                 "agent-ready skills, plans, and project reports.\n"
                 "You have tool access for requirements interpretation, codebase scanning, roadmap planning, "
                 "status inspection, validation, and delivery execution.\n"
@@ -213,7 +219,9 @@ class DeepAgentsRuntime:
                 "6. Avoid speculative architecture claims that are not supported by tool results."
             ),
         )
-        result = agent.invoke({"messages": [{"role": "user", "content": f"Task: {task}\n\n{prompt}"}]})
+        result = _invoke_with_retry(
+            lambda: agent.invoke({"messages": [{"role": "user", "content": f"Task: {task}\n\n{prompt}"}]})
+        )
         messages = result.get("messages", []) if isinstance(result, dict) else []
         if not messages:
             return fallback()
@@ -344,6 +352,7 @@ def native_status_payload(project_root: str | Path) -> dict[str, Any]:
         "skill_files": skill_files,
         "summary_count": len(summary_files),
         "summary_files": summary_files,
+        "runtime_diagnostics": runtime_diagnostics(root),
     }
 
 

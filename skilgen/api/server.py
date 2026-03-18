@@ -9,6 +9,7 @@ from skilgen.api.service import (
     cancel_job_payload,
     create_deliver_job,
     deliver_payload,
+    doctor_payload,
     features_payload,
     fingerprint_payload,
     health_payload,
@@ -50,6 +51,9 @@ def create_handler() -> type[BaseHTTPRequestHandler]:
                 return
             if parsed.path == "/status":
                 _json_response(self, 200, status_payload(query.get("project_root", ["."])[0]))
+                return
+            if parsed.path == "/doctor":
+                _json_response(self, 200, doctor_payload(query.get("project_root", ["."])[0]))
                 return
             if parsed.path == "/jobs":
                 _json_response(self, 200, jobs_payload(query.get("project_root", [None])[0]))

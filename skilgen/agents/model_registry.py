@@ -18,6 +18,8 @@ DEFAULT_KEY_ENV = {
     "openrouter": "OPENROUTER_API_KEY",
 }
 
+SUPPORTED_PROVIDERS = tuple(sorted({"openai", "anthropic", "google_genai", "huggingface", "groq", "openrouter"}))
+
 
 def normalize_provider(provider: str | None) -> str:
     raw = (provider or "openai").strip().lower()
@@ -45,3 +47,7 @@ def resolve_model_settings(config: SkilgenConfig) -> ModelSettings:
         temperature=config.model_temperature,
         max_tokens=config.model_max_tokens,
     )
+
+
+def provider_supported(provider: str | None) -> bool:
+    return normalize_provider(provider) in SUPPORTED_PROVIDERS

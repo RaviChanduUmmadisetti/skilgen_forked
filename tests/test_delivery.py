@@ -43,6 +43,7 @@ class DeliveryTests(unittest.TestCase):
             self.assertTrue((root / "TRACEABILITY.md").exists())
             self.assertTrue((root / "skills" / "MANIFEST.md").exists())
             self.assertTrue((root / "skills" / "GRAPH.md").exists())
+            self.assertTrue((root / "AGENTS.md").exists())
             self.assertTrue((root / "skills" / "backend" / "SKILL.md").exists())
             self.assertTrue((root / "skills" / "backend" / "routes" / "SKILL.md").exists())
             self.assertTrue((root / "skills" / "backend" / "services" / "SKILL.md").exists())
@@ -51,6 +52,7 @@ class DeliveryTests(unittest.TestCase):
             self.assertTrue((root / "skills" / "frontend" / "routes" / "SKILL.md").exists())
             self.assertTrue((root / "skills" / "frontend" / "SUMMARY.md").exists())
             self.assertTrue((root / "skills" / "frontend" / "components" / "SUMMARY.md").exists())
+            self.assertFalse((root / "skilgen" / "delivery.py").exists())
             self.assertGreaterEqual(len(generated), 4)
 
     def test_run_delivery_can_limit_to_backend_skills(self) -> None:

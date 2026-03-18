@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Callable
 
 from skilgen.api.jobs import get_job, job_payload, list_jobs, request_cancel, submit_job
-from skilgen.deep_agents_core import current_runtime_mode
+from skilgen.deep_agents_core import current_runtime_mode, runtime_diagnostics
 from skilgen.deep_agents_runtime import (
     DeepAgentsRuntime,
     native_analyze_payload,
@@ -29,7 +29,11 @@ def _with_api_meta(payload: dict[str, object]) -> dict[str, object]:
 
 
 def health_payload() -> dict[str, object]:
-    return _with_api_meta({"status": "ok", "service": "skilgen"})
+    return _with_api_meta({"status": "ok", "service": "skilgen", "runtime": current_runtime_mode()})
+
+
+def doctor_payload(project_root: str | Path) -> dict[str, object]:
+    return _with_api_meta(runtime_diagnostics(Path(project_root).resolve()))
 
 
 def fingerprint_payload(project_root: str | Path) -> dict[str, object]:
@@ -72,6 +76,7 @@ def plan_payload(requirements: str | Path | None, project_root: str | Path) -> d
     return _with_api_meta(
         {
             "runtime": current_runtime_mode(),
+            "runtime_diagnostics": runtime_diagnostics(root),
             "events": events,
             **result,
         }
@@ -105,6 +110,7 @@ def deliver_payload(requirements: str | Path | None, project_root: str | Path) -
     return _with_api_meta(
         {
             "runtime": current_runtime_mode(),
+            "runtime_diagnostics": runtime_diagnostics(Path(project_root).resolve()),
             "events": events,
             "generated_files": [str(path) for path in generated],
         }
@@ -198,6 +204,7 @@ def features_payload(requirements: str | Path | None, project_root: str | Path) 
     return _with_api_meta(
         {
             "runtime": current_runtime_mode(),
+            "runtime_diagnostics": runtime_diagnostics(root),
             "events": events,
             **result,
         }

@@ -212,6 +212,26 @@ class CliTests(unittest.TestCase):
             self.assertTrue(payload["generated_files"])
             self.assertTrue((root / "FEATURES.md").exists())
 
+    def test_doctor_outputs_runtime_diagnostics(self) -> None:
+        with TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "skilgen.cli.main",
+                    "doctor",
+                    "--project-root",
+                    tmp,
+                ],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            payload = json.loads(result.stdout)
+            self.assertIn("runtime", payload)
+            self.assertIn("recommendations", payload)
+            self.assertIn("api_key_env", payload)
+
 
 if __name__ == "__main__":
     unittest.main()
