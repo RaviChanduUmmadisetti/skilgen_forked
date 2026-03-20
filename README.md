@@ -256,10 +256,9 @@ Roadmap planning example:
     ├── MANIFEST.md
     ├── GRAPH.md
     ├── requirements
-    ├── backend
-    ├── frontend
     ├── roadmap
-    └── ...additional dynamically inferred domains
+    ├── ...dynamically generated domain families
+    └── ...additional inferred child skills
 ```
 
 ## First-Class Examples
