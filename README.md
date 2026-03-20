@@ -58,24 +58,31 @@ From those inputs, Skilgen synthesizes:
 - backend endpoints and service areas
 - frontend flows and component zones
 - roadmap phases
+- dynamic domain graphs inferred from the real repo
+- freshness signals for when skills should refresh
+- in-flight run memory for agent continuity
 - reusable skill guidance for agents
 
 ## What You Get
 
 Generated outputs can include:
+- `AGENTS.md`
+- `ANALYSIS.md`
 - `FEATURES.md`
 - `REPORT.md`
 - `TRACEABILITY.md`
 - `skills/MANIFEST.md`
-- `skills/requirements/SKILL.md`
-- `skills/backend/**`
-- `skills/frontend/**`
-- `skills/roadmap/**`
+- `skills/GRAPH.md`
+- dynamic top-level and child `skills/**`
+- `.skilgen/state/freshness.json`
+- `.skilgen/memory/current_run.json`
+- `.skilgen/memory/runs/<run_id>.json`
 
 This gives your agents:
 - a stable memory layer
 - reusable execution guidance
 - project-specific context instead of generic prompting
+- refresh decisions grounded in actual repo change signals
 - a better path toward consistent, high-quality, engineering-standard delivery
 
 ## Quick Start
@@ -117,6 +124,12 @@ Diagnose runtime readiness:
 
 ```bash
 skilgen doctor --project-root .
+```
+
+Decide whether skills should refresh and what an agent should load first:
+
+```bash
+skilgen decide --project-root .
 ```
 
 Generate docs and skills from just the codebase:
@@ -218,6 +231,7 @@ Roadmap planning example:
 - `skilgen intent` interprets a requirements document into structured intent
 - `skilgen features` builds a feature inventory from a codebase, requirements, or both
 - `skilgen plan` generates a roadmap view from a codebase, requirements, or both
+- `skilgen decide` tells agents whether to refresh skills, which domains to prioritize, and which memory files to load
 - `skilgen scan` generates docs and skills from the codebase and optionally a requirements file
 - `skilgen deliver` runs the main generation flow with or without a requirements file
 
@@ -225,28 +239,27 @@ Roadmap planning example:
 
 ```text
 .
+├── AGENTS.md
+├── ANALYSIS.md
 ├── FEATURES.md
 ├── REPORT.md
 ├── TRACEABILITY.md
+├── .skilgen
+│   ├── state
+│   │   └── freshness.json
+│   └── memory
+│       ├── current_run.json
+│       └── runs
+│           └── <run_id>.json
 ├── skilgen.yml
 └── skills
     ├── MANIFEST.md
+    ├── GRAPH.md
     ├── requirements
-    │   ├── SKILL.md
-    │   └── SUMMARY.md
     ├── backend
-    │   ├── SKILL.md
-    │   ├── api
-    │   │   └── SKILL.md
-    │   └── testing
-    │       └── SKILL.md
     ├── frontend
-    │   ├── SKILL.md
-    │   └── components
-    │       └── SKILL.md
-    └── roadmap
-        ├── SKILL.md
-        └── phase-*/
+    ├── roadmap
+    └── ...additional dynamically inferred domains
 ```
 
 ## First-Class Examples
@@ -333,14 +346,16 @@ api_key_env: HUGGINGFACEHUB_API_TOKEN
 
 1. Read the codebase, the requirements source, or both.
 2. Interpret product intent and implementation shape.
-3. Build feature, roadmap, and domain guidance.
-4. Generate project docs.
-5. Materialize a reusable `skills/` tree agents can use immediately.
+3. Infer a dynamic domain graph and choose the right skill topology.
+4. Build feature, roadmap, traceability, and agent guidance.
+5. Persist freshness state and in-flight run memory.
+6. Generate project docs and materialize a reusable `skills/` tree.
 
 That means the same repo can become:
 - planning context for humans
 - execution guidance for agents
 - a project memory layer that evolves with the codebase
+- a freshness-aware system that knows when skills should be refreshed
 - a quality layer that helps agents choose stronger patterns and produce better code
 
 ## Best For
@@ -358,7 +373,10 @@ That means the same repo can become:
 - provider-aware error handling is built in for auth failures, rate limits, missing models, and transient upstream issues
 - use `--project-root` to point Skilgen at any codebase
 - `--requirements` is optional for `features`, `plan`, `scan`, and `deliver`
+- `decide` uses freshness, run memory, and the inferred domain graph to guide the next agent step
+- skill families can now expand beyond the original fixed seed taxonomy when the repo structure demands it
 - replace `docs/product-requirements.docx` with your own requirements path when you want requirements-aware generation
+- Skilgen now persists `.skilgen/state/` and `.skilgen/memory/` to support selective refresh and continuity
 - run `skilgen doctor --project-root .` when you want to verify provider setup before a model-backed run
 - for full model-backed quality, set a supported provider API key before running Skilgen
 
